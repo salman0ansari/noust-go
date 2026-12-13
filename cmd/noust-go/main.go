@@ -1,0 +1,165 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Command noust-go is the native, unprivileged side-by-side entry point.
+// No command here shells out to Python or starts a system service.
+package main
+
+import (
+	"context"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"syscall"
+	"time"
+
+	"github.com/salman0ansari/noust-go"
+	"github.com/salman0ansari/noust-go/internal/gate"
+	"github.com/salman0ansari/noust-go/internal/panel"
+	"github.com/salman0ansari/noust-go/internal/state"
+)
+
+const usage = `noust-go · unprivileged Noust 4.3 snapshot tools
+
+  noust-go web token --new                      output a new, dedicated viewer token
+  noust-go web start --token-file PATH          read-only console, 127.0.0.1:8080
+                    [--host 127.0.0.1|::1] [--port PORT]
+  noust-go --version                            show runtime versions
+
+Set NOUST_DATA_DIR to an absolute private snapshot directory with a closed
+state/noust.db copy. Never pass a running installation or its credentials.
+`
+
+func main() {
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	code := run(ctx, os.Args[1:], os.Stdout, os.Stderr)
+	cancel()
+	os.Exit(code)
+}
+
+func run(ctx context.Context, args []string, out, stderr io.Writer) int {
+	if len(args) == 0 || (len(args) == 1 && (args[0] == "--help" || args[0] == "help" || args[0] == "-h")) {
+		fmt.Fprint(out, usage)
+		return 0
+	}
+	if len(args) == 1 && (args[0] == "--version" || args[0] == "version") {
+		fmt.Fprintf(out, "noust-go %s (%s %s/%s; SQLite %s; schema %d)\n", gate.Version, runtime.Version(), runtime.GOOS, runtime.GOARCH, state.SQLiteVersion(), state.SchemaVersion)
+		return 0
+	}
+	if args[0] == "web" {
+		return web(ctx, args[1:], out, stderr)
+	}
+	fmt.Fprintln(stderr, "Unsupported command. See 'noust-go --help' for the available native subset.")
+	return 2
+}
+
+func snapshot() (*state.Store, error) {
+	dir := os.Getenv("NOUST_DATA_DIR")
+	if !filepath.IsAbs(dir) || filepath.Clean(dir) != dir || dir == "/" {
+		return nil, errors.New("set NOUST_DATA_DIR to an absolute, clean private snapshot directory")
+	}
+	return state.Open(filepath.Join(dir, "state", "noust.db"))
+}
+
+func web(ctx context.Context, args []string, out, stderr io.Writer) int {
+	if len(args) == 0 || args[0] == "--help" || args[0] == "-h" {
+		fmt.Fprint(out, usage)
+		return 0
+	}
+	if len(args) == 2 && args[0] == "token" && args[1] == "--new" {
+		token, err := gate.GenerateToken()
+		if err != nil {
+			fmt.Fprintln(stderr, "Could not generate a viewer token.")
+			return 1
+		}
+		if _, err = fmt.Fprintln(out, token); err != nil {
+			return 1
+		}
+		return 0
+	}
+	if args[0] != "start" && args[0] != "serve" {
+		fmt.Fprintln(stderr, "Supported web commands: token --new, start.")
+		return 2
+	}
+	f := flag.NewFlagSet("web start", flag.ContinueOnError)
+	f.SetOutput(stderr)
+	var host, tokenFile string
+	var port int
+	f.StringVar(&host, "host", "127.0.0.1", "loopback address only")
+	f.StringVar(&host, "H", "127.0.0.1", "alias for --host")
+	f.IntVar(&port, "port", 8080, "local TCP port")
+	f.IntVar(&port, "p", 8080, "alias for --port")
+	f.StringVar(&tokenFile, "token-file", "", "absolute private viewer credential path (required)")
+	if err := f.Parse(args[1:]); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return 0
+		}
+		return 2
+	}
+	if f.NArg() != 0 || tokenFile == "" || (host != "127.0.0.1" && host != "::1") || port < 1 || port > 65535 {
+		fmt.Fprintln(stderr, "Use --token-file PATH, --host 127.0.0.1 or ::1, and --port 1 through 65535.")
+		return 2
+	}
+	if os.Geteuid() == 0 {
+		fmt.Fprintln(stderr, "Run the viewer as an ordinary user, never as root.")
+		return 1
+	}
+	db, err := snapshot()
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	defer db.Close()
+	handler, err := viewer(db, tokenFile)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	listener, err := net.Listen("tcp", net.JoinHostPort(host, strconv.Itoa(port)))
+	if err != nil {
+		fmt.Fprintln(stderr, "Cannot bind the loopback listener:", err)
+		return 1
+	}
+	fmt.Fprintf(out, "Read-only snapshot: http://%s/login?with=token&next=/apps\n", listener.Addr())
+	if err := serve(ctx, listener, handler); err != nil {
+		fmt.Fprintln(stderr, "Console stopped:", err)
+		return 1
+	}
+	return 0
+}
+
+func viewer(db *state.Store, tokenFile string) (http.Handler, error) {
+	app := panel.New(db, noustgo.Assets())
+	return gate.New(tokenFile, app)
+}
+
+func serve(ctx context.Context, l net.Listener, h http.Handler) error {
+	server := &http.Server{
+		Handler: h, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second,
+		WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10,
+	}
+	done := make(chan error, 1)
+	go func() { done <- server.Serve(l) }()
+	select {
+	case err := <-done:
+		return err
+	case <-ctx.Done():
+		drain, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := server.Shutdown(drain); err != nil {
+			_ = server.Close()
+			return err
+		}
+		if err := <-done; !errors.Is(err, http.ErrServerClosed) {
+			return err
+		}
+		return nil
+	}
+}
