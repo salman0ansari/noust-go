@@ -19,7 +19,8 @@ func TestTagsMatchInventory(t *testing.T) {
 		if _, err := db.Exec(`
            UPDATE apps SET created_at='2026-03-01' WHERE id=1;
            INSERT INTO apps(id,domain,app_type,app_path) VALUES (3,'empty.example.test','static','/srv/empty');
-           INSERT INTO app_tags VALUES(1,'web'),(1,'a.b'),(99,'orphan');`); err != nil {
+           INSERT INTO app_tags VALUES(1,'web'),(1,'a.b'),(99,'orphan'),
+              (2,null),(2,null),(1,cast(x'ff' AS text));`); err != nil {
 			t.Fatal(err)
 		}
 	}))

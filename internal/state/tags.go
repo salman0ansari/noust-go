@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"sort"
+	"unicode/utf8"
 )
 
 type TagGroup struct {
@@ -25,25 +26,33 @@ const tagsQuery = `SELECT a.domain, (SELECT json_group_array(tag) FROM (
 // ListTagGroups groups the whole operator-visible inventory. The binary
 // order matches sort.Strings; a domain is appended once per tag occurrence.
 func (s *Store) ListTagGroups(ctx context.Context) ([]TagGroup, error) {
-	rows, err := s.db.QueryContext(ctx, tagsQuery+" ORDER BY a.domain COLLATE BINARY")
+	// Scan domains in binary index order. The outer join retains validation
+	// of untagged domains; orphan tags cannot appear. A null tag maps to
+	// an empty Go string as in the JSON projection, but a blob is invalid.
+	const query = `SELECT a.domain,t.app_id IS NOT NULL,
+        CASE WHEN typeof(t.tag) IN ('text','null') THEN coalesce(t.tag,'') END
+        FROM apps AS a LEFT JOIN app_tags AS t ON t.app_id=a.id
+        ORDER BY a.domain COLLATE BINARY`
+	rows, err := s.db.QueryContext(ctx, query)
 	if err != nil {
 		return nil, readError(ctx, err)
 	}
 	defer rows.Close()
 	groups := make(map[string][]string)
+	var domain, tag string
+	var hasTag bool
 	for rows.Next() {
-		var domain string
-		var raw []byte
-		if err := rows.Scan(&domain, &raw); err != nil {
+		if err := rows.Scan(&domain, &hasTag, &tag); err != nil {
 			return nil, readError(ctx, err)
 		}
-		var tags []string
-		if err := json.Unmarshal(raw, &tags); err != nil {
-			return nil, readError(ctx, err)
+		if !hasTag {
+			continue
 		}
-		for _, tag := range tags {
-			groups[tag] = append(groups[tag], domain)
+		if !utf8.ValidString(tag) {
+			// encoding/json replaces invalid UTF-8 with replacement runes.
+			tag = string([]rune(tag))
 		}
+		groups[tag] = append(groups[tag], domain)
 	}
 	if err := readError(ctx, rows.Err()); err != nil {
 		return nil, err
