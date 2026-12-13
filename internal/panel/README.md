@@ -14,6 +14,9 @@ are not access controls.
 | `/api/tags`, `/api/apps/{domain}/tags` | Tags grouped by application or by tag |
 | `/api/deployments`, `/api/deployments/{deployment_id}` | Filtered and paginated deployment history, or one row |
 | `/api/apps/{domain}/webhook/deliveries` | Webhook attempts among the application's 200 most recent deployments |
+| `/api/apps/{domain}/webhook/received` | Recorded inbound deliveries, including ignored pushes and folded refusals |
+| `/api/apps/{domain}/source-options?snapshot=1` | Saved checkout flags and watch-pattern count, not editable source settings |
+| `/api/apps/{domain}/update-schedule?snapshot=1` | Saved schedule and last recorded outcome, not a running timer |
 
 The outer gate canonicalizes the `/api/v1` alias. The registry is **metadata
 only**, not a runtime probe or an executable deployer. The snapshot cannot
@@ -28,6 +31,34 @@ tag assignments from the same snapshot. An invalid unrelated field such as an
 app port can still fail the full inventory read without blocking tags or
 webhook history. Viewer access, domain validation and the 200-deployment
 history window are unchanged.
+
+## Inspecting app triggers
+
+The three trigger reads above use a closed snapshot, not a live forge,
+repository or scheduler. The response header
+`X-Noust-App-Trigger-Source: snapshot` identifies the source. They require a
+bare, nonnumeric ASCII application domain. Unknown applications yield 404,
+invalid names 400 without echoing the input, and missing tables or invalid
+required data 503. There is no webhook dispatch, timer management or credential
+access. These are narrower than the Python endpoints.
+
+* **Received history:** `limit` defaults to 50, accepts 1–100 (last value
+  wins) and yields 422 if invalid. Rows are newest ID first within the app.
+  `total` is the page length; `count` includes folded events. Naive timestamps
+  use the viewer's local timezone, not necessarily the original server's.
+  Unrecognized provider/event labels are null. Branch, detail, job ID and
+  delivery ID are always null. These rows cannot establish current webhook
+  status or unlock the upstream setup screen.
+* **Settings:** send `snapshot=1` exactly once. The upstream editor assumes
+  successful reads are writable, so ordinary settings requests stay 404;
+  malformed or repeated opt-ins yield 400. Responses add `snapshot: true`
+  and `editable: false`. Only a missing row in a present, valid table means
+  defaults. Source options show `watch_path_count` (0–100); `watch_paths` is
+  `[]` if empty and `null` if patterns were withheld. Schedules distinguish
+  stored `scheduled` and `enabled` flags from timer health. Only simple dated
+  or weekday/time calendars up to 128 bytes are shown; other expressions can
+  be null even for a saved schedule. `next_run` and `last_detail` are always
+  null. A last deployment ID requires a matching row for this application.
 
 ## Refreshing the type labels
 

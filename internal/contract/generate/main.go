@@ -36,6 +36,9 @@ func coverage() map[string]entry {
 		}
 	}
 	add("GET", "snapshot", false, "Whole-inventory view; no service probes, secrets or commands.", "apps", "apps/{domain}")
+	add("GET", "snapshot-opt-in", false, "Requires snapshot=1. Read-only source options; no pattern strings or write capability.", "apps/{domain}/source-options")
+	add("GET", "snapshot-opt-in", false, "Requires snapshot=1. Saved intent, not timer status. No next run, execution or live editor.", "apps/{domain}/update-schedule")
+	add("GET", "snapshot", false, "Captured inbound outcomes only. No IDs from providers, branch, message, job ID, replay or hook execution.", "apps/{domain}/webhook/received")
 	add("GET", "snapshot", false, "Tags as captured, with application ownership filters only where supported.", "tags", "apps/{domain}/tags")
 	add("GET", "snapshot", false, "Redacted history; no logs, live checks, rollback or webhook execution.", "deployments", "deployments/{deployment_id}", "apps/{domain}/webhook/deliveries")
 	add("GET", "snapshot", false, "User-independent organization metadata; no account memberships or authorization decisions.", "teams", "teams/mine", "teams/{team}", "teams/{team}/projects", "teams/{team}/projects/{project}/environments", "projects", "environments")
@@ -66,6 +69,7 @@ func parse(data []byte) object {
 func narrowSchemas(doc object) {
 	schemas := doc["components"].(object)["schemas"].(object)
 	historySchemas(schemas)
+	triggerSchemas(schemas)
 	schemas["LoginRequest"] = object{
 		"type": "object", "properties": object{
 			"token":  object{"type": "string", "maxLength": 512, "writeOnly": true},
@@ -148,6 +152,7 @@ func render(data []byte) (schema, ledger []byte) {
 			delete(responses, "422")
 			responses["default"] = object{"description": "Request refused", "content": object{"application/json": object{"schema": object{"$ref": "#/components/schemas/ErrorResponse"}}}}
 			historyOperation(path, op)
+			triggerOperation(path, op)
 			if path == "/api/auth/logout" {
 				op["parameters"] = []object{{"in": "header", "name": "X-Noust-CSRF", "description": "Required for a session, including one presented as Bearer.", "schema": object{"type": "string"}}}
 			}

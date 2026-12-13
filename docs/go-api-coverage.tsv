@@ -227,7 +227,7 @@ path	method	go_mode	limitations
 /api/apps/{domain}/site-logs	GET	unsupported	Not ported
 /api/apps/{domain}/source	PUT	unsupported	Not ported
 /api/apps/{domain}/source-options	DELETE	unsupported	Not ported
-/api/apps/{domain}/source-options	GET	unsupported	Not ported
+/api/apps/{domain}/source-options	GET	snapshot-opt-in	Requires snapshot=1. Read-only source options; no pattern strings or write capability.
 /api/apps/{domain}/source-options	PUT	unsupported	Not ported
 /api/apps/{domain}/source/plan	POST	unsupported	Not ported
 /api/apps/{domain}/sqlite	GET	unsupported	Not ported
@@ -243,7 +243,7 @@ path	method	go_mode	limitations
 /api/apps/{domain}/tuning	GET	unsupported	Not ported
 /api/apps/{domain}/tuning	PUT	unsupported	Not ported
 /api/apps/{domain}/update-schedule	DELETE	unsupported	Not ported
-/api/apps/{domain}/update-schedule	GET	unsupported	Not ported
+/api/apps/{domain}/update-schedule	GET	snapshot-opt-in	Requires snapshot=1. Saved intent, not timer status. No next run, execution or live editor.
 /api/apps/{domain}/update-schedule	PUT	unsupported	Not ported
 /api/apps/{domain}/update/plan	POST	unsupported	Not ported
 /api/apps/{domain}/waf	GET	unsupported	Not ported
@@ -252,7 +252,7 @@ path	method	go_mode	limitations
 /api/apps/{domain}/webhook-secret	DELETE	unsupported	Not ported
 /api/apps/{domain}/webhook-secret	POST	unsupported	Not ported
 /api/apps/{domain}/webhook/deliveries	GET	snapshot	Redacted history; no logs, live checks, rollback or webhook execution.
-/api/apps/{domain}/webhook/received	GET	unsupported	Not ported
+/api/apps/{domain}/webhook/received	GET	snapshot	Captured inbound outcomes only. No IDs from providers, branch, message, job ID, replay or hook execution.
 /api/apps/{domain}/webhook/registry	GET	unsupported	Not ported
 /api/apps/{domain}/webhook/registry/reveal	POST	unsupported	Not ported
 /api/apps/{domain}/webhook/reveal	POST	unsupported	Not ported

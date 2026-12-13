@@ -1,6 +1,7 @@
 > [!IMPORTANT]
 > **Go rewrite in progress.** [Build and try the native Go checkpoint](docs/GO.md) as an ordinary user.
-> It reads private offline snapshots and can rehearse static release switches in a new local directory.
+> It reads private offline snapshots, previews JSON manifests and rehearses schema changes in memory.
+> See the [cutover checklist](docs/go-cutover.md) for the remaining production gaps.
 > It is **not** a production replacement. The installer and server instructions below are for the original Python version.
 
 > **Noust 4.3** looks after all of Docker on a server, lets a machine that only has Docker deploy, and fixes a

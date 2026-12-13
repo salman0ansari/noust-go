@@ -37,7 +37,7 @@ func fixture(t *testing.T) (string, string) {
 	}
 	for _, name := range []string{
 		"state/testdata/snapshot.sql", "cli/testdata/organization.sql", "jobs/testdata/jobs.sql",
-		"notifications/testdata/deliveries.sql", "state/testdata/cron_history.sql", "state/testdata/domains.sql",
+		"notifications/testdata/deliveries.sql", "state/testdata/cron_history.sql", "state/testdata/domains.sql", "state/testdata/app_triggers.sql",
 	} {
 		sqlBytes, err := os.ReadFile(filepath.Join("../../internal", name))
 		if err != nil {
@@ -174,7 +174,7 @@ func TestPublishedOperationsOnLoopback(t *testing.T) {
 			t.Fatalf("%s %s: invalid API headers or JSON", method, path)
 		}
 		assertHistoryHeaders(t, path, status, res.Header)
-		for _, secret := range []string{token, "PRIVATE", "private-marker"} {
+		for _, secret := range []string{token, "PRIVATE", "private-marker", "not-public"} {
 			if bytes.Contains(buf, []byte(secret)) {
 				t.Fatalf("sensitive field exposed in %s", path)
 			}
@@ -199,6 +199,17 @@ func TestPublishedOperationsOnLoopback(t *testing.T) {
 			_, public := op["security"]
 			for _, prefix := range []string{"/api", "/api/v1"} {
 				path := prefix + strings.TrimPrefix(replacements.Replace(templated), "/api")
+				if op["x-noust-go-mode"] == "snapshot-opt-in" {
+					send(method, path, false, 401)
+					send(method, path, true, 404)
+					send(method, path+"?snapshot=0", true, 400)
+					send(method, path+"?snapshot=1&snapshot=1", true, 400)
+					path += "?snapshot=1"
+					for _, verb := range []string{"POST", "PUT", "PATCH", "DELETE"} {
+						send(verb, path, false, 401)
+						send(verb, path, true, 405)
+					}
+				}
 				if templated == "/api/system/release-notes" {
 					path += "?version=4.3.0"
 				}
@@ -210,8 +221,8 @@ func TestPublishedOperationsOnLoopback(t *testing.T) {
 			checked++
 		}
 	}
-	if checked != 31 {
-		t.Fatalf("expected 31 declared operations, got %d", checked)
+	if checked != 34 {
+		t.Fatalf("expected 34 declared operations, got %d", checked)
 	}
 	checkOperatorHistory(t, send)
 	// The restricted domain report is CLI-only, even with recorded rows.

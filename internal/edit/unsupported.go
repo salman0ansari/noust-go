@@ -4,6 +4,15 @@
 
 package edit
 
-import "context"
+import (
+	"context"
+	"fmt"
+	"io"
+)
 
 func execute(context.Context, request) (report, error) { return report{}, errPath }
+
+func rehearsal(_ context.Context, _, _ string, _, stderr io.Writer) int {
+	fmt.Fprintln(stderr, "Schema rehearsal requires an ordinary Linux account.")
+	return 1
+}

@@ -15,14 +15,19 @@ import (
 	"strings"
 )
 
-const Usage = `  noust-go snapshot init --root ROOT --from /absolute/snapshot.db --sha256 SHA
+const Usage = `  noust-go snapshot rehearse --from /absolute/snapshot.db --sha256 SHA
+  noust-go snapshot init --root ROOT --from /absolute/snapshot.db --sha256 SHA
   noust-go snapshot status --root ROOT
   noust-go snapshot edit --root ROOT --expect SHA -- CHANGE
   noust-go snapshot rollback --root ROOT --expect SHA --to BACKUP_SHA
 `
 
 const help = Usage + `
-Use an ordinary Linux account and a closed, disposable v18 copy only.
+Use an ordinary Linux account and a closed, disposable copy only.
+rehearse checks a pinned standalone schema 16–18 copy in memory and
+discards the result. It never creates a workspace or installs an upgrade.
+Use a private 0700 directory, a 0400 or 0600 snapshot.db, no sidecars,
+no journal in WAL mode, and at most 32 MiB. Other commands require v18.
 ROOT must be an absolute new path in an owner-private directory.
 SHA is a lowercase SHA-256 digest; use the reported sha256 for --expect.
 Changes are limited to the local workspace, never the input copy:
@@ -128,6 +133,19 @@ func Run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	if len(args) == 0 || (len(args) == 1 && (args[0] == "--help" || args[0] == "-h")) {
 		fmt.Fprint(out, help)
 		return 0
+	}
+	if args[0] == "rehearse" {
+		if len(args) == 5 {
+			first, second := args[1:3], args[3:5]
+			if first[0] == "--sha256" {
+				first, second = second, first
+			}
+			if first[0] == "--from" && second[0] == "--sha256" && pathArgument(first[1]) && filepath.Base(first[1]) == "snapshot.db" && digest(second[1]) {
+				return rehearsal(ctx, first[1], second[1], out, stderr)
+			}
+		}
+		fmt.Fprintln(stderr, "Use 'noust-go snapshot rehearse --from /absolute/snapshot.db --sha256 SHA'.")
+		return 2
 	}
 	r, err := parse(args)
 	if err == nil {

@@ -161,14 +161,84 @@ provider.
   No retry or send is possible. The original settings UI needs additional
   live configuration and is not promised to work with this smaller shape.
 
+## Captured app triggers
+
+The following GETs use the existing private snapshot credential. All
+successful responses include `X-Noust-App-Trigger-Source: snapshot`.
+
+* `/api/apps/site.example.test/webhook/received?limit=50` reads recorded
+  inbound outcomes in descending ID order. The limit is 1–100. `total`
+  is the number of returned rows; `count` can represent folded events.
+  No branch, job, external delivery ID, payload or free text leaves the
+  snapshot. This does not enable webhooks, retries or the live status UI.
+* `/api/apps/site.example.test/source-options?snapshot=1` reports stored
+  flags and watch-pattern count, not paths. Null `watch_paths` means
+  withheld; an empty array means none.
+* `/api/apps/site.example.test/update-schedule?snapshot=1` reports saved
+  schedule intent. It cannot say whether a timer runs or when it will next
+  run. Unrecognized calendars, next-run time and private details are null.
+
+The two settings views require **exactly one** `snapshot=1` and return
+`snapshot: true` and `editable: false`. Omission retains the prior 404:
+the original React forms would otherwise treat that response as editable.
+Malformed opt-ins are rejected. No writes or control paths are enabled.
+The versioned `/api/v1` aliases have the same rules.
+
+## Native dry runs
+
+Use [manifest validation and preview](go-manifest.md) with the JSON form
+of a v1 manifest. For example, after building the executable above:
+
+```sh
+printf '%s\n' '{"version":1,"applications":[{"domain":"shop.example.test","source":"https://example.test/shop.git"}]}' |
+  "$bin" manifest validate - --json
+printf '%s\n' '{"version":1,"applications":[{"domain":"shop.example.test","source":"https://example.test/shop.git"}]}' |
+  "$bin" manifest plan - --empty --json
+```
+
+These examples read stdin only. No server or source URL is contacted.
+Only the plan against an explicitly empty inventory is exposed here, not
+an import, export, apply, deployment or comparison with a running machine.
+
+The [schema rehearsal](../internal/upgrade/README.md) can test structural
+v16 → v17 → v18 changes **in memory** on Linux. Start with a previously
+verified, closed, dedicated standalone copy called `snapshot.db`. Confirm
+the SHA-256 from the copy's trusted provenance; do not use an active
+installation, dashboard export, arbitrary SQLite upload or online backup
+that needs sidecars. Then run:
+
+```sh
+"$bin" snapshot rehearse --from /absolute/private/snapshot.db --sha256 "$verified_sha256"
+```
+
+Use a 0700 directory and owner-only 0400 or 0600 regular file, no links,
+no sidecars and at most 32 MiB. WAL-mode images are refused. Only the
+canonical structural baseline and recognized successor layouts are
+accepted. A successful report describes the discarded in-memory copy.
+The input is unchanged. No database is exported, replaced or installed.
+
+## Components still under test
+
+* [Scoped access checks](../internal/accessgo/README.md) model permission
+  decisions for one already-authenticated account. They are not the Go
+  viewer's live credential source or an account migration.
+* The [static activation controller](go-control-plane.md) exercises typed
+  lifecycle decisions, journal updates, recovery and cancellation against
+  an in-memory adapter. It is not connected to a host or the release CLI.
+
+Use the [cutover checker](go-cutover.md) to reconcile HTTP surfaces and
+measure the remaining gap. `go run ./cmd/noust-portcheck --require-full`
+is **supposed to fail** until the production parity requirements are met.
+
 ## What has and hasn't moved
 
 The [operation ledger](go-api-coverage.tsv) classifies all **1,257**
 method/path pairs in the current [4.3 contract](../panel/openapi.json).
 The older compatibility floor is not a count of current operations.
-This build exposes **31** of those pairs: 19 snapshot projections, 7 viewer
-session/bootstrap operations, 4 local reference reads, and the narrowed
-OpenAPI document. **1,226 are unsupported.** These are mapped surfaces,
+This build exposes **34** restricted operations: 20 snapshot projections,
+7 viewer session/bootstrap operations, 4 local reference reads, the
+narrowed OpenAPI and 2 opt-in projections. **1,223 are unsupported.**
+None is declared at full production parity. These are mapped surfaces,
 not a claim of behavioral parity. Both `/api` and `/api/v1` reach the same
 handler. Authenticated `GET /api/openapi.json` describes only this build;
 `GET /health` tests liveness, not a deployment.

@@ -690,6 +690,330 @@
         "title": "AssistantSession",
         "type": "object"
       },
+      "CapturedSourceOptions": {
+        "additionalProperties": false,
+        "properties": {
+          "customised": {
+            "type": "boolean"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "editable": {
+            "const": false,
+            "type": "boolean"
+          },
+          "lfs": {
+            "enum": [
+              "auto",
+              "on",
+              "off"
+            ],
+            "type": "string"
+          },
+          "shallow": {
+            "type": "boolean"
+          },
+          "skip_markers": {
+            "type": "boolean"
+          },
+          "snapshot": {
+            "const": true,
+            "type": "boolean"
+          },
+          "submodules": {
+            "type": "boolean"
+          },
+          "watch_path_count": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "watch_paths": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "maxItems": 0,
+                "type": "array"
+              }
+            ],
+            "description": "Null means patterns were withheld. An empty array means there are none."
+          }
+        },
+        "required": [
+          "customised",
+          "domain",
+          "editable",
+          "lfs",
+          "shallow",
+          "skip_markers",
+          "snapshot",
+          "submodules",
+          "watch_path_count",
+          "watch_paths"
+        ],
+        "type": "object"
+      },
+      "CapturedUpdateSchedule": {
+        "additionalProperties": false,
+        "properties": {
+          "aliases": {
+            "additionalProperties": false,
+            "properties": {
+              "daily": {
+                "type": "string"
+              },
+              "hourly": {
+                "type": "string"
+              },
+              "monthly": {
+                "type": "string"
+              },
+              "weekly": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "daily",
+              "hourly",
+              "monthly",
+              "weekly"
+            ],
+            "type": "object"
+          },
+          "backup_first": {
+            "type": "boolean"
+          },
+          "calendar": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "domain": {
+            "type": "string"
+          },
+          "editable": {
+            "const": false,
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "last_deployment_id": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_detail": {
+            "type": "null"
+          },
+          "last_outcome": {
+            "anyOf": [
+              {
+                "enum": [
+                  "updated",
+                  "nothing_new",
+                  "held",
+                  "backup_failed",
+                  "failed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_run_at": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_run": {
+            "type": "null"
+          },
+          "only_if_new": {
+            "type": "boolean"
+          },
+          "scheduled": {
+            "type": "boolean"
+          },
+          "snapshot": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "aliases",
+          "backup_first",
+          "calendar",
+          "domain",
+          "editable",
+          "enabled",
+          "last_deployment_id",
+          "last_detail",
+          "last_outcome",
+          "last_run_at",
+          "next_run",
+          "only_if_new",
+          "scheduled",
+          "snapshot"
+        ],
+        "type": "object"
+      },
+      "CapturedWebhookReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "branch": {
+            "type": "null"
+          },
+          "count": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "delivery_id": {
+            "type": "null"
+          },
+          "detail": {
+            "type": "null"
+          },
+          "event": {
+            "anyOf": [
+              {
+                "enum": [
+                  "push",
+                  "ping",
+                  "pull_request",
+                  "release",
+                  "tag_push",
+                  "merge_request",
+                  "repo:push",
+                  "Push Hook",
+                  "Tag Push Hook",
+                  "Merge Request Hook"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "job_id": {
+            "type": "null"
+          },
+          "outcome": {
+            "enum": [
+              "deploy_started",
+              "preview_started",
+              "ping",
+              "ignored_branch",
+              "ignored_tag",
+              "ignored_event",
+              "ignored_pull_request",
+              "ignored_skip",
+              "ignored_paths",
+              "ignored_paused",
+              "ignored_frozen",
+              "duplicate",
+              "bad_signature",
+              "locked",
+              "queue_full"
+            ],
+            "type": "string"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "enum": [
+                  "github",
+                  "github-app",
+                  "gitlab",
+                  "gitea",
+                  "forgejo",
+                  "gogs",
+                  "bitbucket"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "received_at": {
+            "maxLength": 32,
+            "type": "string"
+          }
+        },
+        "required": [
+          "branch",
+          "count",
+          "delivery_id",
+          "detail",
+          "event",
+          "id",
+          "job_id",
+          "outcome",
+          "provider",
+          "received_at"
+        ],
+        "type": "object"
+      },
+      "CapturedWebhookReceipts": {
+        "additionalProperties": false,
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CapturedWebhookReceipt"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "total": {
+            "description": "Number of returned rows, not the sum of folded events.",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "domain",
+          "items",
+          "total"
+        ],
+        "type": "object"
+      },
       "ChangelogEntryOut": {
         "properties": {
           "action_required": {
@@ -3568,6 +3892,71 @@
         "x-noust-permission": "apps.read"
       }
     },
+    "/api/apps/{domain}/source-options": {
+      "get": {
+        "description": "Requires snapshot=1. Read-only source options; no pattern strings or write capability.",
+        "operationId": "get_source_options_api_apps__domain__source_options_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "domain",
+            "required": true,
+            "schema": {
+              "title": "Domain",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Pass snapshot=1 exactly once. Omission keeps this live editor route unavailable.",
+            "in": "query",
+            "name": "snapshot",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapturedSourceOptions"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "X-Noust-App-Trigger-Source": {
+                "required": true,
+                "schema": {
+                  "const": "snapshot",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "Get Source Options",
+        "tags": [
+          "Applications"
+        ],
+        "x-noust-go-authority": "authenticated local snapshot viewer",
+        "x-noust-go-mode": "snapshot-opt-in",
+        "x-noust-upstream-permission": "apps.read"
+      }
+    },
     "/api/apps/{domain}/tags": {
       "get": {
         "description": "Tags as captured, with application ownership filters only where supported.",
@@ -3613,6 +4002,71 @@
         "x-noust-permission": "apps.read"
       }
     },
+    "/api/apps/{domain}/update-schedule": {
+      "get": {
+        "description": "Requires snapshot=1. Saved intent, not timer status. No next run, execution or live editor.",
+        "operationId": "get_update_schedule_api_apps__domain__update_schedule_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "domain",
+            "required": true,
+            "schema": {
+              "title": "Domain",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Pass snapshot=1 exactly once. Omission keeps this live editor route unavailable.",
+            "in": "query",
+            "name": "snapshot",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapturedUpdateSchedule"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "X-Noust-App-Trigger-Source": {
+                "required": true,
+                "schema": {
+                  "const": "snapshot",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "Get Update Schedule",
+        "tags": [
+          "Applications"
+        ],
+        "x-noust-go-authority": "authenticated local snapshot viewer",
+        "x-noust-go-mode": "snapshot-opt-in",
+        "x-noust-upstream-permission": "apps.read"
+      }
+    },
     "/api/apps/{domain}/webhook/deliveries": {
       "get": {
         "description": "Redacted history; no logs, live checks, rollback or webhook execution.",
@@ -3656,6 +4110,73 @@
         ],
         "x-noust-go-mode": "snapshot",
         "x-noust-permission": "apps.read"
+      }
+    },
+    "/api/apps/{domain}/webhook/received": {
+      "get": {
+        "description": "Captured inbound outcomes only. No IDs from providers, branch, message, job ID, replay or hook execution.",
+        "operationId": "webhook_received_api_apps__domain__webhook_received_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "domain",
+            "required": true,
+            "schema": {
+              "title": "Domain",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapturedWebhookReceipts"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "X-Noust-App-Trigger-Source": {
+                "required": true,
+                "schema": {
+                  "const": "snapshot",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "Webhook Received",
+        "tags": [
+          "Webhooks"
+        ],
+        "x-noust-go-authority": "authenticated local snapshot viewer",
+        "x-noust-go-mode": "snapshot",
+        "x-noust-upstream-permission": "apps.read"
       }
     },
     "/api/auth/login": {

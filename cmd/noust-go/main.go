@@ -34,7 +34,7 @@ import (
 
 const usage = `noust-go · unprivileged Noust 4.3 snapshot tools
 
-` + cli.Usage + "\n" + edit.Usage + "\n" + release.Usage + `
+` + cli.Usage + "\n" + manifestUsage + "\n" + edit.Usage + "\n" + release.Usage + `
   noust-go web token --new                      output a new, dedicated viewer token
   noust-go web start --token-file PATH          read-only console, 127.0.0.1:8080
                     [--host 127.0.0.1|::1] [--port PORT]
@@ -59,6 +59,13 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	if len(args) == 1 && (args[0] == "--version" || args[0] == "version") {
 		fmt.Fprintf(out, "noust-go %s (%s %s/%s; SQLite %s; schema %d)\n", gate.Version, runtime.Version(), runtime.GOOS, runtime.GOARCH, state.SQLiteVersion(), state.SchemaVersion)
 		return 0
+	}
+	if len(args) > 1 && args[0] == "--json" && args[1] == "manifest" {
+		leaf := append([]string(nil), args[2:]...)
+		return runManifest(ctx, append(leaf, "--json"), os.Stdin, out, stderr)
+	}
+	if args[0] == "manifest" {
+		return runManifest(ctx, args[1:], os.Stdin, out, stderr)
 	}
 	if args[0] == "snapshot" {
 		return edit.Run(ctx, args[1:], out, stderr)

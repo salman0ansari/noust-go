@@ -121,6 +121,10 @@ func (p *panel) api(w http.ResponseWriter, r *http.Request, path string) {
 	default:
 		if rest, ok := strings.CutPrefix(path, "/api/apps/"); ok {
 			domain, suffix, _ := strings.Cut(rest, "/")
+			if domain != "" && (suffix == "source-options" || suffix == "update-schedule" || suffix == "webhook/received") {
+				p.appTrigger(w, r, domain, suffix, query)
+				return
+			}
 			if domain != "" && !strings.HasSuffix(rest, "/") &&
 				(suffix == "" || suffix == "tags" || suffix == "webhook/deliveries") {
 				p.app(w, r, domain, suffix)
