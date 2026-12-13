@@ -23,7 +23,7 @@ CGO_ENABLED=1 go build -buildvcs=false -trimpath -o "$bin" ./cmd/noust-go
 "$bin" --help
 ```
 
-Keep the shell open to use the binary below. The two workflows are independent.
+Keep the shell open to use the binary below. The three workflows are independent.
 Do not point either at a live production deployment.
 
 ## Explore a disposable copy
@@ -113,6 +113,12 @@ queue in Go. No Python provisioning, deployment engine, installer, live
 monitoring, fleet, webhooks, account migration, remote execution or service
 integration is implied. Keep using the original system for those workflows.
 Changing the binary does not convert the server.
+
+The [offline metadata rehearsal](../internal/edit/README.md) is a separate
+**writable** CLI workflow for a new, private copy only. It supports tag
+add/remove/set and team, project or environment display-name changes. A
+pinned digest, private backups and rollback protect the local selection.
+No corresponding HTTP mutations are enabled.
 
 The [private local release rehearsal](../internal/release/README.md) is an
 independent, **writable** Linux CLI workflow. A fresh isolated root can

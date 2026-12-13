@@ -71,6 +71,8 @@ func TestCommandBoundary(t *testing.T) {
 		code int
 	}{
 		{"--version", 0}, {"--help", 0}, {"web start --help", 0}, {"status --help", 0}, {"release --help", 0},
+		{"snapshot --help", 0}, {"snapshot status", 2}, {"snapshot edit --root relative", 2},
+		{"app tag add site.example.test new", 2}, {"team rename default New", 2},
 		{"list", 1}, {"unknown", 2}, {"web enable", 2}, {"web start --insecure-http", 2},
 		{"web start --host 0.0.0.0 --token-file /none", 2}, {"web start --token-file /none --port 65536", 2},
 		{"web start --token-file /none --port 0", 2},
