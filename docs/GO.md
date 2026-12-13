@@ -95,6 +95,28 @@ never prints this token. Ctrl+C stops the process.
   logs and other sensitive fields are deliberately unavailable.
   [Panel data](../internal/panel/README.md) · [Job fields](../internal/jobs/README.md)
 
+## Recorded application domains
+
+Run `noust-go domain list site01.example.test` with a **closed v18 backup**.
+Pass the application's bare primary name, not an alias, URL, port, numeric
+address or wildcard. ASCII selectors are case-insensitive. The report lists
+the primary first, then aliases, then redirects. It includes disabled names
+and recorded wildcard aliases. “Enabled” is a saved setting, not evidence
+that a domain resolves or serves traffic.
+
+With `--json`, the report contains `snapshot: true`, the normalized `app`,
+`synthesized_primary` and `items` with just `domain`, `kind` and `enabled`.
+If the app exists but its primary row is missing, the first item is inferred
+from the app name and marked in the table or by `synthesized_primary: true`.
+No other application is guessed. Unknown owners, missing or inconsistent
+domain metadata, and inventories above 2,048 names including any inferred
+primary fail without returning a partial list.
+
+This CLI-only view never checks DNS, HTTP, routing, certificates or
+registration. It does not expose ports, providers, registration details or
+the other live fields of Python's full report. No corresponding HTTP route
+or change to a domain is enabled.
+
 ## Recorded one-time tasks
 
 Use `noust-go cron history` to inspect **completed one-time tasks** in the
