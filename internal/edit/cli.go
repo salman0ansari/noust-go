@@ -16,6 +16,7 @@ import (
 )
 
 const Usage = `  noust-go snapshot rehearse --from /absolute/snapshot.db --sha256 SHA
+  noust-go snapshot demo --root NEW
   noust-go snapshot init --root ROOT --from /absolute/snapshot.db --sha256 SHA
   noust-go snapshot status --root ROOT
   noust-go snapshot edit --root ROOT --expect SHA -- CHANGE
@@ -23,14 +24,15 @@ const Usage = `  noust-go snapshot rehearse --from /absolute/snapshot.db --sha25
 `
 
 const help = Usage + `
-Use an ordinary Linux account and a closed, disposable copy only.
+Use an ordinary Linux account. demo starts from built-in fictional teams.
+Other commands use a closed, disposable copy only.
 rehearse checks a pinned standalone schema 16–18 copy in memory and
 discards the result. It never creates a workspace or installs an upgrade.
 Use a private 0700 directory, a 0400 or 0600 snapshot.db, no sidecars,
 no journal in WAL mode, and at most 32 MiB. Other commands require v18.
 ROOT must be an absolute new path in an owner-private directory.
 SHA is a lowercase SHA-256 digest; use the reported sha256 for --expect.
-Changes are limited to the local workspace, never the input copy:
+For imported workspaces, only the local copy can change:
 
   app tag add|remove DOMAIN TAG...
   app tag set DOMAIN [TAG...]                 no tags clears this set
@@ -38,11 +40,21 @@ Changes are limited to the local workspace, never the input copy:
   project rename PROJECT NAME [--team TEAM]
   environment rename ENV NAME [--team TEAM] [--project PROJECT]
 
+Demo only: create a project (includes a Production label) or an
+environment, or rename either with ALL owner flags supplied:
+
+  project create NAME --team TEAM --slug SLUG
+  environment create NAME --team TEAM --project PROJECT --slug SLUG
+
+Use these as CHANGE after "snapshot edit --root ROOT --expect SHA --".
+Demo labels do not provision resources or grant permissions.
 This workflow does not read NOUST_DATA_DIR, a token or a live account.
 See internal/edit/README.md for backup and rollback limits.
 `
 
 var (
+	errDuplicate  = errors.New("project or environment slug already exists under that owner")
+	errDemo       = errors.New("expected a valid synthetic demo workspace and a fully scoped project or environment change")
 	errPath       = errors.New("expected private, owned offline files and directories, without links or extra entries")
 	errLocked     = errors.New("this snapshot workspace is busy")
 	errVersion    = errors.New("expected an intact Noust v18 snapshot with editable metadata tables")
@@ -58,6 +70,7 @@ type request struct {
 }
 
 type report struct {
+	Demo      bool     `json:"demo,omitempty"`
 	Operation string   `json:"operation"`
 	SHA       string   `json:"sha256"`
 	Original  string   `json:"original_sha256"`
@@ -102,7 +115,7 @@ func parse(args []string) (request, error) {
 		if len(opt) != 3 || !pathArgument(r.source) || filepath.Base(r.source) != "snapshot.db" || !digest(r.pin) {
 			return request{}, errArguments
 		}
-	case "status":
+	case "status", "demo":
 		if len(opt) != 1 {
 			return request{}, errArguments
 		}
@@ -163,7 +176,7 @@ func Run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	case errArguments:
 		fmt.Fprintln(stderr, "Invalid snapshot arguments. See 'noust-go snapshot --help'.")
 		return 2
-	case errPath, errLocked, errVersion, errPin, errQuota, errDurability, errMissing, errMetadata, context.Canceled, context.DeadlineExceeded:
+	case errDuplicate, errDemo, errPath, errLocked, errVersion, errPin, errQuota, errDurability, errMissing, errMetadata, context.Canceled, context.DeadlineExceeded:
 		fmt.Fprintln(stderr, err)
 	default:
 		fmt.Fprintln(stderr, errPublish)

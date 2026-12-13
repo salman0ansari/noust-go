@@ -23,7 +23,7 @@ func sqlite(path, options string) *sql.DB {
 	return db
 }
 
-func validate(ctx context.Context, path string) error {
+func validate(ctx context.Context, path string, demo *demoLineage) error {
 	reader, err := state.Open(path)
 	if err != nil {
 		return errVersion
@@ -38,6 +38,16 @@ func validate(ctx context.Context, path string) error {
 	defer db.Close()
 	if _, err = db.ExecContext(ctx, "PRAGMA trusted_schema=OFF; PRAGMA temp_store=MEMORY"); err != nil {
 		return errVersion
+	}
+	if demo == nil {
+		// A synthetic fixture cannot silently become an imported snapshot
+		// by losing the marker line or being copied to a fresh input path.
+		var id, bindings int
+		if db.QueryRowContext(ctx, "PRAGMA application_id").Scan(&id) != nil || id == demoAppID ||
+			db.QueryRowContext(ctx, "SELECT COUNT(*) FROM sqlite_schema WHERE name='demo_binding' COLLATE NOCASE").Scan(&bindings) != nil ||
+			bindings != 0 {
+			return errDemo
+		}
 	}
 	var ok string
 	if err = db.QueryRowContext(ctx, "PRAGMA quick_check(1)").Scan(&ok); err != nil || ok != "ok" {
@@ -100,7 +110,19 @@ func authorize(op int, table, column, db string) int {
 	return sqlite3.SQLITE_DENY
 }
 
-func changeCandidate(ctx context.Context, path string, c change) (any, error) {
+func changeCandidate(ctx context.Context, path string, c change, demo *demoLineage, pin string) (any, error) {
+	permission := authorize
+	if demo != nil {
+		if c.op != "create" && !c.scoped {
+			return nil, errDemo
+		}
+		if err := demo.verify(ctx, path, pin); err != nil {
+			return nil, err
+		}
+		permission = demoAuthorization(c)
+	} else if c.op == "create" {
+		return nil, errDemo
+	}
 	db := sqlite(path, "mode=rw&_journal_mode=DELETE&_txlock=immediate&_synchronous=FULL&_foreign_keys=1&_busy_timeout=0")
 	if db == nil {
 		return nil, errMetadata
@@ -119,7 +141,7 @@ func changeCandidate(ctx context.Context, path string, c change) (any, error) {
 		if !ok {
 			return errMetadata
 		}
-		sqlite.RegisterAuthorizer(authorize)
+		sqlite.RegisterAuthorizer(permission)
 		return nil
 	})
 	if err != nil {
@@ -130,12 +152,27 @@ func changeCandidate(ctx context.Context, path string, c change) (any, error) {
 		return nil, errMetadata
 	}
 	defer tx.Rollback()
-	value, err := c.apply(ctx, tx)
+	var value any
+	if c.op == "create" {
+		value, err = insertOwner(ctx, tx, c.create)
+	} else {
+		value, err = c.apply(ctx, tx)
+	}
 	if err != nil {
 		return nil, err
 	}
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
+	}
+	if demo != nil {
+		// The revision link and the scoped edit must commit together.
+		res, e := tx.ExecContext(ctx, "UPDATE demo_binding SET parent_sha=?", pin)
+		if e != nil {
+			return nil, errDemo
+		}
+		if n, e := res.RowsAffected(); e != nil || n != 1 {
+			return nil, errDemo
+		}
 	}
 	if tx.Commit() != nil {
 		return nil, errMetadata

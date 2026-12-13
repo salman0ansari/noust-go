@@ -18,6 +18,7 @@ import (
 // SQLite file. Its separately allocated backup and the working file must be
 // byte-identical before it is eligible to be the next editing base.
 type workspace struct {
+	demo                                               *demoLineage
 	root, working, backups, identity, original, active string
 	files                                              map[string]string
 	size                                               int64
@@ -53,8 +54,16 @@ func (w *workspace) read(ctx context.Context) error {
 	if _, e := stream(ctx, path, 0400, &m); e != nil {
 		return e
 	}
-	w.original = strings.TrimSuffix(strings.TrimPrefix(m.String(), w.identity+"\n"), "\n")
-	if !digest(w.original) || m.String() != w.identity+"\n"+w.original+"\n" {
+	prefix := w.identity + "\n"
+	if strings.HasPrefix(m.String(), prefix+demoMark) {
+		prefix += demoMark
+		w.demo, err = demoFor(ctx, w.identity)
+		if err != nil {
+			return err
+		}
+	}
+	w.original = strings.TrimSuffix(strings.TrimPrefix(m.String(), prefix), "\n")
+	if !digest(w.original) || m.String() != prefix+w.original+"\n" || (w.demo != nil && w.original != w.demo.digest) {
 		return errPath
 	}
 	names, err := entries(w.backups, maxBackups)
@@ -82,6 +91,11 @@ func (w *workspace) read(ctx context.Context) error {
 		if got != sha {
 			return errPin
 		}
+		if w.demo != nil {
+			if err = w.demo.verify(ctx, file, sha); err != nil {
+				return err
+			}
+		}
 		w.files[sha] = file
 	}
 	w.active, err = stream(ctx, w.working, 0400, io.Discard)
@@ -91,7 +105,10 @@ func (w *workspace) read(ctx context.Context) error {
 	if w.files[w.original] == "" || w.files[w.active] == "" {
 		return errPin
 	}
-	return validate(ctx, w.working)
+	if w.demo != nil && !w.demo.validHistory() {
+		return errDemo
+	}
+	return validate(ctx, w.working, w.demo)
 }
 
 func (w *workspace) remember(ctx context.Context, candidate, sha string) error {
@@ -149,7 +166,7 @@ func seal(path string) error {
 	return nil
 }
 
-func (w *workspace) initRoot(pin string) error {
+func (w *workspace) initRoot(ctx context.Context, pin string, demo bool) error {
 	if os.Mkdir(filepath.Dir(w.working), 0700) != nil || os.Mkdir(w.backups, 0700) != nil {
 		return errPublish
 	}
@@ -158,13 +175,22 @@ func (w *workspace) initRoot(pin string) error {
 	if err != nil {
 		return err
 	}
+	prefix := w.identity + "\n"
+	if demo {
+		w.demo, err = demoFor(ctx, w.identity)
+		if err != nil {
+			return err
+		}
+		pin = w.demo.digest
+		prefix += demoMark
+	}
 	w.original = pin
 	path := filepath.Join(w.root, marker)
 	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 	if err != nil {
 		return errPublish
 	}
-	_, err = io.WriteString(f, w.identity+"\n"+pin+"\n")
+	_, err = io.WriteString(f, prefix+pin+"\n")
 	if f.Close() != nil || err != nil || seal(path) != nil || syncDir(w.root) != nil || syncDir(filepath.Dir(w.root)) != nil {
 		return errPublish
 	}
@@ -177,13 +203,15 @@ func (w *workspace) result(op, prev string, value any) report {
 		list = append(list, sha)
 	}
 	slices.Sort(list)
-	return report{Operation: op, SHA: w.active, Original: w.original, Previous: prev, Backups: list, Result: value}
+	return report{Demo: w.demo != nil, Operation: op, SHA: w.active, Original: w.original, Previous: prev, Backups: list, Result: value}
 }
 
 func (w *workspace) prepare(ctx context.Context, path string, r request) (any, error) {
 	source, mode := w.working, os.FileMode(0400)
 	pin := r.pin
 	switch r.op {
+	case "demo":
+		return nil, w.demo.seed(path)
 	case "init":
 		source = r.source
 		fi, err := os.Lstat(source)
@@ -204,7 +232,7 @@ func (w *workspace) prepare(ctx context.Context, path string, r request) (any, e
 		return nil, errPath
 	}
 	if r.op == "edit" {
-		return changeCandidate(ctx, path, r.edit)
+		return changeCandidate(ctx, path, r.edit, w.demo, pin)
 	}
 	return nil, nil
 }
@@ -215,9 +243,9 @@ func execute(ctx context.Context, r request) (report, error) {
 		return empty, ctx.Err()
 	}
 	w := newWorkspace(r.root)
-	init := r.op == "init"
+	init := r.op == "init" || r.op == "demo"
 	if init {
-		if privateDir(filepath.Dir(r.root), false) != nil || privateDir(filepath.Dir(r.source), false) != nil || !noSidecars(r.source) {
+		if privateDir(filepath.Dir(r.root), false) != nil || (r.op == "init" && (privateDir(filepath.Dir(r.source), false) != nil || !noSidecars(r.source))) {
 			return empty, errPath
 		}
 		if os.Mkdir(r.root, 0700) != nil {
@@ -244,9 +272,10 @@ func execute(ctx context.Context, r request) (report, error) {
 				_ = os.Remove(w.root)
 			}
 		}()
-		if err = w.initRoot(r.pin); err != nil {
+		if err = w.initRoot(ctx, r.pin, r.op == "demo"); err != nil {
 			return empty, err
 		}
+		r.pin = w.original
 	} else {
 		if err = w.read(ctx); err != nil {
 			return empty, err
@@ -276,7 +305,7 @@ func execute(ctx context.Context, r request) (report, error) {
 	if !only(tmp, "noust.db") || seal(candidate) != nil {
 		return empty, errPublish
 	}
-	if err = validate(ctx, candidate); err != nil {
+	if err = validate(ctx, candidate, w.demo); err != nil {
 		return empty, err
 	}
 	sha, err := stream(ctx, candidate, 0400, io.Discard)
@@ -285,6 +314,11 @@ func execute(ctx context.Context, r request) (report, error) {
 	}
 	if (init && sha != r.pin) || (r.op == "rollback" && sha != r.to) {
 		return empty, errPin
+	}
+	if w.demo != nil {
+		if err = w.demo.verify(ctx, candidate, sha); err != nil || !w.demo.validHistory() {
+			return empty, errDemo
+		}
 	}
 	if !init && w.files[sha] == "" {
 		// Cancellation after the new backup is synced but before the

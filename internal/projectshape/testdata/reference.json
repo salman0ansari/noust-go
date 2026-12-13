@@ -1,0 +1,303 @@
+{
+  "source": "7dc982b8e1c8e5a472e2a0d538187e491637cc4e",
+  "production": {
+    "slug": "production",
+    "name": "Production"
+  },
+  "cases": [
+    {
+      "args": [
+        "project",
+        "create",
+        "  नई दिल्ली  ",
+        "--slug",
+        " SHOP-EU ",
+        "--team",
+        " EAST "
+      ],
+      "outcome": "created",
+      "id": 13,
+      "owner_id": 2,
+      "production_id": 23,
+      "shape": {
+        "kind": "project",
+        "team": "east",
+        "project": "",
+        "slug": "shop-eu",
+        "name": "नई दिल्ली"
+      }
+    },
+    {
+      "args": [
+        "environment",
+        "create",
+        "Dusk",
+        "--project",
+        "SHOP-EU",
+        "--team",
+        "east",
+        "--slug",
+        "QA-1"
+      ],
+      "outcome": "created",
+      "id": 24,
+      "owner_id": 13,
+      "shape": {
+        "kind": "environment",
+        "team": "east",
+        "project": "shop-eu",
+        "slug": "qa-1",
+        "name": "Dusk"
+      }
+    },
+    {
+      "args": [
+        "environment",
+        "create",
+        "Existing production",
+        "--team",
+        "east",
+        "--project",
+        "shop-eu",
+        "--slug",
+        "production"
+      ],
+      "outcome": "duplicate"
+    },
+    {
+      "args": [
+        "project",
+        "create",
+        "Existing project",
+        "--team",
+        "East",
+        "--slug",
+        "Shop-Eu"
+      ],
+      "outcome": "duplicate"
+    },
+    {
+      "args": [
+        "environment",
+        "create",
+        "Wrong team",
+        "--team",
+        "default",
+        "--project",
+        "shop-eu",
+        "--slug",
+        "qa-2"
+      ],
+      "outcome": "missing"
+    },
+    {
+      "args": [
+        "environment",
+        "create",
+        "Stage A",
+        "--team",
+        "default",
+        "--project",
+        "shop",
+        "--slug",
+        "qa-1"
+      ],
+      "outcome": "created",
+      "id": 25,
+      "owner_id": 11,
+      "shape": {
+        "kind": "environment",
+        "team": "default",
+        "project": "shop",
+        "slug": "qa-1",
+        "name": "Stage A"
+      }
+    },
+    {
+      "args": [
+        "environment",
+        "create",
+        "Alpha",
+        "--team",
+        "east",
+        "--project",
+        "shop",
+        "--slug",
+        "qa-1"
+      ],
+      "outcome": "created",
+      "id": 26,
+      "owner_id": 12,
+      "shape": {
+        "kind": "environment",
+        "team": "east",
+        "project": "shop",
+        "slug": "qa-1",
+        "name": "Alpha"
+      }
+    },
+    {
+      "args": [
+        "environment",
+        "create",
+        "Duplicate",
+        "--team",
+        "east",
+        "--project",
+        "shop",
+        "--slug",
+        "QA-1"
+      ],
+      "outcome": "duplicate"
+    },
+    {
+      "args": [
+        "project",
+        "create",
+        "Missing team",
+        "--team",
+        "missing",
+        "--slug",
+        "shop-eu"
+      ],
+      "outcome": "missing"
+    },
+    {
+      "args": [
+        "project",
+        "create",
+        "Another shop",
+        "--team",
+        "default",
+        "--slug",
+        "shop-eu"
+      ],
+      "outcome": "created",
+      "id": 14,
+      "owner_id": 1,
+      "production_id": 27,
+      "shape": {
+        "kind": "project",
+        "team": "default",
+        "project": "",
+        "slug": "shop-eu",
+        "name": "Another shop"
+      }
+    },
+    {
+      "args": [
+        "environment",
+        "create",
+        "Apostrophe's QA",
+        "--team",
+        "default",
+        "--project",
+        "shop-eu",
+        "--slug",
+        "qa-1"
+      ],
+      "outcome": "created",
+      "id": 28,
+      "owner_id": 14,
+      "shape": {
+        "kind": "environment",
+        "team": "default",
+        "project": "shop-eu",
+        "slug": "qa-1",
+        "name": "Apostrophe's QA"
+      }
+    },
+    {
+      "args": [
+        "project",
+        "create",
+        "Bad slug",
+        "--team",
+        "east",
+        "--slug",
+        "bad_slug"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "args": [
+        "environment",
+        "create",
+        "Bad\nname",
+        "--team",
+        "east",
+        "--project",
+        "shop",
+        "--slug",
+        "bad"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "args": [
+        "project",
+        "create",
+        "Too long",
+        "--team",
+        "east",
+        "--slug",
+        "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "args": [
+        "project",
+        "create",
+        "Retry project",
+        "--team",
+        "east",
+        "--slug",
+        "retry"
+      ],
+      "outcome": "rollback"
+    },
+    {
+      "args": [
+        "project",
+        "create",
+        "Retry project",
+        "--team",
+        "east",
+        "--slug",
+        "retry"
+      ],
+      "outcome": "created",
+      "id": 15,
+      "owner_id": 2,
+      "production_id": 29,
+      "shape": {
+        "kind": "project",
+        "team": "east",
+        "project": "",
+        "slug": "retry",
+        "name": "Retry project"
+      }
+    }
+  ],
+  "project_order": [
+    14,
+    11,
+    10,
+    12,
+    15,
+    13
+  ],
+  "environment_order": [
+    28,
+    27,
+    21,
+    25,
+    20,
+    26,
+    22,
+    29,
+    24,
+    23
+  ]
+}

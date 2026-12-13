@@ -27,6 +27,13 @@ CGO_ENABLED=1 go build -buildvcs=false -trimpath -o "$bin" ./cmd/noust-go
 Keep the shell open to use the binary below. These workflows are independent.
 Never point them at a live production deployment.
 
+## Try projects without a database import
+
+[Create and undo a synthetic project](go-project-rehearsal.md) with
+`snapshot demo --root NEW`. Use the Go binary alone to create a project
+with its default environment, add a staging label, rename, list and roll
+back the complete file. No host resources or permissions are created.
+
 ## Explore a disposable copy
 
 Use an **offline**, closed, operator-controlled v18 SQLite backup. A hot file
@@ -317,7 +324,7 @@ monitoring, fleet, webhooks, account migration, remote execution or service
 integration is implied. Keep using the original system for those workflows.
 Changing the binary does not convert the server.
 
-The [offline metadata rehearsal](../internal/edit/README.md) is a separate
+The [imported metadata rehearsal](../internal/edit/README.md) is a separate
 **writable** CLI workflow for a new, private copy only. It supports tag
 add/remove/set and team, project or environment display-name changes. A
 pinned digest, private backups and rollback protect the local selection.

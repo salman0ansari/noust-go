@@ -7,6 +7,11 @@ network, audit-log or host integration. It never replaces the import file.
 Do not run it as root, next to a running service, on a shared filesystem or
 against a live server. Never load the edited result back into production.
 
+This page covers **imports**. For a separate workflow that needs no input
+database, use the [synthetic owner demo](../../docs/go-project-rehearsal.md).
+Only a fresh demo can create projects or environments. A demo does not accept
+team changes, application tags or implicit owner flags.
+
 ## Rehearse and undo
 
 Use the [synthetic inventory setup](../../docs/GO.md#explore-a-disposable-copy).
@@ -82,7 +87,7 @@ No CLI action is forwarded to a server. There is no production audit entry.
 * Edits use a private candidate and a single SQLite transaction. Schema v18,
   quick-check, ordinary writable tables, no metadata triggers or generated
   columns, restricted SQL operations, private modes and digest checks gate
-  publication. The transaction can only replace tag rows or update a name.
+  publication. An imported copy can only replace tag rows or update a name.
   There is no install, migration, service probe or command execution.
 * The new backup is synchronized before atomic replacement of the working
   file. Validation, lock, transaction or precondition failure leaves the

@@ -16,6 +16,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/salman0ansari/noust-go/internal/projectshape"
 	"github.com/salman0ansari/noust-go/internal/state"
 )
 
@@ -34,9 +35,18 @@ type change struct {
 	op, target, name string
 	team, project    string
 	tags             []string
+	create           projectshape.Creation
+	scoped           bool
 }
 
 func parseChange(args []string) (change, error) {
+	if len(args) > 1 && args[1] == "create" {
+		spec, err := projectshape.Parse(args)
+		if err != nil {
+			return change{}, errArguments
+		}
+		return change{op: "create", create: spec}, nil
+	}
 	if len(args) < 4 {
 		return change{}, errArguments
 	}
@@ -102,6 +112,9 @@ func parseChange(args []string) (change, error) {
 			return change{}, errArguments
 		}
 	}
+	// Demos require a complete owner path. Imported renames still use
+	// the earlier explicit-or-default selector semantics.
+	c.scoped = c.team != "" && (c.op == "project" || c.op == "environment" && c.project != "")
 	if c.team == "" {
 		c.team = "default"
 	}
