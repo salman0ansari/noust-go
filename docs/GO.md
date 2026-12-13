@@ -17,13 +17,14 @@ go mod download
 go mod verify
 go vet ./...
 go test -race -count=1 ./...
-CGO_ENABLED=1 go build -buildvcs=false -trimpath -o /tmp/noust-go ./cmd/noust-go
-/tmp/noust-go --version
-/tmp/noust-go --help
+bin=$(mktemp -d)/noust-go
+CGO_ENABLED=1 go build -buildvcs=false -trimpath -o "$bin" ./cmd/noust-go
+"$bin" --version
+"$bin" --help
 ```
 
-Choose your own private output path on a shared machine. The two workflows
-below are independent. Neither can be pointed at a live production deployment.
+Keep the shell open to use the binary below. The two workflows are independent.
+Do not point either at a live production deployment.
 
 ## Explore a disposable copy
 
@@ -50,15 +51,15 @@ mkdir "$NOUST_DATA_DIR"
 (cd "$NOUST_DATA_DIR" && HOME=$PWD PYTHONPATH="$repo/src" \
   "$work/venv/bin/python" -B -P "$repo/bench/seed.py")
 
-/tmp/noust-go list --tag blue --json
-/tmp/noust-go status site01.example.test --json
-/tmp/noust-go history site01.example.test --limit 2 --json
-/tmp/noust-go team list --json
-/tmp/noust-go project list --json
-/tmp/noust-go environment list --json
+"$bin" list --tag blue --json
+"$bin" status site01.example.test --json
+"$bin" history site01.example.test --limit 2 --json
+"$bin" team list --json
+"$bin" project list --json
+"$bin" environment list --json
 
-/tmp/noust-go web token --new > "$work/viewer-token"
-/tmp/noust-go web start --host 127.0.0.1 --port 8080 --token-file "$work/viewer-token"
+"$bin" web token --new > "$work/viewer-token"
+"$bin" web start --host 127.0.0.1 --port 8080 --token-file "$work/viewer-token"
 ```
 
 Open the printed URL (`/login?with=token&next=/apps`) in a separate browser
