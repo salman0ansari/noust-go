@@ -76,6 +76,23 @@ test("About says a security release is out, with what it fixes, and passes axe i
   await expectNoA11yViolations(page, "About with a security release");
 });
 
+test("About keeps an unbroken release identifier readable on a phone", async ({ page, consoleServer }) => {
+  const text = "abcdef01".repeat(10);
+  const entry = { version: "4.3.0", date: "", action_required: false, items: [{ text, action_required: false }] };
+  await page.route("**/api/system/changelog?*", async (route) => {
+    await route.fulfill({ json: { current_version: entry.version, entries: [entry] } });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page, consoleServer, "/settings/about");
+  await page.getByRole("button", { name: "Show what changed" }).click();
+  const note = page.getByText(text, { exact: true });
+  await expect(note).toBeVisible();
+  await settle(page);
+  await expect(note).toHaveCSS("overflow-wrap", "anywhere");
+  expect(await note.evaluate((line) => line.scrollWidth - line.clientWidth)).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
 test("General saves from one bar; a refused value stays beside its field, verbatim", async ({ page, consoleServer, problems }) => {
   // Saving configuration is sudo mode: the bar asks "Confirm it's you" before the first write.
   problems.expect(/status of 422 .* \/api\/config\/backup$/);

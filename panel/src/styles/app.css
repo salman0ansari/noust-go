@@ -604,6 +604,14 @@
   scrollbar-color: var(--border-strong) transparent;
 }
 
+/* What's new (WhatsNew.tsx): each version is a group in the ordered list.
+ * Let a long identifier wrap inside its note instead of widening the page. */
+@layer components {
+  :where([data-template="settings"] ol > li > [role="group"] > ul > li.max-w-measure) {
+    overflow-wrap: anywhere;
+  }
+}
+
 /* uPlot draws on canvas; only its overlay elements need tokens. */
 @layer components {
   .uplot {
