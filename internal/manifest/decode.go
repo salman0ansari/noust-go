@@ -177,6 +177,7 @@ func validate(raw any) (*Document, error) {
 		return nil, c.err
 	}
 	doc.valid = true
+	doc.projectsOnly = projectDeclarations(raw, doc.projects)
 	return doc, nil
 }
 

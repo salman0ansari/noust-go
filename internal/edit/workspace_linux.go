@@ -35,6 +35,12 @@ func (w *workspace) backupName(sha string, fi os.FileInfo) string {
 }
 
 func (w *workspace) read(ctx context.Context) error {
+	return w.readFor(ctx, false)
+}
+
+// A demo-only reader must reject imports from the marker, before examining
+// their database bytes. Both paths use identical lineage checks for demos.
+func (w *workspace) readFor(ctx context.Context, demoOnly bool) error {
 	if !only(w.root, marker, "backups", "state") {
 		return errPath
 	}
@@ -65,6 +71,9 @@ func (w *workspace) read(ctx context.Context) error {
 	w.original = strings.TrimSuffix(strings.TrimPrefix(m.String(), prefix), "\n")
 	if !digest(w.original) || m.String() != prefix+w.original+"\n" || (w.demo != nil && w.original != w.demo.digest) {
 		return errPath
+	}
+	if demoOnly && w.demo == nil {
+		return errDemo
 	}
 	names, err := entries(w.backups, maxBackups)
 	if err != nil || len(names) == 0 {

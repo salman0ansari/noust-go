@@ -65,6 +65,9 @@ latest bytes. A rollback restores a whole file, not a single field; earlier
 and later generations remain valid rollback targets. No command copies
 the state into an installation.
 
+To measure what is missing before and after each edit, [compare the same
+project manifest](go-manifest-demo.md) against the selected generation.
+
 ## Rules
 
 * Only `snapshot demo --root NEW` starts a demo. The parent must be owned

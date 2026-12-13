@@ -48,7 +48,7 @@ noust-go manifest validate - --format=yaml --json < sample.yaml
 noust-go manifest plan - --format=yaml --empty --json < sample.yaml
 ```
 
-The dash is required. Only stdin is read. The default input format is JSON
+For these commands the dash is required and only stdin is read. The default input format is JSON
 (`--format=json`), never auto-detected. There is no fallback after a parse
 error. `--json` selects machine-readable output independently of the input.
 The CLI has no file resolver, remote context, export or apply path.
@@ -61,6 +61,15 @@ installation. With `--check`, planned changes return exit 2, an incomplete
 zero-change preview returns 1, and a complete no-change preview returns 0.
 Other failed validations exit 1. Invalid CLI arguments exit 2 with no
 report. A digest is not authorization for a subsequent operation.
+
+## Compare with a project demo instead
+
+For a nonempty inventory, [use a pinned synthetic project demo](go-manifest-demo.md).
+In this narrow mode only, `--demo-root ROOT --expect SHA` replaces
+`--empty`. The command still reads the manifest from stdin and obtains
+only a verified synthetic owner graph from the selected workspace.
+It cannot resolve imports, credentials, a production state directory
+or application resources.
 
 ## Library contract
 

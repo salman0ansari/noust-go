@@ -215,8 +215,11 @@ printf '%s\n' 'version: 1' | "$bin" manifest validate - --format=yaml --json
 ```
 
 These examples read stdin only. No server or source URL is contacted.
-Only the plan against an explicitly empty inventory is exposed here, not
-an import, export, apply, deployment or comparison with a running machine.
+For an existing synthetic project inventory, [compare a manifest against
+a pinned demo](go-manifest-demo.md) instead of using `--empty`. The example
+takes the pending action count from 2 to 1 to 0 and back to 2 after a
+whole-file rollback. Neither mode can apply the manifest, deploy resources
+or compare with a running machine.
 
 The [schema rehearsal](../internal/upgrade/README.md) can test structural
 v16 → v17 → v18 changes **in memory** on Linux. Start with a previously

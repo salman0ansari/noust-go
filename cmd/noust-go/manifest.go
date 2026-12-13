@@ -9,19 +9,22 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/salman0ansari/noust-go/internal/edit"
 	"github.com/salman0ansari/noust-go/internal/manifest"
 )
 
 const manifestUsage = `  noust-go manifest validate - [--format=json|yaml] [--json]
   noust-go manifest plan - --empty [--format=json|yaml] [--check] [--json]
+  noust-go manifest plan - --demo-root ROOT --expect SHA [--format=json|yaml] [--check] [--json]
 `
 
 const manifestHelp = manifestUsage + `
 Read one v1 document from stdin (1 MiB max). JSON is the default;
 select --format=yaml explicitly. A parse error never retries another format.
---json selects the report format, not the input. No file access,
-environment lookup, server connection or apply. Reports contain only
-counts and a preview digest, not names or values.
+--json selects the report format, not the input. Validation and --empty
+read stdin only. No environment lookup, server connection or apply.
+--demo-root and --expect compare only team/project/environment slugs
+against a verified snapshot demo generation. No names or values are shown.
 --empty explicitly compares against an empty local inventory. Warnings
 mean the preview is incomplete. --check exits 2 for planned changes or
 1 if a no-change result is incomplete. This never checks a running server.
@@ -29,6 +32,7 @@ mean the preview is incomplete. --check exits 2 for planned changes or
 
 type manifestOptions struct {
 	plan, json, check, yaml bool
+	demo                    edit.DemoPin
 }
 
 func parseManifest(args []string) (manifestOptions, bool) {
@@ -38,7 +42,8 @@ func parseManifest(args []string) (manifestOptions, bool) {
 	}
 	o.plan = args[0] == "plan"
 	var stdin, empty, format bool
-	for _, arg := range args[1:] {
+	for i := 1; i < len(args); i++ {
+		arg := args[i]
 		switch {
 		case arg == "-" && !stdin:
 			stdin = true
@@ -49,11 +54,20 @@ func parseManifest(args []string) (manifestOptions, bool) {
 			o.json = true
 		case arg == "--empty" && o.plan && !empty:
 			empty = true
+		case arg == "--demo-root" && o.plan && o.demo.Root == "" && i+1 < len(args) && args[i+1] != "":
+			i++
+			o.demo.Root = args[i]
+		case arg == "--expect" && o.plan && o.demo.SHA256 == "" && i+1 < len(args) && args[i+1] != "":
+			i++
+			o.demo.SHA256 = args[i]
 		case arg == "--check" && o.plan && !o.check:
 			o.check = true
 		default:
 			return o, false
 		}
+	}
+	if o.demo.Root != "" || o.demo.SHA256 != "" {
+		return o, stdin && o.plan && !empty && o.demo.Valid()
 	}
 	return o, stdin && o.plan == empty
 }
@@ -67,16 +81,17 @@ type manifestValidation struct {
 }
 
 type manifestPreview struct {
-	DryRun     bool           `json:"dry_run"`
-	Inventory  string         `json:"inventory"`
-	Digest     string         `json:"digest"`
-	Counts     map[string]int `json:"counts"`
-	Changes    int            `json:"changes"`
-	Elevated   int            `json:"elevated"`
-	Unverified int            `json:"unverified"`
-	Warnings   int            `json:"warnings"`
-	Unmanaged  int            `json:"unmanaged"`
-	Complete   bool           `json:"complete"`
+	InventorySHA string         `json:"inventory_sha256,omitempty"`
+	DryRun       bool           `json:"dry_run"`
+	Inventory    string         `json:"inventory"`
+	Digest       string         `json:"digest"`
+	Counts       map[string]int `json:"counts"`
+	Changes      int            `json:"changes"`
+	Elevated     int            `json:"elevated"`
+	Unverified   int            `json:"unverified"`
+	Warnings     int            `json:"warnings"`
+	Unmanaged    int            `json:"unmanaged"`
+	Complete     bool           `json:"complete"`
 }
 
 func previewCounts(plan manifest.Plan) manifestPreview {
@@ -126,7 +141,7 @@ func runManifest(ctx context.Context, args []string, in io.Reader, out, stderr i
 	}
 	o, ok := parseManifest(args)
 	if !ok {
-		fmt.Fprintln(stderr, "Use 'noust-go manifest --help'. Only stdin validation and explicit empty-inventory plans are supported.")
+		fmt.Fprintln(stderr, "Use 'noust-go manifest --help'. Choose exactly one inventory for a plan.")
 		return 2
 	}
 	raw, err := readCLIInput(ctx, in, manifest.MaxBytes)
@@ -154,14 +169,40 @@ func runManifest(ctx context.Context, args []string, in io.Reader, out, stderr i
 	var message string
 	exit := 0
 	if o.plan {
-		plan, err := doc.Preview(manifest.EmptyInventory())
+		var inventory manifest.Inventory
+		label := "Empty local inventory"
+		if o.demo.Root != "" {
+			if !doc.ProjectsOnly() {
+				fmt.Fprintln(stderr, "Demo comparison requires only version and explicit project/environment declarations.")
+				return 1
+			}
+			owners, err := o.demo.Owners(ctx)
+			if err != nil {
+				fmt.Fprintln(stderr, "Could not verify the pinned demo. Check snapshot status and the reviewed sha256.")
+				return 1
+			}
+			// Synthetic inventory forbids app rows. ProjectsOnly excludes
+			// all other resource declarations before opening the workspace.
+			inventory = manifest.Inventory{Local: &manifest.Group{Teams: owners.Teams, Projects: owners.Projects, Applications: map[string]manifest.App{}}}
+			label = "Synthetic project inventory"
+		} else {
+			inventory = manifest.EmptyInventory()
+		}
+		plan, err := doc.Preview(inventory)
 		if err != nil {
 			fmt.Fprintln(stderr, "Could not preview this manifest.")
 			return 1
 		}
 		counts := previewCounts(plan)
+		if o.demo.Root != "" {
+			counts.Inventory = "demo"
+			counts.InventorySHA = o.demo.SHA256
+		}
 		result = counts
-		message = fmt.Sprintf("Empty local inventory (dry run): %d changes, %d elevated, %d unverified, %d warnings.\nDigest: %s", counts.Changes, counts.Elevated, counts.Unverified, counts.Warnings, counts.Digest)
+		message = fmt.Sprintf("%s (dry run): %d changes, %d elevated, %d unverified, %d warnings.\nDigest: %s", label, counts.Changes, counts.Elevated, counts.Unverified, counts.Warnings, counts.Digest)
+		if counts.InventorySHA != "" {
+			message += "\nInventory SHA-256: " + counts.InventorySHA
+		}
 		if !counts.Complete {
 			message += "\nIncomplete preview. Some decisions require inventory or verification."
 		}

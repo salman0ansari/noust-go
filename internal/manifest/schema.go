@@ -13,12 +13,13 @@ import (
 // Document holds normalized preview intent. It deliberately discards variable
 // values, reference targets and command text. It is not an apply artifact.
 type Document struct {
-	valid      bool
-	projects   []project
-	apps       []application
-	jobs       []desiredJob
-	servers    []desiredNode
-	placements []desiredPlacement
+	projectsOnly bool
+	valid        bool
+	projects     []project
+	apps         []application
+	jobs         []desiredJob
+	servers      []desiredNode
+	placements   []desiredPlacement
 }
 
 // Summary is safe to emit for validation-only callers.

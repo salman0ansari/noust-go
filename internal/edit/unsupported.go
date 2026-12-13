@@ -10,6 +10,8 @@ import (
 	"io"
 )
 
+func (DemoPin) Owners(context.Context) (DemoOwners, error) { return DemoOwners{}, errDemo }
+
 func execute(context.Context, request) (report, error) { return report{}, errPath }
 
 func rehearsal(_ context.Context, _, _ string, _, stderr io.Writer) int {
