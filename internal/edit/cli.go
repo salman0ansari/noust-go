@@ -1,0 +1,154 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Package edit implements a local, explicitly initialized offline workspace.
+// It has no HTTP handler, service client, production path or credential source.
+package edit
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"path/filepath"
+	"strings"
+)
+
+const Usage = `  noust-go snapshot init --root ROOT --from /absolute/snapshot.db --sha256 SHA
+  noust-go snapshot status --root ROOT
+  noust-go snapshot edit --root ROOT --expect SHA -- CHANGE
+  noust-go snapshot rollback --root ROOT --expect SHA --to BACKUP_SHA
+`
+
+const help = Usage + `
+Use an ordinary Linux account and a closed, disposable v18 copy only.
+ROOT must be an absolute new path in an owner-private directory.
+SHA is a lowercase SHA-256 digest; use the reported sha256 for --expect.
+Changes are limited to the local workspace, never the input copy:
+
+  app tag add|remove DOMAIN TAG...
+  app tag set DOMAIN [TAG...]                 no tags clears this set
+  team rename TEAM NAME
+  project rename PROJECT NAME [--team TEAM]
+  environment rename ENV NAME [--team TEAM] [--project PROJECT]
+
+This workflow does not read NOUST_DATA_DIR, a token or a live account.
+See internal/edit/README.md for backup and rollback limits.
+`
+
+var (
+	errPath       = errors.New("expected private, owned offline files and directories, without links or extra entries")
+	errLocked     = errors.New("this snapshot workspace is busy")
+	errVersion    = errors.New("expected an intact Noust v18 snapshot with editable metadata tables")
+	errPin        = errors.New("snapshot digest changed or backup does not match; review status before retrying")
+	errQuota      = errors.New("offline workspace size or backup limit reached; start a new workspace")
+	errDurability = errors.New("the working copy switched but its directory sync failed; check status")
+	errPublish    = errors.New("could not prepare the private offline copy")
+)
+
+type request struct {
+	op, root, source, pin, to string
+	edit                      change
+}
+
+type report struct {
+	Operation string   `json:"operation"`
+	SHA       string   `json:"sha256"`
+	Original  string   `json:"original_sha256"`
+	Previous  string   `json:"previous_sha256,omitempty"`
+	Backups   []string `json:"backups"`
+	Result    any      `json:"result,omitempty"`
+}
+
+func digest(s string) bool {
+	if len(s) != 64 || strings.ToLower(s) != s {
+		return false
+	}
+	_, err := hex.DecodeString(s)
+	return err == nil
+}
+
+func pathArgument(s string) bool {
+	return filepath.IsAbs(s) && s != "/" && len(s) < 4000 && filepath.Clean(s) == s && !strings.ContainsAny(s, "\x00\n\r")
+}
+
+func parse(args []string) (request, error) {
+	if len(args) < 3 {
+		return request{}, errArguments
+	}
+	r := request{op: args[0]}
+	opt := map[string]string{}
+	a := args[1:]
+	for len(a) > 0 && a[0] != "--" {
+		if len(a) < 2 || opt[a[0]] != "" || a[1] == "" {
+			return request{}, errArguments
+		}
+		opt[a[0]] = a[1]
+		a = a[2:]
+	}
+	r.root = opt["--root"]
+	if !pathArgument(r.root) || (r.op != "edit" && len(a) > 0) {
+		return request{}, errArguments
+	}
+	switch r.op {
+	case "init":
+		r.source, r.pin = opt["--from"], opt["--sha256"]
+		if len(opt) != 3 || !pathArgument(r.source) || filepath.Base(r.source) != "snapshot.db" || !digest(r.pin) {
+			return request{}, errArguments
+		}
+	case "status":
+		if len(opt) != 1 {
+			return request{}, errArguments
+		}
+	case "edit":
+		r.pin = opt["--expect"]
+		if len(opt) != 2 || !digest(r.pin) || len(a) < 2 {
+			return request{}, errArguments
+		}
+		var err error
+		r.edit, err = parseChange(a[1:])
+		if err != nil {
+			return request{}, errArguments
+		}
+	case "rollback":
+		r.pin, r.to = opt["--expect"], opt["--to"]
+		if len(opt) != 3 || !digest(r.pin) || !digest(r.to) {
+			return request{}, errArguments
+		}
+	default:
+		return request{}, errArguments
+	}
+	return r, nil
+}
+
+// Run returns 2 for usage errors and 1 for a refused or failed operation.
+// Do not expose raw database, path, input or file contents on errors.
+func Run(ctx context.Context, args []string, out, stderr io.Writer) int {
+	if len(args) == 0 || (len(args) == 1 && (args[0] == "--help" || args[0] == "-h")) {
+		fmt.Fprint(out, help)
+		return 0
+	}
+	r, err := parse(args)
+	if err == nil {
+		var result report
+		result, err = execute(ctx, r)
+		if err == nil {
+			if json.NewEncoder(out).Encode(result) != nil {
+				fmt.Fprintln(stderr, "Result could not be written; check snapshot status.")
+				return 1
+			}
+			return 0
+		}
+	}
+	switch err {
+	case errArguments:
+		fmt.Fprintln(stderr, "Invalid snapshot arguments. See 'noust-go snapshot --help'.")
+		return 2
+	case errPath, errLocked, errVersion, errPin, errQuota, errDurability, errMissing, errMetadata, context.Canceled, context.DeadlineExceeded:
+		fmt.Fprintln(stderr, err)
+	default:
+		fmt.Fprintln(stderr, errPublish)
+	}
+	return 1
+}

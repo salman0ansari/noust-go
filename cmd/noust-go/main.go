@@ -22,6 +22,7 @@ import (
 
 	"github.com/salman0ansari/noust-go"
 	"github.com/salman0ansari/noust-go/internal/cli"
+	"github.com/salman0ansari/noust-go/internal/edit"
 	"github.com/salman0ansari/noust-go/internal/gate"
 	"github.com/salman0ansari/noust-go/internal/jobs"
 	"github.com/salman0ansari/noust-go/internal/panel"
@@ -31,7 +32,7 @@ import (
 
 const usage = `noust-go · unprivileged Noust 4.3 snapshot tools
 
-` + cli.Usage + "\n" + release.Usage + `
+` + cli.Usage + "\n" + edit.Usage + "\n" + release.Usage + `
   noust-go web token --new                      output a new, dedicated viewer token
   noust-go web start --token-file PATH          read-only console, 127.0.0.1:8080
                     [--host 127.0.0.1|::1] [--port PORT]
@@ -56,6 +57,9 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	if len(args) == 1 && (args[0] == "--version" || args[0] == "version") {
 		fmt.Fprintf(out, "noust-go %s (%s %s/%s; SQLite %s; schema %d)\n", gate.Version, runtime.Version(), runtime.GOOS, runtime.GOARCH, state.SQLiteVersion(), state.SchemaVersion)
 		return 0
+	}
+	if args[0] == "snapshot" {
+		return edit.Run(ctx, args[1:], out, stderr)
 	}
 	if args[0] == "release" {
 		return release.Run(ctx, args[1:], out, stderr)
