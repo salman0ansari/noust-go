@@ -94,14 +94,38 @@ never prints this token. Ctrl+C stops the process.
   logs and other sensitive fields are deliberately unavailable.
   [Panel data](../internal/panel/README.md) · [Job fields](../internal/jobs/README.md)
 
+## Operator history
+
+Three additional read-only routes use the same private viewer credential
+and also work under `/api/v1`. They add no production server or settings
+permissions. They never contact a remote release site or a notification
+provider.
+
+* `GET /api/system/changelog?limit=10` reads the 40 releases bundled with
+  **upstream Python 4.3.0**, newest first. The optional `since=X.Y.Z` is
+  exclusive; `limit` is 1–60. Here `current_version` identifies the package
+  whose notes are shown, not the Go viewer or the machine.
+* `GET /api/system/release-notes?version=4.3.0` looks up an exact bundled
+  version. An absent version returns `available: false`, a null entry and
+  an offline reason. The URL is always empty. Both notes routes include
+  `X-Noust-Notes-Source: bundled-upstream`. Release text describes prior
+  software; the viewer does not execute any of it.
+* `GET /api/notifications/deliveries?state=failed&limit=20` returns
+  [redacted delivery history](../internal/notifications/README.md).
+  It labels the result `snapshot: true`; global counts ignore the filters.
+  No message, recipient, channel name, raw error or payload is returned.
+  An absent or invalid ledger is unavailable, not proof of zero deliveries.
+  No retry or send is possible. The original settings UI needs additional
+  live configuration and is not promised to work with this smaller shape.
+
 ## What has and hasn't moved
 
 The [operation ledger](go-api-coverage.tsv) classifies all **1,257**
 method/path pairs in the current [4.3 contract](../panel/openapi.json).
 The older compatibility floor is not a count of current operations.
-This build exposes **28** of those pairs: 18 snapshot projections, 7 viewer
-session/bootstrap operations, 2 reference catalogs, and the narrowed
-OpenAPI document. **1,229 are unsupported.** These are mapped surfaces,
+This build exposes **31** of those pairs: 19 snapshot projections, 7 viewer
+session/bootstrap operations, 4 local reference reads, and the narrowed
+OpenAPI document. **1,226 are unsupported.** These are mapped surfaces,
 not a claim of behavioral parity. Both `/api` and `/api/v1` reach the same
 handler. Authenticated `GET /api/openapi.json` describes only this build;
 `GET /health` tests liveness, not a deployment.
