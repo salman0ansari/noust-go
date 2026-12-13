@@ -172,6 +172,25 @@ func history(ctx context.Context, db *state.Store, filter state.DeploymentFilter
 	return page, r, nil
 }
 
+// Report the stored offset, not the timezone of the workstation reading
+// the copy. Even an empty ledger is different from an unreadable one.
+func cronHistory(ctx context.Context, db *state.Store, limit int) (any, report, error) {
+	var r report
+	page, err := db.ListCronHistory(ctx, limit)
+	if err != nil {
+		return nil, r, errors.New("recorded one-time task history is unavailable in this snapshot")
+	}
+	r.add("One-time task results (snapshot, names and output omitted)")
+	if len(page.Items) > 0 {
+		r.add("ID", "Scheduled for", "Result", "Exit", "Late")
+		for _, task := range page.Items {
+			r.add(strconv.FormatInt(task.ID, 10), task.RunAt, task.Result, cell(task.ExitCode), yesNo(task.Late))
+		}
+	}
+	r.add(fmt.Sprintf("Showing %d of %d recorded results", len(page.Items), page.Total))
+	return page, r, nil
+}
+
 func organization(ctx context.Context, db *state.Store, c command) (any, report, error) {
 	var r report
 	teams, err := db.ListTeams(ctx)

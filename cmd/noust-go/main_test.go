@@ -35,7 +35,10 @@ func fixture(t *testing.T) (string, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"state/testdata/snapshot.sql", "cli/testdata/organization.sql", "jobs/testdata/jobs.sql", "notifications/testdata/deliveries.sql"} {
+	for _, name := range []string{
+		"state/testdata/snapshot.sql", "cli/testdata/organization.sql", "jobs/testdata/jobs.sql",
+		"notifications/testdata/deliveries.sql", "state/testdata/cron_history.sql",
+	} {
 		sqlBytes, err := os.ReadFile(filepath.Join("../../internal", name))
 		if err != nil {
 			t.Fatal(err)
@@ -72,6 +75,8 @@ func TestCommandBoundary(t *testing.T) {
 	}{
 		{"--version", 0}, {"--help", 0}, {"web start --help", 0}, {"status --help", 0}, {"release --help", 0},
 		{"snapshot --help", 0}, {"snapshot status", 2}, {"snapshot edit --root relative", 2},
+		{"cron history --help", 0}, {"cron history", 1}, {"cron history --limit 501", 2},
+		{"cron history PRIVATE", 2}, {"cron run PRIVATE", 2}, {"cron history --output", 2},
 		{"app tag add site.example.test new", 2}, {"team rename default New", 2},
 		{"list", 1}, {"unknown", 2}, {"web enable", 2}, {"web start --insecure-http", 2},
 		{"web start --host 0.0.0.0 --token-file /none", 2}, {"web start --token-file /none --port 65536", 2},
@@ -83,7 +88,10 @@ func TestCommandBoundary(t *testing.T) {
 		}
 	}
 	fixture(t)
-	for _, args := range []string{"list --json", "status app.example.test --json", "history --json", "team list --json", "project list --json", "environment list --json"} {
+	for _, args := range []string{
+		"list --json", "status app.example.test --json", "history --json", "team list --json",
+		"project list --json", "environment list --json", "cron history --json", "--json cron history --limit=1",
+	} {
 		var out bytes.Buffer
 		if c := run(context.Background(), strings.Fields(args), &out, io.Discard); c != 0 || !json.Valid(out.Bytes()) || strings.Contains(out.String(), "PRIVATE") {
 			t.Errorf("%s: exit %d or unexpected JSON", args, c)
@@ -204,6 +212,17 @@ func TestPublishedOperationsOnLoopback(t *testing.T) {
 		t.Fatalf("expected 31 declared operations, got %d", checked)
 	}
 	checkOperatorHistory(t, send)
+	// The panel treats a successful cron/history GET as a full result
+	// with captured output and rescheduling controls. A CLI-only report
+	// must not advertise that live capability, even with ledger data.
+	if _, declared := spec.Paths["/api/cron/history"]; declared {
+		t.Fatal("CLI-only task history advertised over HTTP")
+	}
+	for _, prefix := range []string{"/api", "/api/v1"} {
+		send("GET", prefix+"/cron/history", false, 401)
+		send("GET", prefix+"/cron/history", true, 404)
+		send("POST", prefix+"/cron/test/run", true, 405)
+	}
 	send("POST", "/api/jobs/update", true, 405)
 	send("GET", "/api/operations/active", true, 501)
 	send("GET", "/api/teams/missing/projects", true, 404)

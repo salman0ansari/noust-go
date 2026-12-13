@@ -23,6 +23,7 @@ const Usage string = `  noust-go list [--team T] [--project P] [--env E] [--tag 
   noust-go team list [--json]
   noust-go project list [--team T] [--json]
   noust-go environment list [--team T] [--project P] [--json]
+  noust-go cron history [--limit N] [--json]                       (recorded results only)
   noust-go history [DOMAIN] [--status S] [--trigger T] [--limit N] [--before-id ID] [--json]  (Go only)
 `
 
@@ -33,6 +34,8 @@ deploy-time value, not current health. Unavailable live fields are null.
 History is a Go-only deployment view. Limit: 1-200 (default 50); before-id
 is exclusive. Status: queued, running, success, failed, rolled_back.
 Trigger: cli, panel, webhook. No --open, remote commands or changes.
+Cron history shows one-time task completions as captured, not live jobs.
+Limit: 1-500 (default 100). No task names, commands, output or scheduling.
 `
 
 type command struct {
@@ -40,6 +43,7 @@ type command struct {
 	json, help  bool
 	apps        state.AppFilter
 	deployments state.DeploymentFilter
+	cronLimit   int
 }
 
 var (
@@ -74,7 +78,7 @@ func identify(args []string) (command, []string) {
 		c.name = "list"
 	case "status", "info":
 		c.name = "status"
-	case "team", "project", "environment", "history":
+	case "team", "project", "environment", "history", "cron":
 		c.name = args[0]
 	}
 	return c, args[1:]
@@ -98,7 +102,7 @@ func parse(args []string) (command, error) {
 	switch c.name {
 	case "":
 		return c, errUsage
-	case "team", "project", "environment":
+	case "team", "project", "environment", "cron":
 		if len(args) == 0 {
 			return c, errUsage
 		}
@@ -106,7 +110,11 @@ func parse(args []string) (command, error) {
 			c.help = true
 			return c, nil
 		}
-		if args[0] != "list" {
+		action := "list"
+		if c.name == "cron" {
+			action = "history"
+		}
+		if args[0] != action {
 			return c, errUsage
 		}
 		args = args[1:]
@@ -155,6 +163,14 @@ func parse(args []string) (command, error) {
 }
 
 func (c *command) option(key, value string) error {
+	if c.name == "cron" {
+		n, err := strconv.Atoi(value)
+		if key != "--limit" || c.cronLimit != 0 || err != nil || n <= 0 || n > state.MaxCronHistoryLimit {
+			return errUsage
+		}
+		c.cronLimit = n
+		return nil
+	}
 	if c.name == "history" {
 		switch key {
 		case "--status":
@@ -243,6 +259,8 @@ func Run(ctx context.Context, db *state.Store, args []string, out, stderr io.Wri
 		data, table, err = status(ctx, db, c.deployments.Domain)
 	case c.name == "history":
 		data, table, err = history(ctx, db, c.deployments)
+	case c.name == "cron":
+		data, table, err = cronHistory(ctx, db, c.cronLimit)
 	default:
 		data, table, err = organization(ctx, db, c)
 	}
