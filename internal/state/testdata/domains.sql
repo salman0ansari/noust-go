@@ -16,7 +16,8 @@ CREATE UNIQUE INDEX idx_domains_one_primary ON domains(app_id) WHERE kind='prima
 
 -- App 1 has no rows. App 3 has a redirect but no primary. App 2 has its
 -- primary recorded last and its aliases out of alphabetical order.
-INSERT INTO apps (id,domain,app_path) VALUES (3,'legacy.example.test','/PRIVATE/path');
+INSERT INTO apps (id,domain,app_type,app_path,is_static,created_at,webhook_secret)
+VALUES (3,'legacy.example.test','static','/srv/legacy',1,'2026-01-03T00:00:00','PRIVATE');
 INSERT INTO domains (id,app_id,domain,kind,created_at,port,enabled,certificate) VALUES
     (1,2,'old.example.test','redirect','PRIVATE-created',NULL,0,'PRIVATE-certificate'),
     (2,2,'z.example.test','alias','PRIVATE-created',60001,1,'PRIVATE-certificate'),

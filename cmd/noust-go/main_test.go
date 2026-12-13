@@ -37,7 +37,7 @@ func fixture(t *testing.T) (string, string) {
 	}
 	for _, name := range []string{
 		"state/testdata/snapshot.sql", "cli/testdata/organization.sql", "jobs/testdata/jobs.sql",
-		"notifications/testdata/deliveries.sql", "state/testdata/cron_history.sql",
+		"notifications/testdata/deliveries.sql", "state/testdata/cron_history.sql", "state/testdata/domains.sql",
 	} {
 		sqlBytes, err := os.ReadFile(filepath.Join("../../internal", name))
 		if err != nil {
@@ -75,6 +75,8 @@ func TestCommandBoundary(t *testing.T) {
 	}{
 		{"--version", 0}, {"--help", 0}, {"web start --help", 0}, {"status --help", 0}, {"release --help", 0},
 		{"snapshot --help", 0}, {"snapshot status", 2}, {"snapshot edit --root relative", 2},
+		{"domain list --help", 0}, {"domain list", 2}, {"domain check app.example.test", 2},
+		{"domain add PRIVATE", 2}, {"domain list app.example.test --refresh", 2},
 		{"cron history --help", 0}, {"cron history", 1}, {"cron history --limit 501", 2},
 		{"cron history PRIVATE", 2}, {"cron run PRIVATE", 2}, {"cron history --output", 2},
 		{"app tag add site.example.test new", 2}, {"team rename default New", 2},
@@ -89,7 +91,7 @@ func TestCommandBoundary(t *testing.T) {
 	}
 	fixture(t)
 	for _, args := range []string{
-		"list --json", "status app.example.test --json", "history --json", "team list --json",
+		"list --json", "status app.example.test --json", "domain list app.example.test --json", "history --json", "team list --json",
 		"project list --json", "environment list --json", "cron history --json", "--json cron history --limit=1",
 	} {
 		var out bytes.Buffer
@@ -212,6 +214,18 @@ func TestPublishedOperationsOnLoopback(t *testing.T) {
 		t.Fatalf("expected 31 declared operations, got %d", checked)
 	}
 	checkOperatorHistory(t, send)
+	// The restricted domain report is CLI-only, even with recorded rows.
+	if _, declared := spec.Paths["/api/apps/{domain}/domains"]; declared {
+		t.Fatal("CLI-only domain inventory advertised over HTTP")
+	}
+	for _, prefix := range []string{"/api", "/api/v1"} {
+		domains := prefix + "/apps/app.example.test/domains"
+		send("GET", domains, false, 401)
+		send("GET", domains, true, 404)
+		send("GET", domains+"/www.example.test/dns", true, 404)
+		send("POST", domains, true, 405)
+		send("PUT", domains+"/www.example.test/enabled", true, 405)
+	}
 	// The panel treats a successful cron/history GET as a full result
 	// with captured output and rescheduling controls. A CLI-only report
 	// must not advertise that live capability, even with ledger data.
