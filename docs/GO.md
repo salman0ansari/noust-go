@@ -234,6 +234,10 @@ Linux fixture. It checks archive pins, scoped decisions, queue barriers,
 selection, rollback and manager restart. This is a conformance test, not
 a new CLI or network operation. No production account or backup is used.
 
+The [static preview test](go-static-preview.md) then pairs the release
+facts with a text-only Nginx plan and probes a private index on an
+ephemeral test socket. This does not render HTML or install a web server.
+
 * [Scoped access checks](../internal/accessgo/README.md) model permission
   decisions for one already-authenticated account. They are not the Go
   viewer's live credential source or an account migration.
