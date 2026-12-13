@@ -65,11 +65,16 @@ report. A digest is not authorization for a subsequent operation.
 ## Compare with a project demo instead
 
 For a nonempty inventory, [use a pinned synthetic project demo](go-manifest-demo.md).
-In this narrow mode only, `--demo-root ROOT --expect SHA` replaces
+In this project-only mode, `--demo-root ROOT --expect SHA` replaces
 `--empty`. The command still reads the manifest from stdin and obtains
 only a verified synthetic owner graph from the selected workspace.
 It cannot resolve imports, credentials, a production state directory
 or application resources.
+
+For a different, static-only inventory, [compare registered app
+owners](go-manifest-static.md) using `--static-root ROOT --expect SHA`.
+That mode reports match counts, never proposed actions. It does not
+accept project declarations or other inventory flags.
 
 ## Library contract
 

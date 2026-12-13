@@ -82,8 +82,9 @@ There is no conversion or upgrade of existing roots, production data or
 imported copies. Both profiles use the same trusted-user, private modes,
 locking, whole-file rollback and 16-generation limit. The project-only
 `manifest plan --demo-root` comparison and viewer reject the static
-profile; use its documented inventory CLI with this build. Do not put
-these files into an older viewer or a server.
+profile. For an [app ownership comparison](go-manifest-static.md), use
+`manifest plan - --static-root ROOT --expect SHA` with this build.
+Do not put these files into an older viewer or a server.
 
 ## Verify
 

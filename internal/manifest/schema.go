@@ -14,6 +14,7 @@ import (
 // values, reference targets and command text. It is not an apply artifact.
 type Document struct {
 	projectsOnly bool
+	staticOnly   bool
 	valid        bool
 	projects     []project
 	apps         []application

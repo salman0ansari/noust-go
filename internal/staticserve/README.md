@@ -4,7 +4,8 @@ This is an internal, read-only HTTP handler for an operator's
 [disposable static workspace](../release/README.md). It is **not** a web
 host, public deployment, browser renderer or snapshot viewer route. It
 does not start a server, connect to a host, manage accounts or change the
-selected release. No command is registered.
+selected release. The separate [release check](../../docs/go-local-release-check.md)
+uses it for one private GET or HEAD.
 
 ## Reproduce
 
@@ -14,7 +15,8 @@ As an ordinary Linux user with ephemeral loopback available:
 go test -mod=readonly -race -count=1 -v ./internal/staticserve
 ```
 
-Only [the tests](preview_linux_test.go) use a socket. The loopback test
+Within this package only [the tests](preview_linux_test.go) open a socket.
+The loopback test
 checks exact synthetic bytes: **first → second → second after reopening →
 first after rollback**. Test setup performs the publications and rollback,
 not the handler. The [boundary tests](boundaries_linux_test.go) exercise

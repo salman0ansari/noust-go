@@ -37,7 +37,9 @@ back the complete file. No host resources or permissions are created.
 For an application example, [register an inert static app and its primary
 name](go-static-app-demo.md) in a **separate** new demo with
 `--profile static`. Inspect its owner chain and undo both records together.
-No app files, serving, DNS or credentials are involved.
+No app files, serving, DNS or credentials are involved. To check the
+registration against a v1 manifest, [compare the pinned static owner
+graph](go-manifest-static.md) with `manifest plan - --static-root`.
 
 ## Explore a disposable copy
 
@@ -341,10 +343,14 @@ No corresponding HTTP mutations are enabled.
 The [private local release rehearsal](../internal/release/README.md) is an
 independent, **writable** Linux CLI workflow. A fresh isolated root can
 plan, stage and verify a pinned, prebuilt static tree, atomically change
-its own relative `current` link, and roll it back. It neither reads the
-SQLite snapshot nor builds, serves, executes or uploads the staged content.
+its own relative `current` link, and roll it back. These operations neither
+read the SQLite snapshot nor build, execute or upload staged content.
 For a reviewed source, use the [pinned handoff](go-static-handoff.md):
 `review-local`, `publish-local`, `inspect-local` and `rollback-local`.
+For an optional [one-request delivery check](go-local-release-check.md),
+`release check-local` verifies the selected index with GET or HEAD on a
+private loopback pair. It prints a receipt, not page content. It does
+not expose a URL, host a site or use the static demo inventory.
 
 ## Reproducibility and source
 

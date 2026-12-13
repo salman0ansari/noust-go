@@ -220,6 +220,9 @@ func TestManifestDemoImportRefusal(t *testing.T) {
 	if got := checkDemoPlan(t, root, pin, demoIntent, 1, "--json"); got != "" {
 		t.Fatal("ordinary import accepted")
 	}
+	if got := compareRegistration(t, root, pin, staticIntent, 1, "--json"); got != "" {
+		t.Fatal("ordinary import accepted by static comparison")
+	}
 	after, err := os.ReadFile(file)
 	if err != nil || !bytes.Equal(original, after) {
 		t.Fatal("changed import")

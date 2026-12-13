@@ -12,6 +12,8 @@ import (
 
 func (DemoPin) Owners(context.Context) (DemoOwners, error) { return DemoOwners{}, errDemo }
 
+func (DemoPin) StaticOwners(context.Context) (StaticOwners, error) { return StaticOwners{}, errDemo }
+
 func execute(context.Context, request) (report, error) { return report{}, errPath }
 
 func rehearsal(_ context.Context, _, _ string, _, stderr io.Writer) int {

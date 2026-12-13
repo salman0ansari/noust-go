@@ -16,6 +16,7 @@ import (
 const manifestUsage = `  noust-go manifest validate - [--format=json|yaml] [--json]
   noust-go manifest plan - --empty [--format=json|yaml] [--check] [--json]
   noust-go manifest plan - --demo-root ROOT --expect SHA [--format=json|yaml] [--check] [--json]
+  noust-go manifest plan - --static-root ROOT --expect SHA [--format=json|yaml] [--check] [--json]
 `
 
 const manifestHelp = manifestUsage + `
@@ -26,13 +27,16 @@ read stdin only. No environment lookup, server connection or apply.
 --demo-root and --expect compare only team/project/environment slugs
 against a verified snapshot demo generation. No names or values are shown.
 --empty explicitly compares against an empty local inventory. Warnings
-mean the preview is incomplete. --check exits 2 for planned changes or
-1 if a no-change result is incomplete. This never checks a running server.
+mean the preview is incomplete. With --empty or --demo-root, --check
+exits 2 for planned changes, 1 if a no-change result is incomplete.
+--static-root and --expect compare only explicit, source-free .test static
+app identities in a static demo. Counts only; --check exits 1 if any app
+is missing or under a different owner. No moves or live checks.
 `
 
 type manifestOptions struct {
-	plan, json, check, yaml bool
-	demo                    edit.DemoPin
+	plan, json, check, yaml, static bool
+	demo                            edit.DemoPin
 }
 
 func parseManifest(args []string) (manifestOptions, bool) {
@@ -54,7 +58,8 @@ func parseManifest(args []string) (manifestOptions, bool) {
 			o.json = true
 		case arg == "--empty" && o.plan && !empty:
 			empty = true
-		case arg == "--demo-root" && o.plan && o.demo.Root == "" && i+1 < len(args) && args[i+1] != "":
+		case (arg == "--demo-root" || arg == "--static-root") && o.plan && o.demo.Root == "" && i+1 < len(args) && args[i+1] != "":
+			o.static = arg == "--static-root"
 			i++
 			o.demo.Root = args[i]
 		case arg == "--expect" && o.plan && o.demo.SHA256 == "" && i+1 < len(args) && args[i+1] != "":
@@ -168,7 +173,21 @@ func runManifest(ctx context.Context, args []string, in io.Reader, out, stderr i
 	var result any
 	var message string
 	exit := 0
-	if o.plan {
+	if o.static {
+		counts, err := compareStatic(ctx, o.demo, doc)
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		result = counts
+		message = fmt.Sprintf("Static demo registrations (dry run): %d matched, %d missing, %d wrong owner.\nInventory SHA-256: %s", counts.Matched, counts.Missing, counts.WrongOwner, counts.InventorySHA)
+		if !counts.Complete {
+			message += "\nIncomplete comparison. No changes applied."
+			if o.check {
+				exit = 1
+			}
+		}
+	} else if o.plan {
 		var inventory manifest.Inventory
 		label := "Empty local inventory"
 		if o.demo.Root != "" {

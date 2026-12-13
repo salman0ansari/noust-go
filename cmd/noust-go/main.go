@@ -84,6 +84,9 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 		return backupgo.Run(ctx, args[1:], os.Stdin, out, stderr)
 	}
 	if args[0] == "release" {
+		if len(args) > 1 && args[1] == "check-local" {
+			return runReleaseCheck(ctx, args[2:], out, stderr)
+		}
 		return release.Run(ctx, args[1:], out, stderr)
 	}
 	if cli.Handles(args) {

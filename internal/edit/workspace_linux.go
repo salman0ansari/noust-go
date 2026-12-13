@@ -35,12 +35,13 @@ func (w *workspace) backupName(sha string, fi os.FileInfo) string {
 }
 
 func (w *workspace) read(ctx context.Context) error {
-	return w.readFor(ctx, false)
+	return w.readFor(ctx, "")
 }
 
 // A demo-only reader must reject imports from the marker, before examining
-// their database bytes. Both paths use identical lineage checks for demos.
-func (w *workspace) readFor(ctx context.Context, demoOnly bool) error {
+// their database bytes. An empty requirement is reserved for ordinary
+// workspace operations that accept all three verified formats.
+func (w *workspace) readFor(ctx context.Context, requiredProfile string) error {
 	if !only(w.root, marker, "backups", "state") {
 		return errPath
 	}
@@ -61,18 +62,19 @@ func (w *workspace) readFor(ctx context.Context, demoOnly bool) error {
 		return e
 	}
 	prefix := w.identity + "\n"
-	static := strings.HasPrefix(m.String(), prefix+staticDemoMark)
-	if static || strings.HasPrefix(m.String(), prefix+demoMark) {
-		if static {
-			// Project-only manifests assume an empty app inventory.
-			if demoOnly {
-				return errDemo
-			}
-			prefix += staticDemoMark
-		} else {
-			prefix += demoMark
-		}
-		w.demo, err = demoForProfile(ctx, w.identity, static)
+	profile := ""
+	switch {
+	case strings.HasPrefix(m.String(), prefix+staticDemoMark):
+		profile = staticDemoMark
+	case strings.HasPrefix(m.String(), prefix+demoMark):
+		profile = demoMark
+	}
+	if requiredProfile != "" && profile != requiredProfile {
+		return errDemo
+	}
+	if profile != "" {
+		prefix += profile
+		w.demo, err = demoForProfile(ctx, w.identity, profile == staticDemoMark)
 		if err != nil {
 			return err
 		}
@@ -80,9 +82,6 @@ func (w *workspace) readFor(ctx context.Context, demoOnly bool) error {
 	w.original = strings.TrimSuffix(strings.TrimPrefix(m.String(), prefix), "\n")
 	if !digest(w.original) || m.String() != prefix+w.original+"\n" || (w.demo != nil && w.original != w.demo.digest) {
 		return errPath
-	}
-	if demoOnly && w.demo == nil {
-		return errDemo
 	}
 	names, err := entries(w.backups, maxBackups)
 	if err != nil || len(names) == 0 {

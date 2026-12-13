@@ -178,6 +178,7 @@ func validate(raw any) (*Document, error) {
 	}
 	doc.valid = true
 	doc.projectsOnly = projectDeclarations(raw, doc.projects)
+	doc.staticOnly = staticDeclarations(raw, doc.apps)
 	return doc, nil
 }
 

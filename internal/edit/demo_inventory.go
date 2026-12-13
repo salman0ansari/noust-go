@@ -18,3 +18,16 @@ type DemoOwners struct {
 	Teams    map[string]bool
 	Projects map[string][]string
 }
+
+// StaticOwners is a full, verified static-demo generation. A successful
+// empty inventory has a non-nil Applications slice, never a missing one.
+type StaticOwners struct {
+	DemoOwners
+	Applications []StaticIdentity
+}
+
+// StaticIdentity links one registered primary to its explicit owner slugs.
+// There are no runtime, display, path, secret or numeric identifier fields.
+type StaticIdentity struct {
+	Domain, Team, Project, Environment string
+}

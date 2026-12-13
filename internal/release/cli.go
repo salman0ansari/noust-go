@@ -16,6 +16,9 @@ import (
 	"time"
 )
 
+const CheckUsage = `  noust-go release check-local --root ROOT --current ID --sha256 TREE --index-sha256 INDEX --bind 127.0.0.1:0 [--head]
+`
+
 const Usage = `  noust-go release init --root NEW
   noust-go release plan --root ROOT --source DIR [--commit HEX]
   noust-go release stage --root ROOT --source DIR --sha256 DIGEST [--commit HEX]
@@ -27,7 +30,7 @@ const Usage = `  noust-go release init --root NEW
   noust-go release publish-local --root ROOT --source DIR --sha256 DIGEST --review - [--commit HEX]
   noust-go release inspect-local --root ROOT
   noust-go release rollback-local --root ROOT --expect CURRENT --id OLDER
-`
+` + CheckUsage
 
 const help = Usage + `
 Linux only. Use a new disposable directory and an owned, prebuilt static
@@ -35,8 +38,9 @@ directory with a nonempty index.html. All paths must be absolute and disjoint.
 Review plan.sha256 before pinning it for stage. Use stage.id, not plan.id.
 For the local-only workflow, save the exact review-local output privately.
 Pass it unchanged on stdin to publish-local with the reviewed tree digest.
-Use inspect-local to reverify the selection. No builds, hooks, process or
-network probes, production data, listener or pruning.
+Use inspect-local to reverify the selection without a socket. Only check-local
+opens a one-shot private loopback connection to verify delivery. No builds,
+hooks, production data, external probes, persistent listener or pruning.
 `
 
 type request struct {
@@ -58,6 +62,12 @@ func validID(id string) bool {
 	}
 	stamp, err := time.Parse(stampFormat, id[:15])
 	return err == nil && stamp.Year() > 0
+}
+
+// ValidCheckPins checks syntax only. Delivery still requires the verified
+// selected release, not just a well-formed identifier and two digests.
+func ValidCheckPins(current, tree, index string) bool {
+	return validID(current) && digestRE.MatchString(tree) && digestRE.MatchString(index)
 }
 
 func parse(args []string) (request, error) {

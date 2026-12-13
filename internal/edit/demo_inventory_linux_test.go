@@ -74,3 +74,68 @@ func TestDemoInventoryBoundaries(t *testing.T) {
 	must(t, os.Rename(w.files[first.SHA], filepath.Join(filepath.Dir(root), "removed.db")))
 	reject(current)
 }
+
+func TestStaticOwnersBoundaries(t *testing.T) {
+	ctx := context.Background()
+	reject := func(ctx context.Context, p DemoPin, cause error) {
+		t.Helper()
+		got, err := p.StaticOwners(ctx)
+		if err == nil || (cause != nil && !errors.Is(err, cause)) || !reflect.DeepEqual(got, StaticOwners{}) {
+			t.Fatalf("accepted or leaked an invalid generation: %v", err)
+		}
+	}
+	imported := fixture(t, "")
+	in := imported.init(t, 0)
+	reject(ctx, DemoPin{imported.root, in.SHA}, errDemo)
+	project := demoDir(t)
+	projectSeed := demoRun(t, project, 0, "demo")
+	reject(ctx, DemoPin{project, projectSeed.SHA}, errDemo)
+
+	root := demoDir(t)
+	first := staticStart(t, root)
+	seed := DemoPin{root, first.SHA}
+	reject(ctx, DemoPin{}, errDemo)
+	reject(ctx, DemoPin{root, strings.Repeat("a", 64)}, errPin)
+	if _, err := seed.Owners(ctx); !errors.Is(err, errDemo) {
+		t.Fatal("project-only inventory accepted a static marker")
+	}
+	empty, err := seed.StaticOwners(ctx)
+	must(t, err)
+	if empty.Applications == nil || len(empty.Applications) != 0 || len(empty.Projects) != 3 {
+		t.Fatal("missing owner graph or unknown empty application inventory")
+	}
+	busy, err := locked(root)
+	must(t, err)
+	reject(ctx, seed, errLocked)
+	must(t, busy.Close())
+	expired, cancel := context.WithCancel(ctx)
+	cancel()
+	reject(expired, seed, errDemo)
+	alias := filepath.Join(filepath.Dir(root), "alias")
+	must(t, os.Symlink(root, alias))
+	reject(ctx, DemoPin{alias, first.SHA}, nil)
+
+	next := demoEdit(t, root, 0, first.SHA, appArgs("east.test", "east", "shop", "production")...)
+	active := demoEdit(t, root, 0, next.SHA, appArgs("west.test", "default", "shop", "production")...)
+	reject(ctx, seed, errPin)
+	reject(ctx, DemoPin{root, next.SHA}, errPin)
+	current := DemoPin{root, active.SHA}
+	want := []StaticIdentity{
+		{Domain: "east.test", Team: "east", Project: "shop", Environment: "production"},
+		{Domain: "west.test", Team: "default", Project: "shop", Environment: "production"},
+	}
+	for i := 0; i < 2; i++ {
+		got, err := current.StaticOwners(ctx)
+		must(t, err)
+		if !reflect.DeepEqual(got.Applications, want) || !reflect.DeepEqual(empty.DemoOwners, got.DemoOwners) {
+			t.Fatal("mixed, missing or cached owner chains")
+		}
+		got.Applications[0].Team = "modified"
+		delete(got.Teams, "east")
+		got.Projects["default/shop"][0] = "changed"
+	}
+	w := newWorkspace(root)
+	must(t, w.read(ctx))
+	must(t, os.Rename(w.files[next.SHA], filepath.Join(filepath.Dir(root), "removed.db")))
+	reject(ctx, current, nil)
+}

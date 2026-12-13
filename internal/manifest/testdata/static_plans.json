@@ -1,0 +1,403 @@
+{
+  "source": "7dc982b8e1c8e5a472e2a0d538187e491637cc4e",
+  "teams": {
+    "default": true,
+    "east": true
+  },
+  "projects": {
+    "default/default": [
+      "production"
+    ],
+    "default/shop": [
+      "production"
+    ],
+    "east/shop": [
+      "production",
+      "staging"
+    ]
+  },
+  "cases": [
+    {
+      "name": "missing",
+      "document": {
+        "version": 1,
+        "applications": [
+          {
+            "domain": "shop.example.test",
+            "team": "east",
+            "project": "shop",
+            "environment": "production",
+            "type": "static"
+          }
+        ]
+      },
+      "yaml": "version: 1\napplications:\n- domain: shop.example.test\n  team: east\n  project: shop\n  environment: production\n  type: static\n",
+      "recorded": [],
+      "plan": {
+        "empty": true,
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "actions": [],
+        "warnings": [
+          "shop.example.test: it does not exist and the manifest gives no source or recipe to create it from"
+        ],
+        "unmanaged": [],
+        "counts": {}
+      }
+    },
+    {
+      "name": "registered",
+      "document": {
+        "version": 1,
+        "applications": [
+          {
+            "domain": " SHOP.Example.Test ",
+            "team": " EAST ",
+            "project": "Shop",
+            "environment": "PRODUCTION",
+            "type": "static"
+          }
+        ]
+      },
+      "yaml": "version: 1\napplications:\n- domain: ' SHOP.Example.Test '\n  team: ' EAST '\n  project: Shop\n  environment: PRODUCTION\n  type: static\n",
+      "recorded": [
+        {
+          "domain": "shop.example.test",
+          "team": "east",
+          "project": "shop",
+          "environment": "production"
+        },
+        {
+          "domain": "other.test",
+          "team": "default",
+          "project": "default",
+          "environment": "production"
+        }
+      ],
+      "plan": {
+        "empty": true,
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "actions": [],
+        "warnings": [],
+        "unmanaged": [
+          "other.test"
+        ],
+        "counts": {}
+      }
+    },
+    {
+      "name": "wrong-team",
+      "document": {
+        "version": 1,
+        "applications": [
+          {
+            "domain": "shop.example.test",
+            "team": "east",
+            "project": "shop",
+            "environment": "production",
+            "type": "static"
+          }
+        ]
+      },
+      "yaml": "version: 1\napplications:\n- domain: shop.example.test\n  team: east\n  project: shop\n  environment: production\n  type: static\n",
+      "recorded": [
+        {
+          "domain": "shop.example.test",
+          "team": "default",
+          "project": "shop",
+          "environment": "production"
+        }
+      ],
+      "plan": {
+        "empty": false,
+        "digest": "e6289f52b0eefe9778afa59e1c9a132ebc86459aea9969b959ff140d8f08a1b9",
+        "actions": [
+          {
+            "kind": "app.move",
+            "target": "shop.example.test",
+            "summary": "move it from default/shop/production to east/shop/production",
+            "elevated": false,
+            "unverified": false
+          }
+        ],
+        "warnings": [],
+        "unmanaged": [],
+        "counts": {
+          "app.move": 1
+        }
+      }
+    },
+    {
+      "name": "wrong-project",
+      "document": {
+        "version": 1,
+        "applications": [
+          {
+            "domain": "shop.example.test",
+            "team": "default",
+            "project": "shop",
+            "environment": "production",
+            "type": "static"
+          }
+        ]
+      },
+      "yaml": "version: 1\napplications:\n- domain: shop.example.test\n  team: default\n  project: shop\n  environment: production\n  type: static\n",
+      "recorded": [
+        {
+          "domain": "shop.example.test",
+          "team": "default",
+          "project": "default",
+          "environment": "production"
+        }
+      ],
+      "plan": {
+        "empty": false,
+        "digest": "0517522740efdc69b32a1a70a3c4d1074efd097677b807dc126d6fd26a8fe204",
+        "actions": [
+          {
+            "kind": "app.move",
+            "target": "shop.example.test",
+            "summary": "move it from default/default/production to default/shop/production",
+            "elevated": false,
+            "unverified": false
+          }
+        ],
+        "warnings": [],
+        "unmanaged": [],
+        "counts": {
+          "app.move": 1
+        }
+      }
+    },
+    {
+      "name": "wrong-environment",
+      "document": {
+        "version": 1,
+        "applications": [
+          {
+            "domain": "shop.example.test",
+            "team": "east",
+            "project": "shop",
+            "environment": "production",
+            "type": "static"
+          }
+        ]
+      },
+      "yaml": "version: 1\napplications:\n- domain: shop.example.test\n  team: east\n  project: shop\n  environment: production\n  type: static\n",
+      "recorded": [
+        {
+          "domain": "shop.example.test",
+          "team": "east",
+          "project": "shop",
+          "environment": "staging"
+        }
+      ],
+      "plan": {
+        "empty": false,
+        "digest": "d996cf31aa84bb22fa7106ddd7cd7b8ac8fca8ede966454b45ac741a027c0e1c",
+        "actions": [
+          {
+            "kind": "app.move",
+            "target": "shop.example.test",
+            "summary": "move it from east/shop/staging to east/shop/production",
+            "elevated": false,
+            "unverified": false
+          }
+        ],
+        "warnings": [],
+        "unmanaged": [],
+        "counts": {
+          "app.move": 1
+        }
+      }
+    },
+    {
+      "name": "unknown-team",
+      "document": {
+        "version": 1,
+        "applications": [
+          {
+            "domain": "shop.example.test",
+            "team": "west",
+            "project": "shop",
+            "environment": "production",
+            "type": "static"
+          }
+        ]
+      },
+      "yaml": "version: 1\napplications:\n- domain: shop.example.test\n  team: west\n  project: shop\n  environment: production\n  type: static\n",
+      "recorded": [],
+      "plan": {
+        "empty": true,
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "actions": [],
+        "warnings": [
+          "west/shop: the team 'west' does not exist, or you do not belong to it (an administrator creates teams)",
+          "shop.example.test: it does not exist and the manifest gives no source or recipe to create it from"
+        ],
+        "unmanaged": [],
+        "counts": {}
+      }
+    },
+    {
+      "name": "new-owners",
+      "document": {
+        "version": 1,
+        "applications": [
+          {
+            "domain": "shop.example.test",
+            "team": "east",
+            "project": "books",
+            "environment": "review",
+            "type": "static"
+          },
+          {
+            "domain": "extra.test",
+            "team": "east",
+            "project": "books",
+            "environment": "review",
+            "type": "static"
+          }
+        ]
+      },
+      "yaml": "version: 1\napplications:\n- domain: shop.example.test\n  team: east\n  project: books\n  environment: review\n  type: static\n- domain: extra.test\n  team: east\n  project: books\n  environment: review\n  type: static\n",
+      "recorded": [],
+      "plan": {
+        "empty": false,
+        "digest": "49d9340dca487f81c2774741e56fec3abfca997ca1748addf8b6fdb5e3764e28",
+        "actions": [
+          {
+            "kind": "project.create",
+            "target": "east/books",
+            "summary": "create the project east/books (with its production environment)",
+            "elevated": false,
+            "unverified": false
+          },
+          {
+            "kind": "environment.create",
+            "target": "east/books/review",
+            "summary": "create the environment review in east/books",
+            "elevated": false,
+            "unverified": false
+          }
+        ],
+        "warnings": [
+          "shop.example.test: it does not exist and the manifest gives no source or recipe to create it from",
+          "extra.test: it does not exist and the manifest gives no source or recipe to create it from"
+        ],
+        "unmanaged": [],
+        "counts": {
+          "project.create": 1,
+          "environment.create": 1
+        }
+      }
+    },
+    {
+      "name": "mixed",
+      "document": {
+        "version": 1,
+        "applications": [
+          {
+            "domain": "shop.example.test",
+            "team": "east",
+            "project": "shop",
+            "environment": "production",
+            "type": "static"
+          },
+          {
+            "domain": "docs.test",
+            "team": "east",
+            "project": "shop",
+            "environment": "production",
+            "type": "static"
+          },
+          {
+            "domain": "root.test",
+            "team": "east",
+            "project": "shop",
+            "environment": "qa",
+            "type": "static"
+          },
+          {
+            "domain": "archive.test",
+            "team": "east",
+            "project": "books",
+            "environment": "production",
+            "type": "static"
+          }
+        ]
+      },
+      "yaml": "version: 1\napplications:\n- domain: shop.example.test\n  team: east\n  project: shop\n  environment: production\n  type: static\n- domain: docs.test\n  team: east\n  project: shop\n  environment: production\n  type: static\n- domain: root.test\n  team: east\n  project: shop\n  environment: qa\n  type: static\n- domain: archive.test\n  team: east\n  project: books\n  environment: production\n  type: static\n",
+      "recorded": [
+        {
+          "domain": "other.test",
+          "team": "default",
+          "project": "default",
+          "environment": "production"
+        },
+        {
+          "domain": "shop.example.test",
+          "team": "default",
+          "project": "shop",
+          "environment": "production"
+        },
+        {
+          "domain": "docs.test",
+          "team": "east",
+          "project": "shop",
+          "environment": "production"
+        },
+        {
+          "domain": "root.test",
+          "team": "east",
+          "project": "shop",
+          "environment": "production"
+        }
+      ],
+      "plan": {
+        "empty": false,
+        "digest": "253e1674541221066c2833adac1ad03597c003162926f250a8e627211d3689a1",
+        "actions": [
+          {
+            "kind": "project.create",
+            "target": "east/books",
+            "summary": "create the project east/books (with its production environment)",
+            "elevated": false,
+            "unverified": false
+          },
+          {
+            "kind": "environment.create",
+            "target": "east/shop/qa",
+            "summary": "create the environment qa in east/shop",
+            "elevated": false,
+            "unverified": false
+          },
+          {
+            "kind": "app.move",
+            "target": "shop.example.test",
+            "summary": "move it from default/shop/production to east/shop/production",
+            "elevated": false,
+            "unverified": false
+          },
+          {
+            "kind": "app.move",
+            "target": "root.test",
+            "summary": "move it from east/shop/production to east/shop/qa",
+            "elevated": false,
+            "unverified": false
+          }
+        ],
+        "warnings": [
+          "archive.test: it does not exist and the manifest gives no source or recipe to create it from"
+        ],
+        "unmanaged": [
+          "other.test"
+        ],
+        "counts": {
+          "project.create": 1,
+          "environment.create": 1,
+          "app.move": 2
+        }
+      }
+    }
+  ]
+}
