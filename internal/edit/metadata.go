@@ -16,6 +16,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/salman0ansari/noust-go/internal/appshape"
 	"github.com/salman0ansari/noust-go/internal/projectshape"
 	"github.com/salman0ansari/noust-go/internal/state"
 )
@@ -32,6 +33,7 @@ const maxAppTags = 16
 // Only parseChange constructs changes. Selectors are normalized before any
 // database operation; no argument is interpolated into a statement.
 type change struct {
+	app              appshape.Creation
 	op, target, name string
 	team, project    string
 	tags             []string
@@ -41,6 +43,13 @@ type change struct {
 
 func parseChange(args []string) (change, error) {
 	if len(args) > 1 && args[1] == "create" {
+		if args[0] == "app" {
+			app, err := appshape.Parse(args)
+			if err != nil {
+				return change{}, errArguments
+			}
+			return change{op: "app-create", app: app}, nil
+		}
 		spec, err := projectshape.Parse(args)
 		if err != nil {
 			return change{}, errArguments

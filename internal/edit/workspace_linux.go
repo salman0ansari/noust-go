@@ -61,9 +61,18 @@ func (w *workspace) readFor(ctx context.Context, demoOnly bool) error {
 		return e
 	}
 	prefix := w.identity + "\n"
-	if strings.HasPrefix(m.String(), prefix+demoMark) {
-		prefix += demoMark
-		w.demo, err = demoFor(ctx, w.identity)
+	static := strings.HasPrefix(m.String(), prefix+staticDemoMark)
+	if static || strings.HasPrefix(m.String(), prefix+demoMark) {
+		if static {
+			// Project-only manifests assume an empty app inventory.
+			if demoOnly {
+				return errDemo
+			}
+			prefix += staticDemoMark
+		} else {
+			prefix += demoMark
+		}
+		w.demo, err = demoForProfile(ctx, w.identity, static)
 		if err != nil {
 			return err
 		}
@@ -175,7 +184,7 @@ func seal(path string) error {
 	return nil
 }
 
-func (w *workspace) initRoot(ctx context.Context, pin string, demo bool) error {
+func (w *workspace) initRoot(ctx context.Context, pin string, demo, static bool) error {
 	if os.Mkdir(filepath.Dir(w.working), 0700) != nil || os.Mkdir(w.backups, 0700) != nil {
 		return errPublish
 	}
@@ -186,12 +195,16 @@ func (w *workspace) initRoot(ctx context.Context, pin string, demo bool) error {
 	}
 	prefix := w.identity + "\n"
 	if demo {
-		w.demo, err = demoFor(ctx, w.identity)
+		w.demo, err = demoForProfile(ctx, w.identity, static)
 		if err != nil {
 			return err
 		}
 		pin = w.demo.digest
-		prefix += demoMark
+		if static {
+			prefix += staticDemoMark
+		} else {
+			prefix += demoMark
+		}
 	}
 	w.original = pin
 	path := filepath.Join(w.root, marker)
@@ -212,7 +225,11 @@ func (w *workspace) result(op, prev string, value any) report {
 		list = append(list, sha)
 	}
 	slices.Sort(list)
-	return report{Demo: w.demo != nil, Operation: op, SHA: w.active, Original: w.original, Previous: prev, Backups: list, Result: value}
+	profile := ""
+	if w.demo != nil && w.demo.static {
+		profile = "static"
+	}
+	return report{Profile: profile, Demo: w.demo != nil, Operation: op, SHA: w.active, Original: w.original, Previous: prev, Backups: list, Result: value}
 }
 
 func (w *workspace) prepare(ctx context.Context, path string, r request) (any, error) {
@@ -281,7 +298,7 @@ func execute(ctx context.Context, r request) (report, error) {
 				_ = os.Remove(w.root)
 			}
 		}()
-		if err = w.initRoot(ctx, r.pin, r.op == "demo"); err != nil {
+		if err = w.initRoot(ctx, r.pin, r.op == "demo", r.static); err != nil {
 			return empty, err
 		}
 		r.pin = w.original

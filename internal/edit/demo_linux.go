@@ -9,10 +9,13 @@ import (
 	_ "embed"
 	"fmt"
 	"os"
+	"slices"
 	"syscall"
 
 	"github.com/mattn/go-sqlite3"
+	"github.com/salman0ansari/noust-go/internal/appshape"
 	"github.com/salman0ansari/noust-go/internal/projectshape"
+	"github.com/salman0ansari/noust-go/internal/state"
 )
 
 const demoAppID = 0x4e444d31
@@ -26,6 +29,7 @@ var demoSQL string
 // Only the trusted operator may control these files; this is not a
 // cryptographic signature or a defense against a malicious same-UID writer.
 type demoLineage struct {
+	static                    bool
 	identity, digest, catalog string
 	image                     []byte
 	history                   map[string]demoRevision
@@ -35,6 +39,13 @@ const demoCatalog = `SELECT json_group_array(json_array(type,name,tbl_name,sql))
 	FROM (SELECT type,name,tbl_name,sql FROM main.sqlite_schema ORDER BY type,name)`
 
 func demoFor(ctx context.Context, identity string) (*demoLineage, error) {
+	return demoForProfile(ctx, identity, false)
+}
+func demoForProfile(ctx context.Context, identity string, static bool) (*demoLineage, error) {
+	seed := demoSQL
+	if static {
+		seed = staticDemoSQL
+	}
 	db, err := sql.Open("sqlite3", ":memory:")
 	if err != nil {
 		return nil, errDemo
@@ -45,13 +56,13 @@ func demoFor(ctx context.Context, identity string) (*demoLineage, error) {
 		return nil, errDemo
 	}
 	defer conn.Close()
-	if _, err = conn.ExecContext(ctx, "PRAGMA trusted_schema=OFF; PRAGMA temp_store=MEMORY; PRAGMA foreign_keys=ON;"+demoSQL); err != nil {
+	if _, err = conn.ExecContext(ctx, "PRAGMA trusted_schema=OFF; PRAGMA temp_store=MEMORY; PRAGMA foreign_keys=ON;"+seed); err != nil {
 		return nil, errDemo
 	}
 	if _, err = conn.ExecContext(ctx, "INSERT INTO demo_binding (id,identity) VALUES(1,?)", identity); err != nil {
 		return nil, errDemo
 	}
-	d := &demoLineage{identity: identity, history: make(map[string]demoRevision)}
+	d := &demoLineage{static: static, identity: identity, history: make(map[string]demoRevision)}
 	if conn.QueryRowContext(ctx, demoCatalog).Scan(&d.catalog) != nil {
 		return nil, errDemo
 	}
@@ -92,7 +103,7 @@ const demoInventory = `SELECT
  AND (SELECT count(*) FROM demo_binding)=1
  AND (SELECT count(*) FROM schema_version)=1
  AND EXISTS(SELECT 1 FROM schema_version WHERE version=18)
- AND NOT EXISTS(SELECT 1 FROM apps)
+ AND (?2 OR NOT EXISTS(SELECT 1 FROM apps))
  AND NOT EXISTS(SELECT 1 FROM services)
  AND NOT EXISTS(SELECT 1 FROM app_tags)
  AND NOT EXISTS(SELECT 1 FROM deployments)
@@ -108,7 +119,7 @@ const demoInventory = `SELECT
  AND NOT EXISTS(SELECT 1 FROM projects p LEFT JOIN environments e
    ON e.project_id=p.id AND e.slug='production'
    WHERE e.id IS NULL OR (p.id>12 AND e.created_at IS NOT p.created_at))
- AND (SELECT count(*) FROM sqlite_sequence)=3
+ AND (SELECT count(*) FROM sqlite_sequence)=CASE WHEN ?2 AND EXISTS(SELECT 1 FROM apps) THEN 5 ELSE 3 END
  AND (SELECT seq FROM sqlite_sequence WHERE name='teams')=2
  AND (SELECT seq FROM sqlite_sequence WHERE name='projects')=(SELECT max(id) FROM projects)
  AND (SELECT seq FROM sqlite_sequence WHERE name='environments')=(SELECT max(id) FROM environments)`
@@ -126,12 +137,16 @@ func (d *demoLineage) verify(ctx context.Context, path, sha string) error {
 	if _, err = db.ExecContext(ctx, "PRAGMA trusted_schema=OFF; PRAGMA temp_store=MEMORY"); err != nil {
 		return errDemo
 	}
+	expectedID := demoAppID
+	if d.static {
+		expectedID = state.StaticDemoID
+	}
 	var appID int
 	var catalog string
 	var ok bool
-	if db.QueryRowContext(ctx, "PRAGMA application_id").Scan(&appID) != nil || appID != demoAppID ||
+	if db.QueryRowContext(ctx, "PRAGMA application_id").Scan(&appID) != nil || appID != expectedID ||
 		db.QueryRowContext(ctx, demoCatalog).Scan(&catalog) != nil || catalog != d.catalog ||
-		db.QueryRowContext(ctx, demoInventory, d.identity).Scan(&ok) != nil || !ok ||
+		db.QueryRowContext(ctx, demoInventory, d.identity, d.static).Scan(&ok) != nil || !ok ||
 		db.QueryRowContext(ctx, "PRAGMA foreign_key_check").Scan() != sql.ErrNoRows {
 		return errDemo
 	}
@@ -141,6 +156,11 @@ func (d *demoLineage) verify(ctx context.Context, path, sha string) error {
 	}
 	if err := verifyDemoOwners(ctx, db, &revision); err != nil {
 		return err
+	}
+	if d.static {
+		if err := verifyStatic(ctx, db, &revision); err != nil {
+			return err
+		}
 	}
 	d.history[sha] = revision
 	return nil
@@ -153,6 +173,7 @@ type demoOwner struct {
 }
 
 type demoRevision struct {
+	apps                   []appshape.Record
 	parent                 string
 	projects, environments []demoOwner
 }
@@ -198,9 +219,14 @@ func verifyDemoOwners(ctx context.Context, db *sql.DB, v *demoRevision) error {
 	return nil
 }
 
-// Only a single display-name change, one additional environment, or a
-// project and its newly inserted Production label may separate two files.
+// Each child must have exactly one typed transition: an owner rename,
+// one environment, one project with its Production label, or one static
+// registration and its primary. Older entries cannot silently move.
 func (v demoRevision) follows(old demoRevision) bool {
+	if !slices.Equal(old.apps, v.apps) {
+		return len(v.apps) == len(old.apps)+1 && slices.Equal(old.apps, v.apps[:len(old.apps)]) &&
+			slices.Equal(old.projects, v.projects) && slices.Equal(old.environments, v.environments)
+	}
 	projects := len(v.projects) - len(old.projects)
 	envs := len(v.environments) - len(old.environments)
 	if projects < 0 || envs < 0 || projects > 1 || envs > 1 {

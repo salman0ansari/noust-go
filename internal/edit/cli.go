@@ -16,7 +16,7 @@ import (
 )
 
 const Usage = `  noust-go snapshot rehearse --from /absolute/snapshot.db --sha256 SHA
-  noust-go snapshot demo --root NEW
+  noust-go snapshot demo --root NEW [--profile static]
   noust-go snapshot init --root ROOT --from /absolute/snapshot.db --sha256 SHA
   noust-go snapshot status --root ROOT
   noust-go snapshot edit --root ROOT --expect SHA -- CHANGE
@@ -46,6 +46,11 @@ environment, or rename either with ALL owner flags supplied:
   project create NAME --team TEAM --slug SLUG
   environment create NAME --team TEAM --project PROJECT --slug SLUG
 
+Only a fresh demo initialized with --profile static also accepts:
+  app create DOMAIN --type static --team TEAM --project PROJECT --environment ENV
+This records a .test app and its primary name only. It does not deploy,
+serve, create DNS entries, or enable TLS. No upgrade from other profiles.
+
 Use these as CHANGE after "snapshot edit --root ROOT --expect SHA --".
 Demo labels do not provision resources or grant permissions.
 This workflow does not read NOUST_DATA_DIR, a token or a live account.
@@ -53,6 +58,8 @@ See internal/edit/README.md for backup and rollback limits.
 `
 
 var (
+	errDomain     = errors.New("application domain is already reserved in the static demo")
+	errStatic     = errors.New("app creation requires a new snapshot demo initialized with --profile static")
 	errDuplicate  = errors.New("project or environment slug already exists under that owner")
 	errDemo       = errors.New("expected a valid synthetic demo workspace and a fully scoped project or environment change")
 	errPath       = errors.New("expected private, owned offline files and directories, without links or extra entries")
@@ -65,11 +72,13 @@ var (
 )
 
 type request struct {
+	static                    bool
 	op, root, source, pin, to string
 	edit                      change
 }
 
 type report struct {
+	Profile   string   `json:"profile,omitempty"`
 	Demo      bool     `json:"demo,omitempty"`
 	Operation string   `json:"operation"`
 	SHA       string   `json:"sha256"`
@@ -115,7 +124,13 @@ func parse(args []string) (request, error) {
 		if len(opt) != 3 || !pathArgument(r.source) || filepath.Base(r.source) != "snapshot.db" || !digest(r.pin) {
 			return request{}, errArguments
 		}
-	case "status", "demo":
+	case "demo":
+		if len(opt) == 2 && opt["--profile"] == "static" {
+			r.static = true
+		} else if len(opt) != 1 {
+			return request{}, errArguments
+		}
+	case "status":
 		if len(opt) != 1 {
 			return request{}, errArguments
 		}
@@ -176,7 +191,7 @@ func Run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	case errArguments:
 		fmt.Fprintln(stderr, "Invalid snapshot arguments. See 'noust-go snapshot --help'.")
 		return 2
-	case errDuplicate, errDemo, errPath, errLocked, errVersion, errPin, errQuota, errDurability, errMissing, errMetadata, context.Canceled, context.DeadlineExceeded:
+	case errDomain, errStatic, errDuplicate, errDemo, errPath, errLocked, errVersion, errPin, errQuota, errDurability, errMissing, errMetadata, context.Canceled, context.DeadlineExceeded:
 		fmt.Fprintln(stderr, err)
 	default:
 		fmt.Fprintln(stderr, errPublish)

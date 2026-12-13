@@ -24,6 +24,10 @@ import (
 
 const SchemaVersion = 18
 
+// StaticDemoID marks the opt-in v2 synthetic catalog. It is used only to
+// restrict presentation; it grants no write access or account permissions.
+const StaticDemoID = 0x4e444d32
+
 var (
 	ErrNotFound      = errors.New("record not found")
 	ErrInvalidFilter = errors.New("invalid snapshot query")
@@ -35,7 +39,8 @@ var (
 // Store is safe for concurrent queries. Keep the underlying snapshot
 // unchanged for the lifetime of the Store. Close it before replacing the file.
 type Store struct {
-	db *sql.DB
+	db         *sql.DB
+	staticDemo bool
 	// Unfiltered slice capacity only, never any query results. The store
 	// serves a single immutable file, and this bound cannot affect matches.
 	appCapacity atomic.Int32
@@ -93,12 +98,21 @@ func Open(path string) (*Store, error) {
 		db.Close()
 		return nil, err
 	}
+	// Don't mislabel synthetic registrations as healthy deployments.
+	// A mismatched wrapper is neither a valid demo nor an ordinary source.
+	var appID, staticMarkers int64
+	if db.QueryRow("PRAGMA application_id").Scan(&appID) != nil ||
+		db.QueryRow("SELECT count(*) FROM main.sqlite_schema WHERE name='demo_static_v2' COLLATE NOCASE AND type='table'").Scan(&staticMarkers) != nil ||
+		(appID == StaticDemoID) != (staticMarkers == 1) {
+		db.Close()
+		return nil, ErrSchema
+	}
 	after, err := snapshotFile(path)
 	if err != nil || !os.SameFile(before, after) || before.Size() != after.Size() || !before.ModTime().Equal(after.ModTime()) {
 		db.Close()
 		return nil, ErrSnapshot
 	}
-	return &Store{db: db}, nil
+	return &Store{db: db, staticDemo: appID == StaticDemoID}, nil
 }
 
 func verify(db *sql.DB) error {
@@ -135,6 +149,10 @@ func verify(db *sql.DB) error {
 	}
 	return nil
 }
+
+// StaticDemo indicates inert metadata only. Do not treat these as served
+// sites or expose the incomplete synthetic profile in the operator viewer.
+func (s *Store) StaticDemo() bool { return s != nil && s.staticDemo }
 
 func (s *Store) Close() error {
 	return s.db.Close()

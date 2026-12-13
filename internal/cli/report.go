@@ -66,9 +66,17 @@ func listApps(ctx context.Context, db *state.Store, filter state.AppFilter) (any
 		owners = len(teams) > 1
 	}
 	items := make([]object, 0, len(result.Apps))
-	r.add("Deployed Applications (snapshot)")
+	if db.StaticDemo() {
+		r.add("Static application records (demo)")
+	} else {
+		r.add("Deployed Applications (snapshot)")
+	}
 	if len(result.Apps) == 0 {
-		r.add("No applications deployed")
+		if db.StaticDemo() {
+			r.add("No applications registered")
+		} else {
+			r.add("No applications deployed")
+		}
 		return object{"items": items}, r, nil
 	}
 	headers := []string{"Domain", "Type", "Status", "Port", "SSL"}
@@ -79,7 +87,9 @@ func listApps(ctx context.Context, db *state.Store, filter state.AppFilter) (any
 	for _, a := range result.Apps {
 		label, detail := "Unknown", "live state unavailable in a snapshot"
 		var healthy *bool
-		if a.Status == "static" {
+		if db.StaticDemo() {
+			label, detail = "Not deployed", "static demo metadata only; no health check or server"
+		} else if a.Status == "static" {
 			static := true
 			label, healthy, detail = "Static", &static, "served directly by the web server"
 		}
@@ -142,7 +152,11 @@ func status(ctx context.Context, db *state.Store, domain string) (any, report, e
 	}
 	r.add("Status: " + domain + " (snapshot)")
 	r.add("Type", app.AppType)
-	r.add("Status at deploy", app.StoredStatus)
+	if db.StaticDemo() {
+		r.add("Status", "Not deployed")
+	} else {
+		r.add("Status at deploy", app.StoredStatus)
+	}
 	r.add("Path", app.Path)
 	r.add("Static", yesNo(app.IsStatic))
 	r.add("Port", cell(app.Port))

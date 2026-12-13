@@ -6,6 +6,10 @@ need Python, an import, an account, a running Noust service or a network.
 The demo has no apps, memberships, permissions, secrets or deployments.
 `production` is the default **environment label**, not a production target.
 
+This guide uses the default organization-only profile. For a fresh,
+separate inventory that also supports inert app records, see the
+[static registration demo](go-static-app-demo.md).
+
 ## Try it
 
 [Build the Go binary](GO.md#build-and-verify) first and keep `$bin` set.

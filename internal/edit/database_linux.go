@@ -43,7 +43,7 @@ func validate(ctx context.Context, path string, demo *demoLineage) error {
 		// A synthetic fixture cannot silently become an imported snapshot
 		// by losing the marker line or being copied to a fresh input path.
 		var id, bindings int
-		if db.QueryRowContext(ctx, "PRAGMA application_id").Scan(&id) != nil || id == demoAppID ||
+		if db.QueryRowContext(ctx, "PRAGMA application_id").Scan(&id) != nil || id == demoAppID || id == state.StaticDemoID ||
 			db.QueryRowContext(ctx, "SELECT COUNT(*) FROM sqlite_schema WHERE name='demo_binding' COLLATE NOCASE").Scan(&bindings) != nil ||
 			bindings != 0 {
 			return errDemo
@@ -111,9 +111,12 @@ func authorize(op int, table, column, db string) int {
 }
 
 func changeCandidate(ctx context.Context, path string, c change, demo *demoLineage, pin string) (any, error) {
+	if c.op == "app-create" && (demo == nil || !demo.static) {
+		return nil, errStatic
+	}
 	permission := authorize
 	if demo != nil {
-		if c.op != "create" && !c.scoped {
+		if c.op != "create" && c.op != "app-create" && !c.scoped {
 			return nil, errDemo
 		}
 		if err := demo.verify(ctx, path, pin); err != nil {
@@ -153,9 +156,12 @@ func changeCandidate(ctx context.Context, path string, c change, demo *demoLinea
 	}
 	defer tx.Rollback()
 	var value any
-	if c.op == "create" {
+	switch c.op {
+	case "app-create":
+		value, err = insertStatic(ctx, tx, c.app)
+	case "create":
 		value, err = insertOwner(ctx, tx, c.create)
-	} else {
+	default:
 		value, err = c.apply(ctx, tx)
 	}
 	if err != nil {

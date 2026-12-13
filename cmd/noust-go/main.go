@@ -185,6 +185,9 @@ func web(ctx context.Context, args []string, out, stderr io.Writer) int {
 }
 
 func viewer(db *state.Store, tokenFile string) (http.Handler, error) {
+	if db.StaticDemo() {
+		return nil, errors.New("static demos are CLI-only; no site or console is served")
+	}
 	app := panel.New(db, noustgo.Assets())
 	// All dispatch happens inside one existing local credential/origin gate.
 	// The new projections add no live server or settings authority.

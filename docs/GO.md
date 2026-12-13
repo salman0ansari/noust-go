@@ -34,6 +34,11 @@ Never point them at a live production deployment.
 with its default environment, add a staging label, rename, list and roll
 back the complete file. No host resources or permissions are created.
 
+For an application example, [register an inert static app and its primary
+name](go-static-app-demo.md) in a **separate** new demo with
+`--profile static`. Inspect its owner chain and undo both records together.
+No app files, serving, DNS or credentials are involved.
+
 ## Explore a disposable copy
 
 Use an **offline**, closed, operator-controlled v18 SQLite backup. A hot file

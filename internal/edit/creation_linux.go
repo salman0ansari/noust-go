@@ -33,12 +33,19 @@ func demoAuthorization(c change) func(int, string, string, string) int {
 		}
 		switch op {
 		case sqlite3.SQLITE_READ:
+			if c.op == "app-create" && ((table == "apps" && (column == "domain" || column == "id")) ||
+				(table == "domains" && column == "domain")) {
+				return sqlite3.SQLITE_OK
+			}
 			if ((table == "teams" || table == "projects" || table == "environments") &&
 				(column == "id" || column == "slug" || column == "created_at")) ||
 				(table == "projects" && column == "team_id") || (table == "environments" && column == "project_id") {
 				return sqlite3.SQLITE_OK
 			}
 		case sqlite3.SQLITE_INSERT:
+			if c.op == "app-create" && (table == "apps" || table == "domains") {
+				return sqlite3.SQLITE_OK
+			}
 			if c.op == "create" && (table == "environments" || table == "projects" && c.create.Kind == "project") {
 				return sqlite3.SQLITE_OK
 			}

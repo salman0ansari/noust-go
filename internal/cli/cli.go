@@ -299,6 +299,23 @@ func Run(ctx context.Context, db *state.Store, args []string, out, stderr io.Wri
 		fmt.Fprintln(stderr, "Error:", err)
 		return 1
 	}
+	if db.StaticDemo() {
+		table.rows = append([][]string{{"Static demo: metadata only, not deployed"}}, table.rows...)
+		switch value := data.(type) {
+		case object:
+			value["demo"], value["profile"], value["deployed"] = true, "static", false
+			if c.name == "status" {
+				value["healthy"] = nil
+			}
+		case state.DomainInventory:
+			data = struct {
+				state.DomainInventory
+				Demo     bool   `json:"demo"`
+				Profile  string `json:"profile"`
+				Deployed bool   `json:"deployed"`
+			}{value, true, "static", false}
+		}
+	}
 	if c.json {
 		err = json.NewEncoder(out).Encode(data)
 	} else {
