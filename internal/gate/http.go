@@ -80,17 +80,27 @@ func localPeer(r *http.Request) (string, bool) {
 	}
 }
 
+var securityHeaders = [...]struct{ key, value string }{
+	{"Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; require-trusted-types-for 'script'"},
+	{"X-Content-Type-Options", "nosniff"},
+	{"X-Frame-Options", "DENY"},
+	{"Cross-Origin-Opener-Policy", "same-origin"},
+	{"Cross-Origin-Resource-Policy", "same-origin"},
+	{"Permissions-Policy", "accelerometer=(), bluetooth=(), browsing-topics=(), camera=(), display-capture=(self), geolocation=(), gyroscope=(), hid=(), interest-cohort=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=()"},
+	{"Referrer-Policy", "no-referrer"},
+	{"X-Permitted-Cross-Domain-Policies", "none"},
+	{"Cache-Control", "no-store"},
+	{"Link", `<https://github.com/salman0ansari/noust-go>; rel="source"`},
+}
+
+// One allocation per request, not one per header. Each field has its own
+// capacity-limited slice: the writer may freely change or append values.
 func harden(h http.Header) {
-	h.Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; require-trusted-types-for 'script'")
-	h.Set("X-Content-Type-Options", "nosniff")
-	h.Set("X-Frame-Options", "DENY")
-	h.Set("Cross-Origin-Opener-Policy", "same-origin")
-	h.Set("Cross-Origin-Resource-Policy", "same-origin")
-	h.Set("Permissions-Policy", "accelerometer=(), bluetooth=(), browsing-topics=(), camera=(), display-capture=(self), geolocation=(), gyroscope=(), hid=(), interest-cohort=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=()")
-	h.Set("Referrer-Policy", "no-referrer")
-	h.Set("X-Permitted-Cross-Domain-Policies", "none")
-	h.Set("Cache-Control", "no-store")
-	h.Set("Link", `<https://github.com/salman0ansari/noust-go>; rel="source"`)
+	values := make([]string, len(securityHeaders))
+	for i, field := range securityHeaders {
+		values[i] = field.value
+		h[field.key] = values[i : i+1 : i+1]
+	}
 }
 
 func segment(p, prefix string) bool { return p == prefix || strings.HasPrefix(p, prefix+"/") }
@@ -100,7 +110,7 @@ func (g *gate) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	p := r.URL.Path
 	api := segment(p, "/api")
 	if api {
-		w.Header().Set("X-Noust-API-Version", "1")
+		w.Header().Set("X-Noust-Api-Version", "1")
 	}
 	peer, ok := localPeer(r)
 	if !ok {

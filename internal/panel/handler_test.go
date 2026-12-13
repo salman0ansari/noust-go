@@ -26,6 +26,11 @@ import (
 // state. Nothing listens on the network; the outer gate has separate tests.
 func snapshot(t *testing.T) *state.Store {
 	t.Helper()
+	return snapshotWith(t, "")
+}
+
+func snapshotWith(t *testing.T, extra string) *state.Store {
+	t.Helper()
 	schema, err := os.ReadFile("../state/testdata/snapshot.sql")
 	if err != nil {
 		t.Fatal(err)
@@ -42,7 +47,7 @@ func snapshot(t *testing.T) *state.Store {
 		UPDATE apps SET env_vars='not-public', webhook_secret='not-public' WHERE id=2;
 		UPDATE services SET command='not-public', environment='not-public';
 		UPDATE deployments SET error='not-public', certificate_output='not-public' WHERE id=2;
-	`)
+	` + extra)
 	if closeErr := db.Close(); closeErr != nil {
 		t.Fatal(closeErr)
 	}
@@ -119,6 +124,29 @@ func TestAppInventory(t *testing.T) {
 	tags := response(t, h, "/api/apps/app.example.test/tags", 200)
 	if !reflect.DeepEqual(tags["tags"], []any{"live", "web"}) || tags["max_tags"] != 16.0 {
 		t.Fatal(tags)
+	}
+}
+
+func TestTagAndWebhookProjection(t *testing.T) {
+	const app = "/api/apps/STATIC.Example.Test"
+	h := panel.New(snapshotWith(t, "UPDATE apps SET port='invalid' WHERE id=1; DELETE FROM app_tags"), nil)
+	response(t, h, "/api/apps", 503)
+	response(t, h, app, 503)
+	if got := response(t, h, "/api/tags", 200); !reflect.DeepEqual(got, map[string]any{"tags": []any{}, "total": 0.0}) {
+		t.Fatal(got)
+	}
+	if got := response(t, h, app+"/tags", 200); !reflect.DeepEqual(got, map[string]any{
+		"tags": []any{}, "domain": "static.example.test", "max_tags": 16.0,
+	}) {
+		t.Fatal(got)
+	}
+	history := response(t, h, app+"/webhook/deliveries", 200)
+	if history["total"] != 1.0 || history["items"].([]any)[0].(map[string]any)["deployment_id"] != 2.0 {
+		t.Fatal(history)
+	}
+	bad := panel.New(snapshotWith(t, "INSERT INTO app_tags VALUES (1, x'ff')"), nil)
+	for _, path := range []string{"/api/tags", app + "/tags", app + "/webhook/deliveries"} {
+		response(t, bad, path, 503)
 	}
 }
 

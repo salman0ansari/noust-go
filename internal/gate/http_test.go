@@ -266,3 +266,44 @@ func TestConcurrentCredentials(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+func TestHardeningHeadersAreRequestLocal(t *testing.T) {
+	first, second := make(http.Header), make(http.Header)
+	harden(first)
+	harden(second)
+	for _, field := range securityHeaders {
+		if got := first.Get(field.key); got != field.value {
+			t.Fatalf("incorrect %s header", field.key)
+		}
+		first[field.key][0] = "changed"
+		first.Add(field.key, "added")
+		if got := second.Get(field.key); got != field.value {
+			t.Fatalf("shared %s header", field.key)
+		}
+	}
+}
+
+func TestFreshTokenReadBoundaries(t *testing.T) {
+	f := setup(t)
+	want, err := readToken(f.file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, suffix := range []string{"", "\n", "\r", "\r\n"} {
+		if err := os.WriteFile(f.file, []byte(f.token+suffix), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := readToken(f.file); err != nil || got != want {
+			t.Fatal("token mismatch")
+		}
+	}
+	for _, size := range []int{0, 48, 66, 67, 68} {
+		raw := (f.token + strings.Repeat("a", 68))[:size]
+		if err := os.WriteFile(f.file, []byte(raw), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := readToken(f.file); err == nil {
+			t.Fatalf("accepted token of length %d", size)
+		}
+	}
+}

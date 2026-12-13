@@ -14,7 +14,6 @@ import (
 	"io/fs"
 	"net/http"
 	"net/url"
-	"sort"
 	"strconv"
 	"strings"
 
@@ -96,18 +95,24 @@ func (p *panel) api(w http.ResponseWriter, r *http.Request, path string) {
 		return
 	}
 
-	query, err := url.ParseQuery(r.URL.RawQuery)
-	if err != nil {
-		fail(w, 400, "validation_error", "Malformed query")
-		return
+	var query url.Values
+	if r.URL.RawQuery != "" {
+		var err error
+		query, err = url.ParseQuery(r.URL.RawQuery)
+		if err != nil {
+			fail(w, 400, "validation_error", "Malformed query")
+			return
+		}
 	}
 	if path == "/api/teams" || strings.HasPrefix(path, "/api/teams/") || path == "/api/projects" || path == "/api/environments" || path == "/api/auth/roles" {
 		p.organization(w, r, query)
 		return
 	}
 	switch path {
-	case "/api/apps", "/api/tags":
-		p.apps(w, r, query, path == "/api/tags")
+	case "/api/apps":
+		p.apps(w, r, query)
+	case "/api/tags":
+		p.tags(w, r)
 	case "/api/deployments":
 		p.deployments(w, r, query)
 	case "/api/apps/native-sites":
@@ -138,29 +143,27 @@ func last(q url.Values, name string) string {
 	return ""
 }
 
-func (p *panel) apps(w http.ResponseWriter, r *http.Request, q url.Values, tagsOnly bool) {
+func (p *panel) apps(w http.ResponseWriter, r *http.Request, q url.Values) {
 	var f state.AppFilter
-	if !tagsOnly {
-		f.Team = strings.ToLower(strings.TrimSpace(last(q, "team")))
-		f.Project = strings.ToLower(strings.TrimSpace(last(q, "project")))
-		f.Environment = strings.ToLower(strings.TrimSpace(last(q, "environment")))
-		if q.Has("tag") {
-			tag, err := state.NormalizeTag(last(q, "tag"))
-			if err != nil {
-				const msg = "Not a valid application tag"
-				respond(w, 400, failure("validationerror", msg, map[string]string{"tags": msg}))
-				return
-			}
-			f.Tag = tag
+	f.Team = strings.ToLower(strings.TrimSpace(last(q, "team")))
+	f.Project = strings.ToLower(strings.TrimSpace(last(q, "project")))
+	f.Environment = strings.ToLower(strings.TrimSpace(last(q, "environment")))
+	if q.Has("tag") {
+		tag, err := state.NormalizeTag(last(q, "tag"))
+		if err != nil {
+			const msg = "Not a valid application tag"
+			respond(w, 400, failure("validationerror", msg, map[string]string{"tags": msg}))
+			return
 		}
+		f.Tag = tag
 	}
 	if !p.available(w) {
 		return
 	}
 	// An explicit empty slug cannot match an owner. In the store API
 	// the empty string means "no filter", so keep the two cases distinct.
-	if !tagsOnly && ((q.Has("team") && f.Team == "") ||
-		(q.Has("project") && f.Project == "") || (q.Has("environment") && f.Environment == "")) {
+	if (q.Has("team") && f.Team == "") ||
+		(q.Has("project") && f.Project == "") || (q.Has("environment") && f.Environment == "") {
 		respond(w, 200, state.AppList{Apps: []state.AppInfo{}})
 		return
 	}
@@ -169,29 +172,22 @@ func (p *panel) apps(w http.ResponseWriter, r *http.Request, q url.Values, tagsO
 		storeError(w, err)
 		return
 	}
-	if !tagsOnly {
-		respond(w, 200, result)
+	respond(w, 200, result)
+}
+
+func (p *panel) tags(w http.ResponseWriter, r *http.Request) {
+	if !p.available(w) {
 		return
 	}
-
-	// Group only the apps returned by this store, never secret tag metadata.
-	type tagGroup struct {
-		Tag          string   `json:"tag"`
-		Applications []string `json:"applications"`
+	groups, err := p.db.ListTagGroups(r.Context())
+	if err != nil {
+		storeError(w, err)
+		return
 	}
-	groups := map[string][]string{}
-	for _, app := range result.Apps {
-		for _, tag := range app.Tags {
-			groups[tag] = append(groups[tag], app.Domain)
-		}
-	}
-	tags := make([]tagGroup, 0, len(groups))
-	for tag, apps := range groups {
-		sort.Strings(apps)
-		tags = append(tags, tagGroup{Tag: tag, Applications: apps})
-	}
-	sort.Slice(tags, func(i, j int) bool { return tags[i].Tag < tags[j].Tag })
-	respond(w, 200, map[string]any{"tags": tags, "total": len(tags)})
+	respond(w, 200, struct {
+		Tags  []state.TagGroup `json:"tags"`
+		Total int              `json:"total"`
+	}{groups, len(groups)})
 }
 
 func (p *panel) app(w http.ResponseWriter, r *http.Request, raw, suffix string) {
@@ -203,7 +199,14 @@ func (p *panel) app(w http.ResponseWriter, r *http.Request, raw, suffix string) 
 	if !p.available(w) {
 		return
 	}
-	app, err := p.db.GetApp(r.Context(), domain)
+	var app state.AppInfo
+	if suffix == "" {
+		app, err = p.db.GetApp(r.Context(), domain)
+	} else {
+		// Tags and webhook history both require an existing app, but never
+		// need its service or latest-deployment projection.
+		app.Domain, app.Tags, err = p.db.GetAppTags(r.Context(), domain)
+	}
 	if errors.Is(err, state.ErrNotFound) {
 		fail(w, 404, "not_found", "Application not found: "+domain)
 		return
@@ -216,7 +219,11 @@ func (p *panel) app(w http.ResponseWriter, r *http.Request, raw, suffix string) 
 	case "":
 		respond(w, 200, app)
 	case "tags":
-		respond(w, 200, map[string]any{"domain": app.Domain, "tags": app.Tags, "max_tags": 16})
+		respond(w, 200, struct {
+			Domain  string   `json:"domain"`
+			MaxTags int      `json:"max_tags"`
+			Tags    []string `json:"tags"`
+		}{app.Domain, 16, app.Tags})
 	case "webhook/deliveries":
 		// History only. No webhook acceptance, secret access or fetch.
 		rows, err := p.db.ListRecentDeployments(r.Context(), domain)
@@ -237,7 +244,10 @@ func (p *panel) app(w http.ResponseWriter, r *http.Request, raw, suffix string) 
 				items = append(items, delivery{row.ID, row.Status, row.StartedAt, row.GitCommit, row.Error})
 			}
 		}
-		respond(w, 200, map[string]any{"items": items, "total": len(items)})
+		respond(w, 200, struct {
+			Items []delivery `json:"items"`
+			Total int        `json:"total"`
+		}{items, len(items)})
 	}
 }
 
@@ -359,13 +369,36 @@ func notFound(w http.ResponseWriter) {
 	fail(w, 404, "not_found", "Not found")
 }
 
-func respond(w http.ResponseWriter, status int, data any) {
-	body, err := json.Marshal(data)
-	if err != nil {
-		status = 500
-		body = []byte(`{"error":"internal","detail":"Could not encode response","hint":null,"fields":null}`)
+// json.Encoder writes directly from its compact encoding buffer. Avoid
+// a second payload-sized copy (json.Marshal) while preserving the original
+// body bytes and the 500 response on encoding failure.
+type jsonResponse struct {
+	w      http.ResponseWriter
+	status int
+}
+
+func (out *jsonResponse) Write(p []byte) (int, error) {
+	if out.status != 0 {
+		out.w.WriteHeader(out.status)
+		out.status = 0
 	}
+	// The only raw newline in compact JSON is Encoder's terminator.
+	end := len(p)
+	if end > 0 && p[end-1] == '\n' {
+		end--
+	}
+	n, err := out.w.Write(p[:end])
+	if n == end {
+		n = len(p)
+	}
+	return n, err
+}
+
+func respond(w http.ResponseWriter, status int, data any) {
 	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	_, _ = w.Write(body)
+	out := &jsonResponse{w: w, status: status}
+	if err := json.NewEncoder(out).Encode(data); err != nil && out.status != 0 {
+		w.WriteHeader(500)
+		_, _ = w.Write([]byte(`{"error":"internal","detail":"Could not encode response","hint":null,"fields":null}`))
+	}
 }

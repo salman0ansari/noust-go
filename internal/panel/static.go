@@ -4,11 +4,13 @@
 package panel
 
 import (
+	"io"
 	"io/fs"
 	"net/http"
 	"path"
 	"strconv"
 	"strings"
+	"sync"
 )
 
 // Only files in the checked-in public Vite build can be served. Do not use
@@ -57,12 +59,8 @@ func (p *panel) static(w http.ResponseWriter, r *http.Request) {
 			contentType = "text/html; charset=utf-8"
 		}
 	}
-	var body []byte
-	var err error
-	if p.assets != nil {
-		body, err = fs.ReadFile(p.assets, name)
-	}
-	if p.assets == nil || err != nil {
+	f, size, ok := openAsset(p.assets, name)
+	if !ok {
 		if name == "index.html" {
 			fail(w, 503, "internal", "Console build unavailable")
 		} else {
@@ -70,13 +68,39 @@ func (p *panel) static(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+	defer f.Close()
 	w.Header().Set("Content-Type", contentType)
 	if immutable {
 		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 	}
-	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
+	w.Header().Set("Content-Length", strconv.FormatInt(size, 10))
 	w.WriteHeader(200)
 	if r.Method == http.MethodGet {
-		_, _ = w.Write(body)
+		// Only the bundled public files use this pool. Never put a viewer
+		// credential, snapshot body or any request material into it.
+		buf := assetBuffers.Get().(*[32 << 10]byte)
+		// Hide optional ReaderFrom so a TCP writer uses our bounded scratch.
+		_, _ = io.CopyBuffer(struct{ io.Writer }{w}, f, buf[:])
+		assetBuffers.Put(buf)
 	}
+}
+
+// Keep transient storage independent of the bundle size. HEAD opens only
+// the metadata and never reads the file's contents.
+var assetBuffers = sync.Pool{New: func() any { return new([32 << 10]byte) }}
+
+func openAsset(assets fs.FS, name string) (fs.File, int64, bool) {
+	if assets == nil {
+		return nil, 0, false
+	}
+	f, err := assets.Open(name)
+	if err != nil {
+		return nil, 0, false
+	}
+	info, err := f.Stat()
+	if err != nil || !info.Mode().IsRegular() || info.Size() < 0 {
+		f.Close()
+		return nil, 0, false
+	}
+	return f, info.Size(), true
 }

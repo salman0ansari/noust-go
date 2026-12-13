@@ -23,6 +23,12 @@ controls and links beyond these reads; their presence does not mean those
 operations are available. Unknown machine endpoints never return the HTML
 shell.
 
+The tag routes and webhook-history app check read only application domains and
+tag assignments from the same snapshot. An invalid unrelated field such as an
+app port can still fail the full inventory read without blocking tags or
+webhook history. Viewer access, domain validation and the 200-deployment
+history window are unchanged.
+
 ## Refreshing the type labels
 
 `types.json` is derived from the AGPL-3.0-or-later Noust registry at

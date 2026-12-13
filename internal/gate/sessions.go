@@ -65,9 +65,9 @@ func (b *budget) allow(h http.Header, limit int, now time.Time) bool {
 		times = append(times, now)
 	}
 	*b = times
-	h.Set("X-RateLimit-Limit", strconv.Itoa(limit))
-	h.Set("X-RateLimit-Remaining", strconv.Itoa(limit-len(times)))
-	h.Set("X-RateLimit-Reset", strconv.FormatInt(times[len(times)-1].Add(time.Minute).Unix(), 10))
+	h.Set("X-Ratelimit-Limit", strconv.Itoa(limit))
+	h.Set("X-Ratelimit-Remaining", strconv.Itoa(limit-len(times)))
+	h.Set("X-Ratelimit-Reset", strconv.FormatInt(times[len(times)-1].Add(time.Minute).Unix(), 10))
 	if !ok {
 		h.Set("Retry-After", seconds(times[0].Add(time.Minute).Sub(now)))
 	}

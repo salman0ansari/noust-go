@@ -64,18 +64,21 @@ func readToken(path string) (digest, error) {
 	if !ok || st.Uid != uint32(os.Geteuid()) || st.Nlink != 1 {
 		return empty, errTokenFile
 	}
-	buf, err := io.ReadAll(io.LimitReader(f, 67))
-	if err != nil || len(buf) > 66 {
+	// One byte beyond the maximum accepted length detects truncation.
+	// The file is deliberately re-read on every request, never cached.
+	var buf [67]byte
+	defer clear(buf[:])
+	n, err := io.ReadFull(f, buf[:])
+	if n == len(buf) || err != io.ErrUnexpectedEOF {
 		return empty, errTokenFile
 	}
-	defer clear(buf)
-	token := bytes.TrimSuffix(bytes.TrimSuffix(buf, []byte("\n")), []byte("\r"))
+	token := bytes.TrimSuffix(bytes.TrimSuffix(buf[:n], []byte("\n")), []byte("\r"))
 	// Reject bare hex digests (including Python's web-token) and web-secret.
 	if len(token) != 49 || !bytes.HasPrefix(token, []byte("noust_")) {
 		return empty, errTokenFile
 	}
 	var raw [32]byte
-	n, err := base64.RawURLEncoding.Strict().Decode(raw[:], token[6:])
+	n, err = base64.RawURLEncoding.Strict().Decode(raw[:], token[6:])
 	if err != nil || n != len(raw) {
 		return empty, errTokenFile
 	}
