@@ -282,6 +282,10 @@ load an environment file, resolve providers or apply changes.
 
 ## Components still under test
 
+The [schema and storage lab](go-owner-session.md) compares two partial
+in-memory schemas with a synthetic role catalogue and checks durable
+revocation after reopening. It does not create a server or a login.
+
 Run the [scoped-session lab](go-scoped-session.md) to verify in-memory
 expiry, renewal, revocation and rechecking of a synthetic authorization
 before a simulated action. This is not a user login or viewer change.

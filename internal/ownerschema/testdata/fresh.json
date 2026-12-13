@@ -1,0 +1,184 @@
+{
+  "Source": "7dc982b8e1c8e5a472e2a0d538187e491637cc4e",
+  "Version": 18,
+  "FullApplicationTables": 183,
+  "Objects": [
+    "schema_version",
+    "accounts",
+    "sqlite_autoindex_accounts_1",
+    "idx_accounts_person_ref",
+    "teams",
+    "sqlite_autoindex_teams_1",
+    "team_members",
+    "sqlite_autoindex_team_members_1",
+    "idx_team_members_account",
+    "projects",
+    "sqlite_autoindex_projects_1",
+    "environments",
+    "sqlite_autoindex_environments_1",
+    "account_active_team",
+    "custom_roles",
+    "sqlite_autoindex_custom_roles_1",
+    "access_bindings",
+    "sqlite_autoindex_access_bindings_1",
+    "idx_access_bindings_account",
+    "idx_access_bindings_scope",
+    "roles",
+    "sqlite_autoindex_roles_1",
+    "account_roles",
+    "sqlite_autoindex_account_roles_1",
+    "idx_account_roles_role"
+  ],
+  "SchemaSHA256": "31c5e81106637956ae5be72d6f235aa90c8814c1931d48fb3b9ab56764e01797",
+  "Tables": [
+    {
+      "Name": "schema_version",
+      "Columns": 2,
+      "Indexes": 0,
+      "ForeignKeys": 0,
+      "SHA256": "94316cfa4862e07631b6dc901ee955a1652f58fd0d43b44bf644290c1744bec4"
+    },
+    {
+      "Name": "accounts",
+      "Columns": 28,
+      "Indexes": 2,
+      "ForeignKeys": 0,
+      "SHA256": "fa8cadfdac22d1bbe85549123fa4a620fd9287c800c65faf33f1d04d65b00893"
+    },
+    {
+      "Name": "teams",
+      "Columns": 5,
+      "Indexes": 1,
+      "ForeignKeys": 0,
+      "SHA256": "10959d643fd678d6f6f57cd32d9ee78dc356bfd4eaab620c47c1f92d1a0b8d70"
+    },
+    {
+      "Name": "team_members",
+      "Columns": 5,
+      "Indexes": 2,
+      "ForeignKeys": 2,
+      "SHA256": "fd365e287019ec5b880ec7df5465d00bc28b1ecefbdf4dac562be8cc73cfc3cf"
+    },
+    {
+      "Name": "projects",
+      "Columns": 6,
+      "Indexes": 1,
+      "ForeignKeys": 1,
+      "SHA256": "6196047a1ba6a5b4159132b4b4e18a8626c13687e8fd4f09423c9aba55068a55"
+    },
+    {
+      "Name": "environments",
+      "Columns": 6,
+      "Indexes": 1,
+      "ForeignKeys": 1,
+      "SHA256": "835cd10d511ac6040f2f268ef54601c68ab16debf9724c6e08e15c1f222b2487"
+    },
+    {
+      "Name": "account_active_team",
+      "Columns": 2,
+      "Indexes": 0,
+      "ForeignKeys": 2,
+      "SHA256": "5d88bba2f5a472368f4f4587f04543313ccb280921fbfe1cb4d00a610c88c0fe"
+    },
+    {
+      "Name": "custom_roles",
+      "Columns": 8,
+      "Indexes": 1,
+      "ForeignKeys": 0,
+      "SHA256": "0e1eb31f2a3f01e2a414ecac6607c417a8c215cda46789d5c2200f7188c368fe"
+    },
+    {
+      "Name": "access_bindings",
+      "Columns": 7,
+      "Indexes": 3,
+      "ForeignKeys": 1,
+      "SHA256": "5ddf68639a8d94b7984b600a063b79d48bc09835fc7e33b4ff131c6803b619e3"
+    },
+    {
+      "Name": "roles",
+      "Columns": 11,
+      "Indexes": 1,
+      "ForeignKeys": 0,
+      "SHA256": "f6280dddaa6f1e1485e2c8d62da5da976aabc311ba37cab41b55703c1105c9a6"
+    },
+    {
+      "Name": "account_roles",
+      "Columns": 5,
+      "Indexes": 2,
+      "ForeignKeys": 1,
+      "SHA256": "855350c30b0d7aeb30d376490b3d19103cde677e840388c947c528d13865adae"
+    }
+  ],
+  "RoleSHA256": "ff781fb45ca1b18114325afb2d4ff4d19b9373b400e0530ab554898f4730dd9f",
+  "Owners": [
+    [
+      1,
+      "default",
+      "Default",
+      1740000000.125,
+      null
+    ],
+    [
+      1,
+      1,
+      "default",
+      "Default",
+      1740000000.125,
+      null
+    ],
+    [
+      1,
+      1,
+      "production",
+      "Production",
+      1740000000.125,
+      null
+    ]
+  ],
+  "Defaults": [
+    [
+      1,
+      "sample",
+      "",
+      "viewer",
+      "active",
+      null,
+      0,
+      0,
+      null
+    ],
+    [
+      1,
+      1,
+      "viewer",
+      null
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      "viewer",
+      0,
+      null
+    ],
+    [
+      1,
+      1,
+      "instance",
+      0,
+      "viewer",
+      null
+    ],
+    [
+      "sample-role",
+      "",
+      "[]",
+      0,
+      "[]",
+      null,
+      null
+    ]
+  ]
+}

@@ -41,3 +41,7 @@ a rotated predecessor is immediately unusable, without a grace window.
 These tests assume identity is already established by fictional inputs.
 They do not verify production login, network behavior, session persistence,
 MFA, elevated privileges or real service execution.
+
+The separate [owner and storage lab](go-owner-session.md) exercises a
+digest-only metadata adapter, with the synthetic caller retaining its
+opaque handles. That adapter is not connected to the viewer.

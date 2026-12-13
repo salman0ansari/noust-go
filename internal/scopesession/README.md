@@ -2,9 +2,12 @@
 
 This package models session lifetime and revocation for one pre-identified
 subject in a **closed test fixture**. It has no login, request handler,
-cookie, bearer token parser, persistence, network access or production gate
+cookie, bearer token parser, network access or production gate
 integration. It neither authenticates the account nor decides if a real
 operation can run.
+
+The base store is memory-only. An optional [digest metadata adapter](../sessionstore/README.md)
+exercises close/reopen in a separate synthetic lab. It cannot recover a token.
 
 ## Contract
 
