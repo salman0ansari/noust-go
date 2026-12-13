@@ -21,19 +21,23 @@ import (
 	"time"
 
 	"github.com/salman0ansari/noust-go"
+	"github.com/salman0ansari/noust-go/internal/cli"
 	"github.com/salman0ansari/noust-go/internal/gate"
+	"github.com/salman0ansari/noust-go/internal/jobs"
 	"github.com/salman0ansari/noust-go/internal/panel"
+	"github.com/salman0ansari/noust-go/internal/release"
 	"github.com/salman0ansari/noust-go/internal/state"
 )
 
 const usage = `noust-go · unprivileged Noust 4.3 snapshot tools
 
+` + cli.Usage + "\n" + release.Usage + `
   noust-go web token --new                      output a new, dedicated viewer token
   noust-go web start --token-file PATH          read-only console, 127.0.0.1:8080
                     [--host 127.0.0.1|::1] [--port PORT]
   noust-go --version                            show runtime versions
 
-Set NOUST_DATA_DIR to an absolute private snapshot directory with a closed
+For inventory and the console, set NOUST_DATA_DIR to a private directory with a closed
 state/noust.db copy. Never pass a running installation or its credentials.
 `
 
@@ -52,6 +56,21 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	if len(args) == 1 && (args[0] == "--version" || args[0] == "version") {
 		fmt.Fprintf(out, "noust-go %s (%s %s/%s; SQLite %s; schema %d)\n", gate.Version, runtime.Version(), runtime.GOOS, runtime.GOARCH, state.SQLiteVersion(), state.SchemaVersion)
 		return 0
+	}
+	if args[0] == "release" {
+		return release.Run(ctx, args[1:], out, stderr)
+	}
+	if cli.Handles(args) {
+		if !cli.NeedsSnapshot(args) {
+			return cli.Run(ctx, nil, args, out, stderr)
+		}
+		db, err := snapshot()
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		defer db.Close()
+		return cli.Run(ctx, db, args, out, stderr)
 	}
 	if args[0] == "web" {
 		return web(ctx, args[1:], out, stderr)
@@ -137,7 +156,7 @@ func web(ctx context.Context, args []string, out, stderr io.Writer) int {
 
 func viewer(db *state.Store, tokenFile string) (http.Handler, error) {
 	app := panel.New(db, noustgo.Assets())
-	return gate.New(tokenFile, app)
+	return gate.New(tokenFile, jobs.Wrap(db, app))
 }
 
 func serve(ctx context.Context, l net.Listener, h http.Handler) error {

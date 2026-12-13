@@ -1,0 +1,192 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package main
+
+import (
+	"bytes"
+	"context"
+	"database/sql"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/salman0ansari/noust-go/internal/gate"
+)
+
+func fixture(t *testing.T) (string, string) {
+	t.Helper()
+	dir := t.TempDir()
+	t.Setenv("NOUST_DATA_DIR", dir)
+	if err := os.Mkdir(filepath.Join(dir, "state"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	filename := filepath.Join(dir, "state", "noust.db")
+	if err := os.WriteFile(filename, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	db, err := sql.Open("sqlite3", filename)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"state/testdata/snapshot.sql", "cli/testdata/organization.sql", "jobs/testdata/jobs.sql"} {
+		sqlBytes, err := os.ReadFile(filepath.Join("../../internal", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(string(sqlBytes)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := db.Exec(`CREATE TABLE roles(name TEXT PRIMARY KEY,kind TEXT,permissions TEXT,edited INTEGER);
+        INSERT INTO roles VALUES('owner','protected','[]',0),('viewer','seeded','[]',0),
+        ('limited','custom','["apps.read","PRIVATE","apps.read"]',1);`); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Close(); err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	if code := run(context.Background(), []string{"web", "token", "--new"}, &out, io.Discard); code != 0 {
+		t.Fatal(code)
+	}
+	token := strings.TrimSpace(out.String())
+	file := filepath.Join(dir, "viewer")
+	if err := os.WriteFile(file, out.Bytes(), 0600); err != nil {
+		t.Fatal(err)
+	}
+	return file, token
+}
+
+func TestCommandBoundary(t *testing.T) {
+	t.Setenv("NOUST_DATA_DIR", "relative")
+	for _, tc := range []struct {
+		args string
+		code int
+	}{
+		{"--version", 0}, {"--help", 0}, {"web start --help", 0}, {"status --help", 0}, {"release --help", 0},
+		{"list", 1}, {"unknown", 2}, {"web enable", 2}, {"web start --insecure-http", 2},
+		{"web start --host 0.0.0.0 --token-file /none", 2}, {"web start --token-file /none --port 65536", 2},
+		{"web start --token-file /none --port 0", 2},
+	} {
+		var stdout, stderr bytes.Buffer
+		if code := run(context.Background(), strings.Fields(tc.args), &stdout, &stderr); code != tc.code {
+			t.Errorf("%s: exit %d, stderr %s", tc.args, code, stderr.String())
+		}
+	}
+	fixture(t)
+	for _, args := range []string{"list --json", "status app.example.test --json", "history --json", "team list --json", "project list --json", "environment list --json"} {
+		var out bytes.Buffer
+		if c := run(context.Background(), strings.Fields(args), &out, io.Discard); c != 0 || !json.Valid(out.Bytes()) || strings.Contains(out.String(), "PRIVATE") {
+			t.Errorf("%s: exit %d or unexpected JSON", args, c)
+		}
+	}
+}
+
+func TestPublishedOperationsOnLoopback(t *testing.T) {
+	file, token := fixture(t)
+	db, err := snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	h, err := viewer(db, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- serve(ctx, l, h) }()
+	client := &http.Client{Timeout: 5 * time.Second, Transport: &http.Transport{}}
+	defer func() {
+		client.CloseIdleConnections()
+		cancel()
+		if err := <-done; err != nil {
+			t.Error(err)
+		}
+	}()
+	send := func(method, path string, auth bool, status int) []byte {
+		t.Helper()
+		body := ""
+		if strings.HasSuffix(path, "/auth/login") {
+			body = fmt.Sprintf(`{"token":%q}`, token)
+		}
+		req, err := http.NewRequest(method, "http://"+l.Addr().String()+path, strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if body != "" {
+			req.Header.Set("Content-Type", "application/json")
+		}
+		if auth {
+			req.Header.Set("Authorization", "Bearer "+token)
+		}
+		res, err := client.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer res.Body.Close()
+		buf, err := io.ReadAll(res.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if res.StatusCode != status {
+			t.Fatalf("%s %s: wanted %d, got %d", method, path, status, res.StatusCode)
+		}
+		if res.Header.Get("X-Noust-API-Version") != "1" || res.Header.Get("Content-Type") != "application/json" || !json.Valid(buf) {
+			t.Fatalf("%s %s: invalid API headers or JSON", method, path)
+		}
+		for _, secret := range []string{token, "PRIVATE", "private-marker"} {
+			if bytes.Contains(buf, []byte(secret)) {
+				t.Fatalf("sensitive field exposed in %s", path)
+			}
+		}
+		return buf
+	}
+	var spec struct {
+		Info  map[string]any                       `json:"info"`
+		Paths map[string]map[string]map[string]any `json:"paths"`
+	}
+	if err := json.Unmarshal(send("GET", "/api/openapi.json", true, 200), &spec); err != nil {
+		t.Fatal(err)
+	}
+	if spec.Info["version"] != "1" || spec.Info["x-noust-version"] != gate.Version {
+		t.Fatal("incorrect API version")
+	}
+	replacements := strings.NewReplacer("{domain}", "app.example.test", "{team}", "demo", "{project}", "shop", "{deployment_id}", "2", "{job_id}", "deadcafe")
+	checked := 0
+	for templated, methods := range spec.Paths {
+		for verb, op := range methods {
+			method := strings.ToUpper(verb)
+			_, public := op["security"]
+			for _, prefix := range []string{"/api", "/api/v1"} {
+				path := prefix + strings.TrimPrefix(replacements.Replace(templated), "/api")
+				if !public {
+					send(method, path, false, 401)
+				}
+				send(method, path, !public, 200)
+			}
+			checked++
+		}
+	}
+	if checked != 28 {
+		t.Fatalf("expected 28 declared operations, got %d", checked)
+	}
+	send("POST", "/api/jobs/update", true, 405)
+	send("GET", "/api/operations/active", true, 501)
+	send("GET", "/api/teams/missing/projects", true, 404)
+	send("GET", "/api/teams/demo/projects/missing/environments", true, 404)
+	send("GET", "/api/nonexistent", true, 404)
+	send("GET", "/api/v1/v1/apps", true, 404)
+	t.Logf("verified %d declared operations against both API prefixes", checked)
+}
