@@ -1,0 +1,86 @@
+{
+  "format": "noust-db-lab-v1",
+  "synthetic": true,
+  "operation": "restore-copy",
+  "request": {
+    "owner": {
+      "project_id": 11,
+      "environment_id": 111,
+      "app_id": 1002
+    },
+    "domain": "worker.example.test",
+    "version": "17"
+  },
+  "inventory": {
+    "administrator": true,
+    "complete": true,
+    "owner": {
+      "project_id": 11,
+      "environment_id": 111,
+      "app_id": 1002
+    },
+    "domain": "worker.example.test",
+    "engine": "postgresql",
+    "installed": true,
+    "running": true,
+    "version": "17.2",
+    "roles": [
+      {
+        "scope": {
+          "project_id": 11,
+          "environment_id": 111,
+          "app_id": 1002
+        },
+        "name": "worker_example_test_user",
+        "exists": true,
+        "material_recorded": true,
+        "owner_recorded": true,
+        "owner_domain": "worker.example.test",
+        "linked_elsewhere": false,
+        "elevated": false
+      }
+    ],
+    "records": [
+      {
+        "name": "worker_example_test_db",
+        "role": "worker_example_test_user",
+        "owner": {
+          "project_id": 11,
+          "environment_id": 111,
+          "app_id": 1002
+        }
+      }
+    ],
+    "databases": [
+      {
+        "name": "worker_example_test_db",
+        "owner_role": "worker_example_test_user"
+      }
+    ]
+  },
+  "dump": {
+    "id": 78,
+    "owner": {
+      "project_id": 11,
+      "environment_id": 111,
+      "app_id": 1002
+    },
+    "domain": "worker.example.test",
+    "engine": "postgresql",
+    "version": "17.2",
+    "database": "worker_example_test_db",
+    "stamp": "20240229_235959",
+    "verified": true,
+    "restore_tested": true,
+    "sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+    "observed_sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+    "bytes": 4096,
+    "observed_bytes": 4096,
+    "expanded_bytes": 8192,
+    "scratch_free_bytes": 67117057,
+    "names_complete": true,
+    "occupied": [
+      "worker_example_test_db_restored_20240229"
+    ]
+  }
+}

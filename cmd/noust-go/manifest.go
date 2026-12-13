@@ -98,7 +98,7 @@ func previewCounts(plan manifest.Plan) manifestPreview {
 
 // This is the stdin of a one-shot command. Return on interruption even if
 // a pipe's producer is still waiting to write or close. No file is opened.
-func readManifest(ctx context.Context, in io.Reader) ([]byte, error) {
+func readCLIInput(ctx context.Context, in io.Reader, limit int64) ([]byte, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -108,7 +108,7 @@ func readManifest(ctx context.Context, in io.Reader) ([]byte, error) {
 	}
 	done := make(chan input, 1)
 	go func() {
-		b, err := io.ReadAll(io.LimitReader(in, manifest.MaxBytes+1))
+		b, err := io.ReadAll(io.LimitReader(in, limit+1))
 		done <- input{b, err}
 	}()
 	select {
@@ -129,7 +129,7 @@ func runManifest(ctx context.Context, args []string, in io.Reader, out, stderr i
 		fmt.Fprintln(stderr, "Use 'noust-go manifest --help'. Only stdin validation and explicit empty-inventory plans are supported.")
 		return 2
 	}
-	raw, err := readManifest(ctx, in)
+	raw, err := readCLIInput(ctx, in, manifest.MaxBytes)
 	if err != nil || ctx.Err() != nil {
 		fmt.Fprintln(stderr, "Could not read the manifest.")
 		return 1

@@ -1,0 +1,31 @@
+{
+  "format": "noust-db-lab-v1",
+  "synthetic": true,
+  "operation": "provision",
+  "request": {
+    "owner": {
+      "project_id": 11,
+      "environment_id": 111,
+      "app_id": 1002
+    },
+    "domain": "worker.example.test",
+    "version": "17"
+  },
+  "inventory": {
+    "administrator": true,
+    "complete": true,
+    "owner": {
+      "project_id": 11,
+      "environment_id": 111,
+      "app_id": 1002
+    },
+    "domain": "worker.example.test",
+    "engine": "postgresql",
+    "installed": true,
+    "running": true,
+    "version": "17.2",
+    "roles": [],
+    "records": [],
+    "databases": []
+  }
+}

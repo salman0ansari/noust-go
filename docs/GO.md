@@ -235,6 +235,13 @@ synthetic `.test` site in JSON. Only the selected root index is supported.
 Tenant IDs and the domain are declarations, not account checks. No server
 is started and no configuration is written.
 
+## Review a PostgreSQL fixture
+
+[`database plan-local`](go-database-plan.md) reads a complete, digest-pinned
+synthetic JSON fixture from stdin. It reports the ordered changes proposed
+for provisioning or a fresh detached copy. It never opens a database,
+executes SQL, reads a dump, creates credentials or applies the review.
+
 ## Components still under test
 
 Run the [PostgreSQL review lab](go-postgres-review.md) for an existing
