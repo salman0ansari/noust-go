@@ -237,6 +237,11 @@ is started and no configuration is written.
 
 ## Components still under test
 
+Run the [PostgreSQL review lab](go-postgres-review.md) for an existing
+non-static application. JSON and YAML manifest comparison, a scoped role,
+provisioning and isolated-copy decisions share a synthetic fixture.
+No database is opened, installed or changed by that test.
+
 Run the [end-to-end recovery lab](go-static-recovery.md) on a disposable
 Linux fixture. It checks archive pins, scoped decisions, queue barriers,
 selection, rollback and manager restart. This is a conformance test, not
