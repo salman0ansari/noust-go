@@ -251,6 +251,13 @@ synthetic JSON fixture from stdin. It reports the ordered changes proposed
 for provisioning or a fresh detached copy. It never opens a database,
 executes SQL, reads a dump, creates credentials or applies the review.
 
+## Review variable placement
+
+[`variables plan-local`](go-variable-plan.md) uses one pinned synthetic
+JSON document on stdin to compare application variable **names** and
+preview build and runtime audiences. It does not read variable values,
+load an environment file, resolve providers or apply changes.
+
 ## Components still under test
 
 Run the [PostgreSQL review lab](go-postgres-review.md) for an existing

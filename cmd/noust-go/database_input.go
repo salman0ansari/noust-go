@@ -3,7 +3,6 @@
 package main
 
 import (
-	"bytes"
 	"encoding/json"
 	"unicode/utf8"
 
@@ -52,47 +51,6 @@ func (i databaseInventory) facts() db.Inventory {
 	}
 }
 
-// Walk the standard decoder's tokens against the bounded, typed shape.
-// Consume each expected key exactly once, in any order. encoding/json's
-// default struct decoder alone silently accepts duplicates and folded keys,
-// and can turn missing evidence (e.g. elevated) into a false negative.
-func exactDatabaseValue(dec *json.Decoder, expected any) bool {
-	tok, err := dec.Token()
-	if err != nil || tok == nil {
-		return false
-	}
-	switch shape := expected.(type) {
-	case map[string]any:
-		if tok != json.Delim('{') {
-			return false
-		}
-		for dec.More() {
-			key, err := dec.Token()
-			text, isText := key.(string)
-			value, exists := shape[text]
-			if err != nil || !isText || !exists || !exactDatabaseValue(dec, value) {
-				return false
-			}
-			delete(shape, text)
-		}
-		end, err := dec.Token()
-		return err == nil && end == json.Delim('}') && len(shape) == 0
-	case []any:
-		if tok != json.Delim('[') {
-			return false
-		}
-		for _, item := range shape {
-			if !dec.More() || !exactDatabaseValue(dec, item) {
-				return false
-			}
-		}
-		end, err := dec.Token()
-		return err == nil && end == json.Delim(']')
-	default:
-		return tok == expected
-	}
-}
-
 func parseDatabaseFixture(raw []byte) (databaseFixture, bool) {
 	var f databaseFixture
 	if len(raw) == 0 || len(raw) > databaseLimit || !utf8.Valid(raw) || json.Unmarshal(raw, &f) != nil ||
@@ -104,18 +62,7 @@ func parseDatabaseFixture(raw []byte) (databaseFixture, bool) {
 	if len(i.Roles) > 1 || len(i.Databases) > 1 || len(i.Records) > 1 || f.Dump != nil && len(f.Dump.Occupied) > db.MaxCandidates {
 		return databaseFixture{}, false
 	}
-	canonical, err := json.Marshal(f)
-	if err != nil {
-		return databaseFixture{}, false
-	}
-	defer clear(canonical)
-	var expected any
-	shape := json.NewDecoder(bytes.NewReader(canonical))
-	shape.UseNumber()
-	input := json.NewDecoder(bytes.NewReader(raw))
-	input.UseNumber()
-	// Unmarshal already required a single document, including trailing data.
-	if shape.Decode(&expected) != nil || !exactDatabaseValue(input, expected) {
+	if !matchesReview(raw, f) {
 		return databaseFixture{}, false
 	}
 	return f, true

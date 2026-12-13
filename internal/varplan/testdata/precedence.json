@@ -1,0 +1,181 @@
+{
+  "pin": "7dc982b8e1c8e5a472e2a0d538187e491637cc4e",
+  "fixture": {
+    "subject": {
+      "domain": "app.example.test",
+      "app_id": 3,
+      "team_id": 5,
+      "project_id": 7,
+      "environment_id": 9
+    },
+    "complete": true,
+    "fields": {},
+    "file_names": [
+      "DEMO_Z",
+      "DEMO_A",
+      "DEMO_D"
+    ],
+    "stored": [
+      {
+        "app_id": 3,
+        "name": "DEMO_A",
+        "audience": "build",
+        "build_present": true,
+        "source": {
+          "kind": "reference",
+          "scope": "team",
+          "name": "DEMO_STALE"
+        }
+      },
+      {
+        "app_id": 3,
+        "name": "DEMO_B",
+        "audience": "runtime",
+        "build_present": false,
+        "source": {
+          "kind": "literal"
+        }
+      }
+    ],
+    "shared": [
+      {
+        "scope": "server",
+        "owner": 0,
+        "name": "DEMO_X",
+        "source": {
+          "kind": "literal"
+        },
+        "audience": "both"
+      },
+      {
+        "scope": "project",
+        "owner": 7,
+        "name": "DEMO_X",
+        "source": {
+          "kind": "reference",
+          "scope": "environment",
+          "name": "DEMO_X"
+        },
+        "audience": "both"
+      },
+      {
+        "scope": "environment",
+        "owner": 9,
+        "name": "DEMO_X",
+        "source": {
+          "kind": "reference",
+          "scope": "app",
+          "name": "DOMAIN"
+        },
+        "audience": "both"
+      },
+      {
+        "scope": "team",
+        "owner": 5,
+        "name": "DEMO_UNUSED",
+        "source": {
+          "kind": "literal"
+        },
+        "audience": "both"
+      }
+    ],
+    "desired": [
+      {
+        "name": "DEMO_Z",
+        "source": {
+          "kind": "reference",
+          "scope": "project",
+          "name": "DEMO_X"
+        }
+      },
+      {
+        "name": "DEMO_A",
+        "source": {
+          "kind": "retain"
+        }
+      },
+      {
+        "name": "DEMO_B",
+        "source": {
+          "kind": "literal"
+        }
+      }
+    ],
+    "overrides": [
+      {
+        "name": "DEMO_Z",
+        "audience": "runtime"
+      }
+    ],
+    "builds": true
+  },
+  "plan": {
+    "metadata_only": true,
+    "bindings": [
+      {
+        "name": "DEMO_A",
+        "audience": "build",
+        "source": {
+          "kind": "reference",
+          "scope": "team",
+          "name": "DEMO_STALE"
+        },
+        "retained": true,
+        "trace": []
+      },
+      {
+        "name": "DEMO_B",
+        "audience": "both",
+        "source": {
+          "kind": "literal"
+        },
+        "retained": false,
+        "trace": []
+      },
+      {
+        "name": "DEMO_Z",
+        "audience": "runtime",
+        "source": {
+          "kind": "reference",
+          "scope": "project",
+          "name": "DEMO_X"
+        },
+        "retained": false,
+        "trace": [
+          {
+            "scope": "project",
+            "owner": 7,
+            "name": "DEMO_X"
+          },
+          {
+            "scope": "environment",
+            "owner": 9,
+            "name": "DEMO_X"
+          },
+          {
+            "scope": "app",
+            "owner": 3,
+            "name": "DOMAIN"
+          }
+        ]
+      }
+    ],
+    "runtime": [
+      "DEMO_B",
+      "DEMO_Z"
+    ],
+    "build_only": [
+      "DEMO_A"
+    ],
+    "hide_from_build": [
+      "DEMO_Z"
+    ],
+    "rows": [
+      "DEMO_A",
+      "DEMO_Z"
+    ],
+    "removed": [
+      "DEMO_D"
+    ]
+  }
+}
