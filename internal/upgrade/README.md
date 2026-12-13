@@ -72,3 +72,26 @@ fixture. At each version hash the UTF-8 fields of
 `SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE sql IS NOT NULL ORDER BY type,name`
 with a NUL after every field using SHA-256. The digests identify the
 structural definitions only; they do not authenticate the backup.
+
+## Earlier migration path: test only
+
+The [v15 fixture](testdata/trial_v15.md) reconstructs a specific
+zero-account path from pinned Python code. It runs **only in Go tests**.
+There is no v15 CLI flag, data-directory lookup or caller-supplied v15
+input. `Rehearse` still starts at v16 and rejects those v15 bytes.
+
+```sh
+go test -mod=readonly -race -count=1 -v -run '^TestTrialV15' ./internal/upgrade
+```
+
+Both historical role-policy choices use the same synthetic v15 inventory.
+After checking the role definitions and the v16 stamp, the test applies
+the ordinary v17 and v18 steps to that same in-memory copy. It compares
+405 sorted schema objects to the pinned fresh v18 fixture, including
+SQLite's sequence table and automatic indexes. The ledgers are not
+interchangeable: this path records 13 through 18, not a lone 18 stamp.
+
+The plain case keeps all six fresh role definitions; the split case changes
+only the administrator's permission list, edit marker and original base.
+Neither adds accounts or grants. A second pass at v18 must be a no-op.
+This is not a migration of existing users, custom roles or real installations.
