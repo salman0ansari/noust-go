@@ -85,7 +85,9 @@ func validDomain(value string) bool {
 	return len(value) <= 253 && domainPattern.MatchString(value)
 }
 
-func (c Creation) valid() bool {
+// Valid checks canonical static owner and primary name syntax, not existence,
+// uniqueness, authorization or any filesystem state.
+func (c Creation) Valid() bool {
 	return validDomain(c.Domain) && slugPattern.MatchString(c.Team) &&
 		slugPattern.MatchString(c.Project) && slugPattern.MatchString(c.Environment)
 }
@@ -113,7 +115,7 @@ func Parse(args []string) (Creation, error) {
 			return Creation{}, ErrInvalid
 		}
 	}
-	if !static || !c.valid() {
+	if !static || !c.Valid() {
 		return Creation{}, ErrInvalid
 	}
 	return c, nil
@@ -123,7 +125,7 @@ func Parse(args []string) (Creation, error) {
 // require a single match, independently authorize it and hold the same
 // generation through commit. Missing IDs are never assigned to a default.
 func (c Creation) Bind(o Owner) (Record, error) {
-	if !c.valid() {
+	if !c.Valid() {
 		return Record{}, ErrInvalid
 	}
 	if o.TeamID <= 0 || o.ProjectID <= 0 || o.EnvironmentID <= 0 ||
@@ -147,7 +149,7 @@ func (c Creation) Bind(o Owner) (Record, error) {
 // both inserts and retain unique constraints. This does not establish that
 // either input is complete or validate existing rows' ownership.
 func (c Creation) CheckAvailable(apps, domains []string) error {
-	if !c.valid() {
+	if !c.Valid() {
 		return ErrInvalid
 	}
 	for _, list := range [][]string{apps, domains} {

@@ -78,6 +78,9 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 		return runDatabase(ctx, args[1:], os.Stdin, out, stderr)
 	}
 	if args[0] == "site" {
+		if len(args) > 1 && (args[1] == "review-local" || args[1] == "verify-local") {
+			return runSiteBinding(ctx, args[1:], os.Stdin, out, stderr)
+		}
 		return runSite(ctx, args[1:], out, stderr)
 	}
 	if args[0] == "backup" {

@@ -255,6 +255,11 @@ Neither command activates a release or restores a production backup.
 
 ## Review a static site
 
+To catch a wrong owner or stale release, [verify a registration and
+selection together](go-bound-site.md). `site review-local` checks both
+private roots and issues a review. Repeat the pins with `site verify-local`
+to check it again. This does not deploy the app or make a routing change.
+
 Use [`site plan-local`](go-site-plan.md) to check an existing private
 selection against its ID, tree and index digests, then preview a
 synthetic `.test` site in JSON. Only the selected root index is supported.

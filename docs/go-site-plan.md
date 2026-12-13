@@ -6,6 +6,10 @@ a restricted Nginx server block as text. No output file is accepted. Nothing
 is installed, activated, executed or served. Do not use a real Noust
 installation or copy this text into Nginx.
 
+For a recorded owner instead of caller-declared IDs, [review and verify
+a registration with a selected release](go-bound-site.md). Those commands
+check two private roots and never render an Nginx plan.
+
 ## Try the pinned example
 
 Follow the [private handoff example](go-static-handoff.md#try-it-with-two-known-artifacts)

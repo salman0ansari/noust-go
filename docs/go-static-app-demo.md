@@ -86,6 +86,10 @@ profile. For an [app ownership comparison](go-manifest-static.md), use
 `manifest plan - --static-root ROOT --expect SHA` with this build.
 Do not put these files into an older viewer or a server.
 
+For a separate read-only check, [pair this registration with a private
+release receipt](go-bound-site.md) and verify the same pins in a fresh
+process. This does not update the app or change its deployment status.
+
 ## Verify
 
 ```sh

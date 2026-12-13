@@ -8,6 +8,10 @@ the expected selected ID, the reviewed tree digest and the reviewed
 `index.html` digest. It also requires explicit permission to use an
 ephemeral private TCP pair: `--bind 127.0.0.1:0`.
 
+To [verify a recorded owner and release together](go-bound-site.md)
+without a socket, use `site review-local` and `site verify-local`. This
+one-request check verifies delivery only, not the registration.
+
 ## Try it
 
 Use [the two-release rehearsal](go-static-handoff.md) to build the

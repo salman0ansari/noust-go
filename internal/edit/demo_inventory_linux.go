@@ -29,8 +29,13 @@ func (p DemoPin) graph(ctx context.Context, profile string) (StaticOwners, error
 		return StaticOwners{}, err
 	}
 	defer dir.Close()
+	return p.graphLocked(ctx, profile)
+}
+
+// The matching root directory lock must be held for the entire call.
+func (p DemoPin) graphLocked(ctx context.Context, profile string) (StaticOwners, error) {
 	w := newWorkspace(p.Root)
-	if err = w.readFor(ctx, profile); err != nil {
+	if err := w.readFor(ctx, profile); err != nil {
 		return StaticOwners{}, err
 	}
 	if p.SHA256 != w.active || w.demo == nil {

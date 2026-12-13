@@ -17,13 +17,21 @@ import (
 
 const siteUsage = `  noust-go site plan-local --root ROOT --current ID --sha256 TREE --index-sha256 INDEX
                            --domain APP.test --project-id N --environment-id N
+  noust-go site review-local --static-root DEMO --expect SNAPSHOT --root RELEASE
+                             --app APP.test --team TEAM --project PROJECT --environment ENV
+                             --current ID --sha256 TREE --index-sha256 INDEX
+  noust-go site verify-local [same ten required options] --review -
 `
 
 const siteHelp = siteUsage + `
 Linux only. Read one marked private release workspace as an ordinary user.
 Supply the selected ID and independently checked lowercase SHA-256 digests.
-The synthetic .test domain and owner IDs are declarations, not authentication.
-JSON is for review only: no files, listeners, DNS, reloads or service changes.
+plan-local uses a declared .test domain and owner IDs for a text-only plan.
+review-local requires a separate pinned static demo and its exact recorded
+owner. Save the review privately. For verify-local, repeat all ten options
+and supply the unchanged review on stdin (2 KiB max). Re-review after any
+selection change, including rollback. The receipt is not authentication.
+No files written, listeners, DNS, activation, reloads or service changes.
 `
 
 type siteRequest struct {
