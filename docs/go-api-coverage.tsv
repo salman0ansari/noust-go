@@ -217,7 +217,7 @@ path	method	go_mode	limitations
 /api/apps/{domain}/rollout	PUT	unsupported	Not ported
 /api/apps/{domain}/rollout/pause	POST	unsupported	Not ported
 /api/apps/{domain}/rollout/resume	POST	unsupported	Not ported
-/api/apps/{domain}/runs	GET	unsupported	Not ported
+/api/apps/{domain}/runs	GET	snapshot	Recorded run form only. No process check, image reference, release lookup or container access.
 /api/apps/{domain}/sandbox	GET	unsupported	Not ported
 /api/apps/{domain}/sandbox/compose-exception	DELETE	unsupported	Not ported
 /api/apps/{domain}/sandbox/compose-exception	PUT	unsupported	Not ported

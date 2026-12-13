@@ -121,6 +121,10 @@ func (p *panel) api(w http.ResponseWriter, r *http.Request, path string) {
 	default:
 		if rest, ok := strings.CutPrefix(path, "/api/apps/"); ok {
 			domain, suffix, _ := strings.Cut(rest, "/")
+			if domain != "" && suffix == "runs" {
+				p.appRuns(w, r, domain)
+				return
+			}
 			if domain != "" && (suffix == "source-options" || suffix == "update-schedule" || suffix == "webhook/received") {
 				p.appTrigger(w, r, domain, suffix, query)
 				return
@@ -192,6 +196,24 @@ func (p *panel) tags(w http.ResponseWriter, r *http.Request) {
 		Tags  []state.TagGroup `json:"tags"`
 		Total int              `json:"total"`
 	}{groups, len(groups)})
+}
+
+func (p *panel) appRuns(w http.ResponseWriter, r *http.Request, domain string) {
+	if !p.available(w) {
+		return
+	}
+	info, err := p.db.GetAppRuns(r.Context(), domain)
+	switch {
+	case errors.Is(err, state.ErrInvalidFilter):
+		fail(w, 400, "validationerror", "Invalid application or unavailable run form")
+	case errors.Is(err, state.ErrNotFound):
+		notFound(w)
+	case err != nil:
+		storeError(w, err)
+	default:
+		w.Header().Set("X-Noust-App-Runs-Source", "snapshot")
+		respond(w, 200, info)
+	}
 }
 
 func (p *panel) app(w http.ResponseWriter, r *http.Request, raw, suffix string) {

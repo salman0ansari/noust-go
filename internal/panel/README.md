@@ -10,6 +10,7 @@ are not access controls.
 | --- | --- |
 | `/health` | HTTP liveness only |
 | `/api/apps`, `/api/apps/{domain}` | Inventory, ownership, tags and latest deployment from the snapshot |
+| `/api/apps/{domain}/runs` | Recorded run form for the Overview card, not live service or container status |
 | `/api/apps/types` | 22 display names and default ports from the upstream registry |
 | `/api/tags`, `/api/apps/{domain}/tags` | Tags grouped by application or by tag |
 | `/api/deployments`, `/api/deployments/{deployment_id}` | Filtered and paginated deployment history, or one row |
@@ -31,6 +32,44 @@ tag assignments from the same snapshot. An invalid unrelated field such as an
 app port can still fail the full inventory read without blocking tags or
 webhook history. Viewer access, domain validation and the 200-deployment
 history window are unchanged.
+
+## How an application runs
+
+The Overview card can request `GET /api/apps/{domain}/runs` (or its
+`/api/v1` alias) with the normal viewer credential. A successful response
+has `X-Noust-App-Runs-Source: snapshot` and exactly four fields:
+
+```json
+{"domain":"pack.example.test","form":"container","via":"railpack","image":null}
+```
+
+For a server application, including static sites, `via` is null. For a
+container it is `compose`, `dockerfile`, `image` or `railpack`. A legacy
+container with no row in a valid settings table defaults to `dockerfile`,
+as in Noust 4.3.0. **Image is always null**: this read does not fetch
+private registry references or credentials, infer an active release tag,
+or probe a host or Docker. Null does not mean no image is running. Other
+fields the card may display come from existing app details, not this read.
+
+The selected app must have one matching project, environment and team.
+This consistency check is not Python's per-team authorization. A missing
+app returns 404; an invalid domain, adopted app or literal `unknown` type
+returns 400. An inconsistent owner, unsupported type (including unresolved
+`auto`), malformed method or missing required schema returns 503.
+
+The test fixture invokes the pinned Python `web/api/app_runs.py` handler
+directly against a synthetic in-memory store, not an HTTP session. Of nine
+cases, five successful bodies match directly, two deliberately omit the
+image value, and two compare validation status only. To check the fixture
+from the repository root with the pinned 4.3.0 sources and dependencies:
+
+```sh
+( set -eu
+  d=internal/panel/testdata
+  actual=$(python -IB "$d/app_runs.py" src)
+  printf '%s\n' "$actual" | cmp - "$d/app_runs.json"
+)
+```
 
 ## Inspecting app triggers
 

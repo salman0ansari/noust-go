@@ -18,6 +18,8 @@ func assertHistoryHeaders(t *testing.T, path string, status int, h http.Header) 
 		key, value = "X-Noust-Notes-Source", "bundled-upstream"
 	case strings.Contains(path, "/source-options"), strings.Contains(path, "/update-schedule"), strings.Contains(path, "/webhook/received"):
 		key, value = "X-Noust-App-Trigger-Source", "snapshot"
+	case strings.HasSuffix(path, "/runs") && strings.Contains(path, "/apps/"):
+		key, value = "X-Noust-App-Runs-Source", "snapshot"
 	case strings.Contains(path, "/notifications/deliveries"):
 		key, value = "X-Noust-Notification-Source", "snapshot"
 	default:

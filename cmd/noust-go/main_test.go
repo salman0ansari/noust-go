@@ -37,7 +37,7 @@ func fixture(t *testing.T) (string, string) {
 	}
 	for _, name := range []string{
 		"state/testdata/snapshot.sql", "cli/testdata/organization.sql", "jobs/testdata/jobs.sql",
-		"notifications/testdata/deliveries.sql", "state/testdata/cron_history.sql", "state/testdata/domains.sql", "state/testdata/app_triggers.sql",
+		"notifications/testdata/deliveries.sql", "state/testdata/cron_history.sql", "state/testdata/domains.sql", "state/testdata/app_triggers.sql", "state/testdata/app_runs.sql",
 	} {
 		sqlBytes, err := os.ReadFile(filepath.Join("../../internal", name))
 		if err != nil {
@@ -102,6 +102,13 @@ func TestCommandBoundary(t *testing.T) {
 }
 
 func TestPublishedOperationsOnLoopback(t *testing.T) {
+	withViewerOnLoopback(t, checkPublishedOperations)
+}
+
+// Give every independent contract suite its own immutable fixture,
+// viewer and listener. Never raise the gate's live request budgets.
+func withViewerOnLoopback(t *testing.T, check func(*testing.T, func(string, string, bool, int) []byte)) {
+	t.Helper()
 	file, token := fixture(t)
 	database := filepath.Join(os.Getenv("NOUST_DATA_DIR"), "state", "noust.db")
 	before, err := os.ReadFile(database)
@@ -181,6 +188,11 @@ func TestPublishedOperationsOnLoopback(t *testing.T) {
 		}
 		return buf
 	}
+	check(t, send)
+}
+
+func checkPublishedOperations(t *testing.T, send func(string, string, bool, int) []byte) {
+	t.Helper()
 	var spec struct {
 		Info  map[string]any                       `json:"info"`
 		Paths map[string]map[string]map[string]any `json:"paths"`
@@ -221,8 +233,8 @@ func TestPublishedOperationsOnLoopback(t *testing.T) {
 			checked++
 		}
 	}
-	if checked != 34 {
-		t.Fatalf("expected 34 declared operations, got %d", checked)
+	if checked != 35 {
+		t.Fatalf("expected 35 declared operations, got %d", checked)
 	}
 	checkOperatorHistory(t, send)
 	// The restricted domain report is CLI-only, even with recorded rows.

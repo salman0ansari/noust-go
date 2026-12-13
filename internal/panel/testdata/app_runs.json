@@ -1,0 +1,108 @@
+{
+  "source": "7dc982b8e1c8e5a472e2a0d538187e491637cc4e",
+  "cases": [
+    {
+      "domain": "native.example.test",
+      "app_type": "python",
+      "method": null,
+      "status": 200,
+      "response": {
+        "domain": "native.example.test",
+        "form": "server",
+        "via": null,
+        "image": null
+      },
+      "image_withheld": false
+    },
+    {
+      "domain": "static.example.test",
+      "app_type": "static",
+      "method": null,
+      "status": 200,
+      "response": {
+        "domain": "static.example.test",
+        "form": "server",
+        "via": null,
+        "image": null
+      },
+      "image_withheld": false
+    },
+    {
+      "domain": "stack.example.test",
+      "app_type": "docker-compose",
+      "method": null,
+      "status": 200,
+      "response": {
+        "domain": "stack.example.test",
+        "form": "container",
+        "via": "compose",
+        "image": null
+      },
+      "image_withheld": false
+    },
+    {
+      "domain": "legacy.example.test",
+      "app_type": "container",
+      "method": null,
+      "status": 200,
+      "response": {
+        "domain": "legacy.example.test",
+        "form": "container",
+        "via": "dockerfile",
+        "image": null
+      },
+      "image_withheld": false
+    },
+    {
+      "domain": "built.example.test",
+      "app_type": "container",
+      "method": "dockerfile",
+      "status": 200,
+      "response": {
+        "domain": "built.example.test",
+        "form": "container",
+        "via": "dockerfile",
+        "image": null
+      },
+      "image_withheld": false
+    },
+    {
+      "domain": "pack.example.test",
+      "app_type": "container",
+      "method": "railpack",
+      "status": 200,
+      "response": {
+        "domain": "pack.example.test",
+        "form": "container",
+        "via": "railpack",
+        "image": null
+      },
+      "image_withheld": true
+    },
+    {
+      "domain": "registry.example.test",
+      "app_type": "container",
+      "method": "image",
+      "status": 200,
+      "response": {
+        "domain": "registry.example.test",
+        "form": "container",
+        "via": "image",
+        "image": null
+      },
+      "image_withheld": true
+    },
+    {
+      "domain": "adopted.example.test",
+      "app_type": "adopted",
+      "method": null,
+      "status": 400
+    },
+    {
+      "domain": "unknown.example.test",
+      "app_type": "unknown",
+      "method": null,
+      "status": 400
+    }
+  ]
+}

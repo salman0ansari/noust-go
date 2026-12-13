@@ -48,7 +48,7 @@ func TestHistoryContractIsNarrowerThanProduction(t *testing.T) {
 			t.Fatalf("unexpected live route %s", path)
 		}
 	}
-	for mode, want := range map[string]int{"snapshot": 20, "snapshot-opt-in": 2, "viewer": 7, "reference": 4, "discovery": 1, "unsupported": 1223} {
+	for mode, want := range map[string]int{"snapshot": 21, "snapshot-opt-in": 2, "viewer": 7, "reference": 4, "discovery": 1, "unsupported": 1222} {
 		if got := bytes.Count(ledger, []byte("\t"+mode+"\t")); got != want {
 			t.Fatalf("%s: got %d, want %d", mode, got, want)
 		}

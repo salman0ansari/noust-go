@@ -208,6 +208,13 @@ provider.
   No retry or send is possible. The original settings UI needs additional
   live configuration and is not promised to work with this smaller shape.
 
+## Recorded run form
+
+In **Applications → Overview**, the [How it is running](go-recorded-app-runs.md)
+card can show a recorded server or container configuration. The heading is
+from the bundled panel, not evidence of a running process. Image references
+stay private. No Docker access, service probe or deployment is enabled.
+
 ## Captured app triggers
 
 The following GETs use the existing private snapshot credential. All
@@ -354,9 +361,9 @@ is **supposed to fail** until the production parity requirements are met.
 The [operation ledger](go-api-coverage.tsv) classifies all **1,257**
 method/path pairs in the current [4.3 contract](../panel/openapi.json).
 The older compatibility floor is not a count of current operations.
-This build exposes **34** restricted operations: 20 snapshot projections,
+This build exposes **35** restricted operations: 21 snapshot projections,
 7 viewer session/bootstrap operations, 4 local reference reads, the
-narrowed OpenAPI and 2 opt-in projections. **1,223 are unsupported.**
+narrowed OpenAPI and 2 opt-in projections. **1,222 are unsupported.**
 None is declared at full production parity. These are mapped surfaces,
 not a claim of behavioral parity. Both `/api` and `/api/v1` reach the same
 handler. Authenticated `GET /api/openapi.json` describes only this build;

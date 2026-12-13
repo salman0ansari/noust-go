@@ -25,8 +25,8 @@ discovery modes count as **partial**, not equivalent to a production
 endpoint. A declaration is an inventory claim; it is not a test result.
 Use the runtime evidence below before deciding to replace Python.
 
-This checkpoint has 1,257 upstream operations: 32 restricted defaults,
-2 snapshot-only opt-ins, and 1,223 unsupported. No production
+This checkpoint has 1,257 upstream operations: 33 restricted defaults,
+2 snapshot-only opt-ins, and 1,222 unsupported. No production
 operation has earned a full-parity declaration. Offline CLI and library
 work can be useful without increasing HTTP coverage.
 

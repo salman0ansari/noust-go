@@ -2526,6 +2526,71 @@
         "title": "ProviderChoices",
         "type": "object"
       },
+      "RecordedAppRuns": {
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "properties": {
+              "form": {
+                "const": "server"
+              },
+              "via": {
+                "type": "null"
+              }
+            }
+          },
+          {
+            "properties": {
+              "form": {
+                "const": "container"
+              },
+              "via": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "properties": {
+          "domain": {
+            "maxLength": 253,
+            "type": "string"
+          },
+          "form": {
+            "enum": [
+              "server",
+              "container"
+            ],
+            "type": "string"
+          },
+          "image": {
+            "description": "Always withheld, including for registry-backed applications.",
+            "type": "null"
+          },
+          "via": {
+            "anyOf": [
+              {
+                "enum": [
+                  "compose",
+                  "dockerfile",
+                  "railpack",
+                  "image"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "domain",
+          "form",
+          "via",
+          "image"
+        ],
+        "type": "object"
+      },
       "RecordedDelivery": {
         "additionalProperties": false,
         "properties": {
@@ -3890,6 +3955,91 @@
         ],
         "x-noust-go-mode": "snapshot",
         "x-noust-permission": "apps.read"
+      }
+    },
+    "/api/apps/{domain}/runs": {
+      "get": {
+        "description": "Recorded run form only. No process check, image reference, release lookup or container access.",
+        "operationId": "get_app_runs_api_apps__domain__runs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "domain",
+            "required": true,
+            "schema": {
+              "title": "Domain",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordedAppRuns"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "X-Noust-App-Runs-Source": {
+                "required": true,
+                "schema": {
+                  "const": "snapshot",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid application name or no run form for an adopted or unknown app."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No application with this primary name."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Snapshot ownership or stored configuration could not be verified."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "Read the recorded application run form",
+        "tags": [
+          "Applications"
+        ],
+        "x-noust-go-authority": "authenticated local snapshot viewer",
+        "x-noust-go-mode": "snapshot",
+        "x-noust-upstream-permission": "apps.read"
       }
     },
     "/api/apps/{domain}/source-options": {
