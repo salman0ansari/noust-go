@@ -1,0 +1,28 @@
+{
+  "Source": "7dc982b8e1c8e5a472e2a0d538187e491637cc4e",
+  "Targets": [
+    {"Kind": "project", "TeamID": 1, "ProjectID": 11},
+    {"Kind": "project", "TeamID": 1, "ProjectID": 12},
+    {"Kind": "project", "TeamID": 2, "ProjectID": 21},
+    {"Kind": "application", "TeamID": 1, "ProjectID": 11, "EnvironmentID": 111, "AppID": 1001, "Domain": "static.example.test"},
+    {"Kind": "application", "TeamID": 1, "ProjectID": 11, "EnvironmentID": 111, "AppID": 1002, "Domain": "worker.example.test"},
+    {"Kind": "service", "TeamID": 1, "ProjectID": 11, "EnvironmentID": 111, "AppID": 1002, "Domain": "worker.example.test", "ServiceID": 2002, "ServiceName": "worker.service"},
+    {"Kind": "application", "TeamID": 2, "ProjectID": 21, "EnvironmentID": 211, "AppID": 1003, "Domain": "other.example.test"},
+    {"Kind": "service", "TeamID": 2, "ProjectID": 21, "EnvironmentID": 211, "AppID": 1003, "Domain": "other.example.test", "ServiceID": 2003, "ServiceName": "other.service"},
+    {"Kind": "application", "TeamID": 1, "ProjectID": 11, "EnvironmentID": 112, "AppID": 1004, "Domain": "next.example.test"},
+    {"Kind": "service", "TeamID": 1, "ProjectID": 11, "EnvironmentID": 112, "AppID": 1004, "Domain": "next.example.test", "ServiceID": 2004, "ServiceName": "next.service"},
+    {"Kind": "application", "TeamID": 1, "ProjectID": 12, "EnvironmentID": 0, "AppID": 1005, "Domain": "project.example.test"}
+  ],
+  "Permissions": [
+    ["apps.read", "backups.read", "databases.read", "docker.read", "fleet.read", "self", "server.read", "settings.read", "teams.read"],
+    [],
+    ["apps.deploy", "apps.operate", "apps.read", "backups.read", "backups.run", "databases.read", "docker.read", "fleet.read", "self", "server.read", "settings.read", "teams.read"],
+    ["apps.operate", "apps.read", "self"]
+  ],
+  "Cases": [
+    {"AccountID": 101, "Sets": [0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0]},
+    {"AccountID": 102, "Sets": [1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1]},
+    {"AccountID": 104, "Sets": [3, 1, 1, 3, 3, 3, 1, 1, 3, 3, 1]},
+    {"AccountID": 105, "Sets": [1, 2, 2, 1, 1, 1, 2, 2, 1, 1, 2]}
+  ]
+}

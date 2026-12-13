@@ -221,6 +221,11 @@ The input is unchanged. No database is exported, replaced or installed.
 
 ## Components still under test
 
+Run the [end-to-end recovery lab](go-static-recovery.md) on a disposable
+Linux fixture. It checks archive pins, scoped decisions, queue barriers,
+selection, rollback and manager restart. This is a conformance test, not
+a new CLI or network operation. No production account or backup is used.
+
 * [Scoped access checks](../internal/accessgo/README.md) model permission
   decisions for one already-authenticated account. They are not the Go
   viewer's live credential source or an account migration.
