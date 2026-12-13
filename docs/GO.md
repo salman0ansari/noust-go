@@ -260,6 +260,10 @@ selection together](go-bound-site.md). `site review-local` checks both
 private roots and issues a review. Repeat the pins with `site verify-local`
 to check it again. This does not deploy the app or make a routing change.
 
+For a complete local round trip, [export an unsigned test archive and
+verify the staged copy](go-site-backup.md). Only `site backup-local`
+writes an archive. No files in either workspace are changed.
+
 Use [`site plan-local`](go-site-plan.md) to check an existing private
 selection against its ID, tree and index digests, then preview a
 synthetic `.test` site in JSON. Only the selected root index is supported.

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Package backupgo writes and preflights a restricted, unsigned, unsealed
-// Noust 2.0.0 static app archive. Only StageStatic opens a private disposable
-// filesystem destination; no operation replaces or activates an application.
+// Noust 2.0.0 static app archive. StageStatic and ExportStatic open private
+// disposable destinations; no operation replaces or activates an application.
 package backupgo
 
 import (

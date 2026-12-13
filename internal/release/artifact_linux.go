@@ -37,10 +37,18 @@ type scanner struct {
 	hash    hash.Hash
 	entries int
 	staged  bool
+	capture *SiteTree
 }
 
 func scan(ctx context.Context, src, dst *os.File, staged bool) (artifact, error) {
-	s := scanner{hash: sha256.New(), staged: staged}
+	return scanTree(ctx, src, dst, staged, nil)
+}
+
+func scanTree(ctx context.Context, src, dst *os.File, staged bool, capture *SiteTree) (artifact, error) {
+	if capture != nil && (!staged || dst != nil) {
+		return artifact{}, ErrSelection
+	}
+	s := scanner{hash: sha256.New(), staged: staged, capture: capture}
 	io.WriteString(s.hash, "noust-static-v1\x00")
 	if err := s.tree(ctx, src, dst, "", 0); err != nil {
 		return artifact{}, err
@@ -63,6 +71,10 @@ func (s *scanner) tree(ctx context.Context, src, dst *os.File, prefix string, de
 	list, err := names(src, limit)
 	if err != nil {
 		return err
+	}
+	if s.capture != nil && depth != 0 && len(list) == 0 {
+		// The file-only archive writer cannot reconstruct an empty directory.
+		return ErrSelection
 	}
 	sort.Strings(list)
 	for _, name := range list {
@@ -136,6 +148,14 @@ func (s *scanner) entry(ctx context.Context, src, dst *os.File, prefix, name str
 	s.Bytes += size
 	if path == "index.html" {
 		s.IndexBytes = size
+	}
+	if s.capture != nil {
+		// Hash and retain the same stream, never a second read by path.
+		sink := s.capture.file(ctx, path, size)
+		if err := copyFile(io.MultiWriter(s.hash, sink)); err != nil {
+			return err
+		}
+		return sameSiteEntry(src, name, fi)
 	}
 	if dst == nil {
 		return copyFile(s.hash)

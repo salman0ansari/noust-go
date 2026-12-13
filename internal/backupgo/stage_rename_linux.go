@@ -14,13 +14,21 @@ import (
 const (
 	pendingName = ".pending"
 	siteName    = "site"
+	exportName  = "site.tar.gz"
 )
 
-// No existing directory may be replaced, even an empty one created after
+func (nativeStageOps) publish(parent *os.File) error {
+	return publishPending(parent, siteName)
+}
+
+// No existing entry may be replaced, even an empty directory created after
 // the last check. Go 1.23 syscall lacks Renameat2 on these targets. Linux
 // UAPI: x86_64 unistd_64.h, asm-generic/unistd.h and linux/fs.h. Both names
 // are constants relative to the same pinned FD. Never fall back to Rename.
-func (nativeStageOps) publish(parent *os.File) error {
+func publishPending(parent *os.File, name string) error {
+	if name != siteName && name != exportName {
+		return ErrStageConflict
+	}
 	const noReplace = 1
 	var trap uintptr
 	switch runtime.GOARCH {
@@ -32,7 +40,7 @@ func (nativeStageOps) publish(parent *os.File) error {
 		return ErrStageUnsupported
 	}
 	from, _ := syscall.BytePtrFromString(pendingName)
-	to, _ := syscall.BytePtrFromString(siteName)
+	to, _ := syscall.BytePtrFromString(name)
 	fd := parent.Fd()
 	_, _, errno := syscall.Syscall6(trap, fd, uintptr(unsafe.Pointer(from)), fd, uintptr(unsafe.Pointer(to)), noReplace, 0)
 	runtime.KeepAlive(parent)

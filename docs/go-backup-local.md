@@ -10,6 +10,10 @@ Use only trusted, non-sensitive test fixtures for a reserved `.test`
 domain. An archive and hash from the same unknown source do not establish
 authenticity. Never pipe remote content into these commands.
 
+To produce the archive from a pinned registered app and a reviewed
+selection, use the separate [site backup workflow](go-site-backup.md).
+Neither command below writes an archive.
+
 ## Reproduce the five-byte example
 
 [Build `$bin`](GO.md#build-and-verify) and run from the repository root as

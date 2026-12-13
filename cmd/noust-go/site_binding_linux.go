@@ -47,6 +47,7 @@ type siteVerified struct {
 
 type siteOptions struct {
 	verify    bool
+	output    string
 	pin       edit.DemoPin
 	owner     edit.StaticIdentity
 	workspace release.PrivateWorkspace
@@ -55,18 +56,25 @@ type siteOptions struct {
 
 // Neither path nor the desired binding is ever taken from the review.
 func parseSiteBinding(args []string) (siteOptions, bool) {
-	if len(args) != 21 && len(args) != 23 {
+	if len(args) != 21 && len(args) != 23 && len(args) != 25 {
 		return siteOptions{}, false
 	}
-	verify := args[0] == "verify-local"
-	if !verify && args[0] != "review-local" || verify != (len(args) == 23) {
+	backup := args[0] == "backup-local"
+	verify := args[0] == "verify-local" || backup
+	if !(args[0] == "review-local" && len(args) == 21 ||
+		args[0] == "verify-local" && len(args) == 23 ||
+		backup && len(args) == 25) {
 		return siteOptions{}, false
 	}
-	values := make(map[string]string, 11)
+	values := make(map[string]string, 12)
 	for i := 1; i < len(args); i += 2 {
 		k, v := args[i], args[i+1]
 		switch k {
 		case "--static-root", "--expect", "--root", "--app", "--team", "--project", "--environment", "--current", "--sha256", "--index-sha256":
+		case "--output":
+			if !backup || !siteBackupPath(v) {
+				return siteOptions{}, false
+			}
 		case "--review":
 			if !verify || v != "-" {
 				return siteOptions{}, false
@@ -86,7 +94,7 @@ func parseSiteBinding(args []string) (siteOptions, bool) {
 		len(root) >= 4000 || !filepath.IsAbs(root) || root == "/" || filepath.Clean(root) != root || strings.ContainsAny(root, "\x00\n\r") {
 		return siteOptions{}, false
 	}
-	return siteOptions{verify: verify, pin: p, owner: app, workspace: release.PrivateWorkspace{Root: root},
+	return siteOptions{verify: verify, output: values["--output"], pin: p, owner: app, workspace: release.PrivateWorkspace{Root: root},
 		facts: siteFacts{Version: 1, LocalOnly: true, Domain: app.Domain, Team: app.Team, Project: app.Project, Environment: app.Environment,
 			InventorySHA: p.SHA256, Current: values["--current"], Tree: values["--sha256"], Index: values["--index-sha256"]}}, true
 }
@@ -132,6 +140,13 @@ func runSiteBinding(ctx context.Context, args []string, in io.Reader, out, stder
 		}
 	}
 
+	var tree release.SiteTree
+	if req.output != "" {
+		// Also clear a successful readback if the final ownership check
+		// fails or the caller cancels before publication.
+		defer tree.Clear()
+	}
+
 	// Fixed order: hold the verified static selection while checking the
 	// second, independently locked release. No manifest or caller payload
 	// can supply the hidden identity used for this comparison.
@@ -140,6 +155,11 @@ func runSiteBinding(ctx context.Context, args []string, in io.Reader, out, stder
 		binding := release.SiteBinding{
 			Domain: f.Domain, Team: f.Team, Project: f.Project, Environment: f.Environment,
 			InventorySHA256: f.InventorySHA, InventoryIdentity: identity, Current: f.Current, SHA256: f.Tree, IndexSHA256: f.Index,
+		}
+		if req.output != "" {
+			var err error
+			tree, err = req.workspace.ReadSiteTree(ctx, binding, proof)
+			return err
 		}
 		if req.verify {
 			return req.workspace.VerifySite(ctx, binding, proof)
@@ -151,6 +171,11 @@ func runSiteBinding(ctx context.Context, args []string, in io.Reader, out, stder
 	if err != nil || ctx.Err() != nil {
 		fmt.Fprintln(stderr, "Could not confirm the pinned static owner and selected release. Inspect both roots and review any changes.")
 		return 1
+	}
+	if req.output != "" {
+		// Neither root is locked now. Only the fully verified point-in-time
+		// bytes, never a second path lookup for content, reach the archive.
+		return exportSiteBackup(ctx, req, proof.IndexBytes, tree.Files, out, stderr)
 	}
 	var result any = siteReview{siteFacts: req.facts, IndexBytes: proof.IndexBytes, Seal: proof.Seal}
 	if req.verify {

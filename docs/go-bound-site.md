@@ -63,6 +63,10 @@ registration and selection were observed together, not that a site
 points to those bytes or is reachable. Checking another pair is permitted:
 the review is a record of a choice, not an exclusive assignment.
 
+For a separate write to a **new private directory**, follow the
+[offline backup example](go-site-backup.md). Neither review nor
+verification creates an archive.
+
 ## Use the review safely
 
 * Supply two distinct, non-overlapping owner-private directories with

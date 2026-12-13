@@ -21,6 +21,7 @@ const siteUsage = `  noust-go site plan-local --root ROOT --current ID --sha256 
                              --app APP.test --team TEAM --project PROJECT --environment ENV
                              --current ID --sha256 TREE --index-sha256 INDEX
   noust-go site verify-local [same ten required options] --review -
+  noust-go site backup-local [same ten required options] --review - --output NEW
 `
 
 const siteHelp = siteUsage + `
@@ -28,10 +29,13 @@ Linux only. Read one marked private release workspace as an ordinary user.
 Supply the selected ID and independently checked lowercase SHA-256 digests.
 plan-local uses a declared .test domain and owner IDs for a text-only plan.
 review-local requires a separate pinned static demo and its exact recorded
-owner. Save the review privately. For verify-local, repeat all ten options
-and supply the unchanged review on stdin (2 KiB max). Re-review after any
-selection change, including rollback. The receipt is not authentication.
-No files written, listeners, DNS, activation, reloads or service changes.
+owner. Save the review privately. For verify-local or backup-local, repeat
+all ten options and supply the unchanged review on stdin (2 KiB max).
+Re-review after any selection change, including rollback. The receipt is not authentication.
+Only backup-local writes a file: an unsigned, unencrypted synthetic archive
+in a fresh private directory at /tmp/.../noust-export-XXXXXX/site.tar.gz.
+Use only trusted, non-sensitive test artifacts. No listeners, DNS, activation,
+reloads, site installation or service changes.
 `
 
 type siteRequest struct {
