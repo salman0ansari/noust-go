@@ -54,6 +54,7 @@ mkdir "$NOUST_DATA_DIR"
 "$bin" list --tag blue --json
 "$bin" status site01.example.test --json
 "$bin" history site01.example.test --limit 2 --json
+"$bin" cron history --limit 5 --json
 "$bin" team list --json
 "$bin" project list --json
 "$bin" environment list --json
@@ -93,6 +94,26 @@ never prints this token. Ctrl+C stops the process.
   `history` is a Go-only command. Command lines, secret values, free-text
   logs and other sensitive fields are deliberately unavailable.
   [Panel data](../internal/panel/README.md) · [Job fields](../internal/jobs/README.md)
+
+## Recorded one-time tasks
+
+Use `noust-go cron history` to inspect **completed one-time tasks** in the
+closed snapshot. The table shows the row ID, scheduled time with its saved
+offset, outcome, exit code and late flag. Use `--json` for the start, finish
+and retirement timestamps and the `ok` flag. Unknown times and exit codes
+are null. No task name, command, output, application, user, service or
+working directory is returned, and there is no lookup by name.
+
+`--limit N` accepts 1–500 (default 100). The report sorts by the recorded
+`run_at` text descending, then by descending ID, matching the source ledger.
+`total` counts all captured rows before the limit. The JSON field `days: 30`
+describes the original server's retention policy. This command does **not**
+use the workstation clock to filter or delete older rows. Missing or
+unreadable history is an error, not an empty list.
+
+This is a CLI report only. It cannot run, schedule or reschedule tasks.
+The panel's `GET /api/cron/history` remains unavailable: its full response
+includes task names and captured output, which this read deliberately omits.
 
 ## Operator history
 
