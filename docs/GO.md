@@ -27,6 +27,17 @@ CGO_ENABLED=1 go build -buildvcs=false -trimpath -o "$bin" ./cmd/noust-go
 Keep the shell open to use the binary below. These workflows are independent.
 Never point them at a live production deployment.
 
+## Check the fresh schema
+
+```sh
+"$bin" snapshot schema-check
+```
+
+[Build and check the full SQLite catalogue](go-fresh-schema.md) in private
+memory. This takes no input and discards the result. It verifies the
+183 application tables and seed metadata, not an existing database,
+installer or server behavior.
+
 ## Try projects without a database import
 
 [Create and undo a synthetic project](go-project-rehearsal.md) with

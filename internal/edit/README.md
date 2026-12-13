@@ -7,7 +7,8 @@ network, audit-log or host integration. It never replaces the import file.
 Do not run it as root, next to a running service, on a shared filesystem or
 against a live server. Never load the edited result back into production.
 
-This page covers **imports**. For a separate workflow that needs no input
+This page covers **imports**. [Check the fresh schema](../../docs/go-fresh-schema.md)
+without opening a database file. For a separate workflow that needs no input
 database, use the [synthetic owner demo](../../docs/go-project-rehearsal.md).
 Only a fresh demo can create projects or environments. A demo does not accept
 team changes, application tags or implicit owner flags.

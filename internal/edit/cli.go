@@ -15,7 +15,7 @@ import (
 	"strings"
 )
 
-const Usage = `  noust-go snapshot rehearse --from /absolute/snapshot.db --sha256 SHA
+const Usage = schemaCheckUsage + `  noust-go snapshot rehearse --from /absolute/snapshot.db --sha256 SHA
   noust-go snapshot demo --root NEW [--profile static]
   noust-go snapshot init --root ROOT --from /absolute/snapshot.db --sha256 SHA
   noust-go snapshot status --root ROOT
@@ -24,12 +24,14 @@ const Usage = `  noust-go snapshot rehearse --from /absolute/snapshot.db --sha25
 `
 
 const help = Usage + `
-Use an ordinary Linux account. demo starts from built-in fictional teams.
+Use an ordinary Linux account. schema-check builds and checks the reference
+schema in private memory only. It never reads or writes a database file.
+demo starts from built-in fictional teams.
 Other commands use a closed, disposable copy only.
 rehearse checks a pinned standalone schema 16–18 copy in memory and
 discards the result. It never creates a workspace or installs an upgrade.
 Use a private 0700 directory, a 0400 or 0600 snapshot.db, no sidecars,
-no journal in WAL mode, and at most 32 MiB. Other commands require v18.
+no journal in WAL mode, and at most 32 MiB. Imports require v18.
 ROOT must be an absolute new path in an owner-private directory.
 SHA is a lowercase SHA-256 digest; use the reported sha256 for --expect.
 For imported workspaces, only the local copy can change:
@@ -161,6 +163,9 @@ func Run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	if len(args) == 0 || (len(args) == 1 && (args[0] == "--help" || args[0] == "-h")) {
 		fmt.Fprint(out, help)
 		return 0
+	}
+	if args[0] == "schema-check" {
+		return schemaCheck(ctx, args[1:], out, stderr)
 	}
 	if args[0] == "rehearse" {
 		if len(args) == 5 {
