@@ -1,0 +1,140 @@
+# Noust Go: local migration checkpoint
+
+This is a **side-by-side implementation**, not a replacement for a running
+Noust server. The original Python 4.3.0 entry point, installers, project
+metadata, schema, tests and React distribution remain in place. The Go binary
+never invokes Python, a package manager, a service manager or a deployer.
+
+## Build and verify
+
+Use an unprivileged Linux user, Go 1.23.0 or later, CGO and a C compiler.
+The tested toolchain is Go 1.23.12 linux/amd64. SQLite is compiled from the
+version pinned by `go.mod` and `go.sum`. Node and Python are not needed to
+build or run this binary.
+
+```sh
+go mod download
+go mod verify
+go vet ./...
+go test -race -count=1 ./...
+CGO_ENABLED=1 go build -buildvcs=false -trimpath -o /tmp/noust-go ./cmd/noust-go
+/tmp/noust-go --version
+/tmp/noust-go --help
+```
+
+Choose your own private output path on a shared machine. The two workflows
+below are independent. Neither can be pointed at a live production deployment.
+
+## Explore a disposable copy
+
+Use an **offline**, closed, operator-controlled v18 SQLite backup. A hot file
+copy is not a valid backup. Do not open a live database, a production
+configuration directory, or a file another process could change. The viewer
+does not lock against writers, migrate a schema, reconcile jobs or create a
+missing database. The snapshot file must be 0400 or 0600, regular, without
+symlinks or SQLite sidecars. Treat the copy itself as sensitive.
+
+For a first run with no private data, the benchmark seeder creates twelve
+fictitious static applications and 36 deployments using the original Python
+store. This step alone needs a disposable Python environment and the
+[benchmark dependencies](../bench/README.md). From the repository root:
+
+```sh
+umask 077
+repo=$PWD
+work=$(mktemp -d)
+python3.12 -m venv "$work/venv"
+"$work/venv/bin/python" -m pip install --only-binary=:all: -r bench/requirements.lock
+export NOUST_DATA_DIR="$work/sample"
+mkdir "$NOUST_DATA_DIR"
+(cd "$NOUST_DATA_DIR" && HOME=$PWD PYTHONPATH="$repo/src" \
+  "$work/venv/bin/python" -B -P "$repo/bench/seed.py")
+
+/tmp/noust-go list --tag blue --json
+/tmp/noust-go status site01.example.test --json
+/tmp/noust-go history site01.example.test --limit 2 --json
+/tmp/noust-go team list --json
+/tmp/noust-go project list --json
+/tmp/noust-go environment list --json
+
+/tmp/noust-go web token --new > "$work/viewer-token"
+/tmp/noust-go web start --host 127.0.0.1 --port 8080 --token-file "$work/viewer-token"
+```
+
+Open the printed URL (`/login?with=token&next=/apps`) in a separate browser
+profile. Use the random **viewer token** saved above, not a Python login,
+Python's `web-token` hash, a server key or a production API token. Keep that
+file private and outside source control. Scripts can also use it as a Bearer
+credential. The viewer reads the file on each API call: replace it atomically
+with a newly generated private token to invalidate old sessions. The server
+never prints this token. Ctrl+C stops the process.
+
+* Bind only to 127.0.0.1 or ::1, directly on a trusted workstation. There
+  is no external listener, TLS, trusted proxy, CORS, daemon or service mode.
+  Browser cookies are host-wide, **not** port-isolated. Don't share that
+  host/profile with untrusted services. Go uses separate `noust_go_session`
+  and `noust_go_csrf` cookies to avoid replacing the Python session.
+* One operator sees the **entire** snapshot. Team, project, environment,
+  tag and domain parameters filter data but do not grant or limit access.
+  Viewer credentials never inherit account or tenant privileges. Login
+  sessions live only in memory (12 hours absolute, 30 minutes idle).
+  Browser and bearer sessions must echo the CSRF value to log out.
+  No account passwords, MFA, persisted sessions, privilege escalation,
+  break-glass behavior, production access controls or compliance guarantees.
+* The UI is the unchanged bundled console. The application list, tags,
+  deployment history and their underlying read routes are available.
+  Unsupported controls and links can still appear. Machine readings are
+  unavailable and the real-time indicator may show “Reconnecting.” These
+  are **not** readings of the source server or errors to fix by changing
+  its configuration. No live stream, queue, shell or host actions run.
+* `list`/`ls` reports static sites as static and other service health as
+  unknown. `status`/`info` describes saved state, not a running process.
+  `history` is a Go-only command. Command lines, secret values, free-text
+  logs and other sensitive fields are deliberately unavailable.
+  [Panel data](../internal/panel/README.md) · [Job fields](../internal/jobs/README.md)
+
+## What has and hasn't moved
+
+The [operation ledger](go-api-coverage.tsv) classifies all **1,257**
+method/path pairs in the current [4.3 contract](../panel/openapi.json).
+The older compatibility floor is not a count of current operations.
+This build exposes **28** of those pairs: 18 snapshot projections, 7 viewer
+session/bootstrap operations, 2 reference catalogs, and the narrowed
+OpenAPI document. **1,229 are unsupported.** These are mapped surfaces,
+not a claim of behavioral parity. Both `/api` and `/api/v1` reach the same
+handler. Authenticated `GET /api/openapi.json` describes only this build;
+`GET /health` tests liveness, not a deployment.
+
+Unsupported commands fail rather than delegate. Unknown API routes never
+return HTML success. Unsupported mutations fail, missing data is not
+invented, and operations held only in the Python process are not a live
+queue in Go. No Python provisioning, deployment engine, installer, live
+monitoring, fleet, webhooks, account migration, remote execution or service
+integration is implied. Keep using the original system for those workflows.
+Changing the binary does not convert the server.
+
+The [private local release rehearsal](../internal/release/README.md) is an
+independent, **writable** Linux CLI workflow. A fresh isolated root can
+plan, stage and verify a pinned, prebuilt static tree, atomically change
+its own relative `current` link, and roll it back. It neither reads the
+SQLite snapshot nor builds, serves, executes or uploads the staged content.
+
+## Reproducibility and source
+
+Run `go generate ./internal/contract` to regenerate the restricted OpenAPI and
+ledger from the current schema. The tests check drift and exercise every
+declared operation over loopback under both API prefixes, including anonymous
+refusal of private routes. The static role and app-type catalogs are 4.3
+reference metadata, not live authorization or execution capability.
+The [benchmark](../bench/README.md) checks matching synthetic read responses;
+it cannot establish resource consumption for features that are not ported.
+
+Derived from Noust by Yago López Prado and contributors, Python base
+`7dc982b8e1c8e5a472e2a0d538187e491637cc4e`. The Go adaptation is dated
+2026-12-13 and remains [AGPL-3.0-or-later](../LICENSE). Retain the upstream
+[NOTICE](../NOTICE), [Go dependency notices](GO-NOTICES.txt), bundled
+[console notices](../src/noust/web/static/third-party-licenses.txt), and
+other applicable licenses. When distributing a binary or offering a modified
+version over a network, make its matching corresponding source and build
+instructions available to users. This repository contains the Go source,
+the original panel source and its checked-in distribution.

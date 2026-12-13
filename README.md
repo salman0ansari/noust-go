@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> **Go rewrite in progress.** [Build and try the native Go checkpoint](docs/GO.md) as an ordinary user.
+> It reads private offline snapshots and can rehearse static release switches in a new local directory.
+> It is **not** a production replacement. The installer and server instructions below are for the original Python version.
+
 > **Noust 4.3** looks after all of Docker on a server, lets a machine that only has Docker deploy, and fixes a
 > vulnerability in the check on Docker Compose files that affects 3.1.0 to 4.2.1
 > ([Security](https://noust.dev/docs/releases/changelog-4.3/#security)): update, then run `noust health`. Read
