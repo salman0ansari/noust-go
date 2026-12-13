@@ -219,6 +219,14 @@ canonical structural baseline and recognized successor layouts are
 accepted. A successful report describes the discarded in-memory copy.
 The input is unchanged. No database is exported, replaced or installed.
 
+## Static test backups
+
+[Inspect or stage a private test archive](go-backup-local.md). The native
+`backup inspect-local` command reports aggregate counts only. The separate
+`backup stage-local` command can create a new, unserved, owner-private
+directory under `/tmp` after verifying a trusted digest and byte count.
+Neither command activates a release or restores a production backup.
+
 ## Components still under test
 
 Run the [end-to-end recovery lab](go-static-recovery.md) on a disposable

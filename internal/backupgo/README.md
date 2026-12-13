@@ -2,7 +2,9 @@
 
 This internal Go package writes and preflights one **unsigned, unsealed**
 subset of Noust application backup format `2.0.0`. It is not a host backup,
-a restore command, or a backup service. The two stream operations below
+a production restore command, or a backup service. The [local CLI](../../docs/go-backup-local.md)
+restricts inspection and staging to synthetic `.test` domains.
+The two stream operations below
 never open a filesystem path. A separate [disposable staging API](STAGING.md)
 can materialize a closed test docroot only. Neither flow runs external
 programs, discovers databases, activates releases or contacts a server.

@@ -3,7 +3,9 @@
 `StageStatic(ctx, src, want, dst)` turns an independently pinned,
 [portable static app archive](README.md) into a closed local docroot.
 **It never activates, replaces or serves a site.** There is no production
-restore, live backup, CLI, HTTP handler, shell, cloud client or key lookup.
+restore, live backup, HTTP handler, shell, cloud client or key lookup.
+The [local backup CLI](../../docs/go-backup-local.md) is a restricted caller
+for independently pinned `.test` fixtures only.
 
 ## Destination and limits
 
