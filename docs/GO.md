@@ -227,6 +227,14 @@ The input is unchanged. No database is exported, replaced or installed.
 directory under `/tmp` after verifying a trusted digest and byte count.
 Neither command activates a release or restores a production backup.
 
+## Review a static site
+
+Use [`site plan-local`](go-site-plan.md) to check an existing private
+selection against its ID, tree and index digests, then preview a
+synthetic `.test` site in JSON. Only the selected root index is supported.
+Tenant IDs and the domain are declarations, not account checks. No server
+is started and no configuration is written.
+
 ## Components still under test
 
 Run the [end-to-end recovery lab](go-static-recovery.md) on a disposable

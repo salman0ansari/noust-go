@@ -35,7 +35,7 @@ import (
 
 const usage = `noust-go · unprivileged Noust 4.3 snapshot tools
 
-` + cli.Usage + "\n" + manifestUsage + "\n" + edit.Usage + "\n" + release.Usage + "\n" + backupgo.Usage + `
+` + cli.Usage + "\n" + manifestUsage + "\n" + edit.Usage + "\n" + release.Usage + "\n" + backupgo.Usage + "\n" + siteUsage + `
   noust-go web token --new                      output a new, dedicated viewer token
   noust-go web start --token-file PATH          read-only console, 127.0.0.1:8080
                     [--host 127.0.0.1|::1] [--port PORT]
@@ -70,6 +70,9 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	}
 	if args[0] == "snapshot" {
 		return edit.Run(ctx, args[1:], out, stderr)
+	}
+	if args[0] == "site" {
+		return runSite(ctx, args[1:], out, stderr)
 	}
 	if args[0] == "backup" {
 		return backupgo.Run(ctx, args[1:], os.Stdin, out, stderr)
