@@ -17,6 +17,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"sync/atomic"
 
 	"github.com/mattn/go-sqlite3"
 )
@@ -35,6 +36,9 @@ var (
 // unchanged for the lifetime of the Store. Close it before replacing the file.
 type Store struct {
 	db *sql.DB
+	// Unfiltered slice capacity only, never any query results. The store
+	// serves a single immutable file, and this bound cannot affect matches.
+	appCapacity atomic.Int32
 }
 
 func SQLiteVersion() string {
@@ -72,7 +76,11 @@ func Open(path string) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	uri := url.URL{Scheme: "file", Path: path, RawQuery: "mode=ro&immutable=1&_query_only=1"}
+	// Keep a small, connection-local set of prepared programs. The driver
+	// resets statements and clears bindings between queries; it does not
+	// retain result rows or bypass context cancellation. SQL text always
+	// comes from fixed clauses, never from caller-provided values.
+	uri := url.URL{Scheme: "file", Path: path, RawQuery: "mode=ro&immutable=1&_query_only=1&_stmt_cache_size=12"}
 	db, err := sql.Open("sqlite3", uri.String())
 	if err != nil {
 		return nil, ErrRead

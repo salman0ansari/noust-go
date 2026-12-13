@@ -30,10 +30,11 @@ domains AS (
     SELECT DISTINCT d.domain FROM page JOIN deployments AS d ON d.id=page.id
 ), changes AS MATERIALIZED (
     SELECT domains.domain, (SELECT json_group_array(id) FROM (
-        SELECT id FROM (
-            SELECT id,schema_changed FROM deployments WHERE domain=domains.domain
+        SELECT recent.id FROM (
+            SELECT id FROM deployments WHERE domain=domains.domain
             ORDER BY started_at DESC,id DESC LIMIT 1000
-        ) WHERE schema_changed=1 ORDER BY id
+        ) AS recent JOIN deployments AS attempt ON attempt.id=recent.id
+        WHERE attempt.schema_changed=1 ORDER BY recent.id
     )) AS ids FROM domains
 )
 `
@@ -65,6 +66,13 @@ LEFT JOIN page ON 1` + historyJoins + `ORDER BY page.id DESC`
 // Separate SQL avoids an OR that would disable the domain/start-time index.
 const deploymentPageQuery = recentHistory + historyPage
 const domainPageQuery = recentHistory + " WHERE domain=?1" + historyPage
+
+// If all rows fit the 20,000-attempt window, the unfiltered page needs
+// no time sort: the primary key already has the desired output order.
+const allHistoryPage = `WITH page AS MATERIALIZED (
+    SELECT id FROM deployments WHERE (?1 IS NULL OR id<?1) ORDER BY id DESC LIMIT ?2
+)` + historyChanges + `SELECT ?3,` + deploymentColumns +
+	`FROM (SELECT 1) AS totals LEFT JOIN page ON 1` + historyJoins + `ORDER BY page.id DESC`
 
 const deploymentQuery = `WITH page AS (SELECT id FROM deployments WHERE id=?)` +
 	historyChanges + `SELECT 1,` + deploymentColumns + ` FROM page` + historyJoins
@@ -101,6 +109,18 @@ func (s *Store) ListDeployments(ctx context.Context, filter DeploymentFilter) (D
 	if err != nil {
 		return DeploymentList{}, err
 	}
+	if f.Domain == "" && f.Status == "" && f.Trigger == "" {
+		// Limit work on large snapshots. Both queries use the same pinned,
+		// immutable database. As for every snapshot read, writers are forbidden.
+		var n int
+		err := s.db.QueryRowContext(ctx, "SELECT count(*) FROM (SELECT 1 FROM deployments LIMIT 20001)").Scan(&n)
+		if err := readError(ctx, err); err != nil {
+			return DeploymentList{}, err
+		}
+		if n <= 20000 {
+			return s.deploymentRows(ctx, f.Limit, allHistoryPage, f.BeforeID, f.Limit+1, n)
+		}
+	}
 	query := deploymentPageQuery
 	if f.Domain != "" {
 		query = domainPageQuery
@@ -119,7 +139,7 @@ func (s *Store) ListRecentDeployments(ctx context.Context, domain string) ([]Dep
 	// Bound the input before projecting history, even when many attempts share a timestamp.
 	const query = `WITH page AS MATERIALIZED (
 		SELECT id FROM deployments WHERE domain=? ORDER BY started_at DESC,id DESC LIMIT 200
-	)` + historyChanges + `SELECT 1,` + deploymentColumns + ` FROM page` +
+	)` + historyChanges + `SELECT (SELECT count(*) FROM page),` + deploymentColumns + ` FROM page` +
 		historyJoins + `ORDER BY d.started_at DESC,d.id DESC`
 	result, err := s.deploymentRows(ctx, 200, query, key)
 	return result.Items, err
@@ -132,8 +152,9 @@ func (s *Store) deploymentRows(ctx context.Context, limit int, query string, arg
 	}
 	defer rows.Close()
 	result := DeploymentList{Items: []Deployment{}}
+	var scan deploymentRow
 	for rows.Next() {
-		item, err := scanDeployment(rows, &result.Total)
+		item, err := scan.read(rows, &result.Total)
 		if err != nil {
 			return DeploymentList{}, readError(ctx, err)
 		}
@@ -146,6 +167,9 @@ func (s *Store) deploymentRows(ctx context.Context, limit int, query string, arg
 			result.NextBeforeID = &id
 			break
 		}
+		if len(result.Items) == 0 {
+			result.Items = make([]Deployment, 0, min(limit, result.Total))
+		}
 		result.Items = append(result.Items, *item)
 	}
 	if err := readError(ctx, rows.Err()); err != nil {
@@ -156,7 +180,8 @@ func (s *Store) deploymentRows(ctx context.Context, limit int, query string, arg
 
 func (s *Store) GetDeployment(ctx context.Context, id int64) (Deployment, error) {
 	var total int
-	item, err := scanDeployment(s.db.QueryRowContext(ctx, deploymentQuery, id), &total)
+	var scan deploymentRow
+	item, err := scan.read(s.db.QueryRowContext(ctx, deploymentQuery, id), &total)
 	if err := readError(ctx, err); err != nil {
 		return Deployment{}, err
 	}
@@ -166,36 +191,60 @@ func (s *Store) GetDeployment(ctx context.Context, id int64) (Deployment, error)
 	return *item, nil
 }
 
-func scanDeployment(row scanner, total *int) (*Deployment, error) {
-	var item Deployment
-	var id *int64
-	var appType, layout *string
-	var hasSnapshot bool
-	var changes []byte
-	err := row.Scan(total, &id, &item.Domain, &item.Status, &item.TriggeredBy,
-		&item.GitCommit, &item.GitBranch, &item.StartedAt, &item.FinishedAt, &item.DurationS,
-		&item.HasLog, &item.JobID, &item.ReleaseID, &item.SchemaChanged,
-		&item.CancelledAt, &item.CertificateState, &hasSnapshot,
-		&appType, &layout, &changes)
-	if err != nil || id == nil {
+// Keep one set of scan destinations per query. A schema-change list is
+// shared by all rows for a domain. Reuse only the most recent parsed list;
+// each returned deployment owns a fresh slice and can be modified freely.
+type deploymentRow struct {
+	item              Deployment
+	id                *int64
+	appType, layout   *string
+	hasSnapshot       bool
+	changes, previous string
+	ids               []int64
+	dest              []any
+}
+
+func (r *deploymentRow) read(row scanner, total *int) (*Deployment, error) {
+	item := &r.item
+	if r.dest == nil {
+		r.dest = []any{total, &r.id, &item.Domain, &item.Status, &item.TriggeredBy,
+			&item.GitCommit, &item.GitBranch, &item.StartedAt, &item.FinishedAt, &item.DurationS,
+			&item.HasLog, &item.JobID, &item.ReleaseID, &item.SchemaChanged,
+			&item.CancelledAt, &item.CertificateState, &r.hasSnapshot,
+			&r.appType, &r.layout, &r.changes}
+	}
+	if err := row.Scan(r.dest...); err != nil || r.id == nil {
 		return nil, err
 	}
 	if item.DurationS != nil && (math.IsNaN(*item.DurationS) || math.IsInf(*item.DurationS, 0)) {
 		return nil, ErrRead
 	}
-	if err := json.Unmarshal(changes, &item.SchemaChangedBetween); err != nil {
-		return nil, err
+	item.ID = *r.id
+	item.SchemaChangedBetween = []int64{}
+	if r.changes != "[]" {
+		if r.previous != r.changes || r.ids == nil {
+			if err := json.Unmarshal([]byte(r.changes), &r.ids); err != nil {
+				return nil, err
+			}
+			r.previous = r.changes
+		}
+		// IDs are distinct and in ascending order; exclude this ID itself.
+		start, equal := slices.BinarySearch(r.ids, item.ID)
+		if equal {
+			start++
+		}
+		if start < len(r.ids) {
+			item.SchemaChangedBetween = slices.Clone(r.ids[start:])
+		}
 	}
-	item.SchemaChangedBetween = slices.DeleteFunc(item.SchemaChangedBetween, func(other int64) bool { return other <= *id })
-	item.ID = *id
 	item.StartedAt = isoOffset(item.StartedAt)
 	item.FinishedAt = isoOffset(item.FinishedAt)
 	item.CancelledAt = isoOffset(item.CancelledAt)
 	item.Cancelled = item.CancelledAt != nil
 	item.Hooks = []struct{}{}
-	reason := rollbackReason(item, appType, layout, hasSnapshot)
+	reason := rollbackReason(*item, r.appType, r.layout, r.hasSnapshot)
 	item.RollbackUnavailableReason = &reason
-	return &item, nil
+	return item, nil
 }
 
 // Only report reasons inferable offline. No probing of a checkout, filesystem,

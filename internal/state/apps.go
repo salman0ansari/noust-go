@@ -33,7 +33,12 @@ LEFT JOIN services AS s ON s.id=(
     SELECT id FROM services WHERE app_id=a.id ORDER BY id LIMIT 1
 )
 LEFT JOIN deployments AS d ON d.id=(
-    SELECT id FROM deployments WHERE domain=a.domain ORDER BY started_at DESC, id DESC LIMIT 1
+    -- Pick the latest time in index order, then walk that one time
+    -- backwards by rowid. Avoid sorting every same-second attempt.
+    SELECT id FROM deployments WHERE domain=a.domain AND started_at IS (
+        SELECT started_at FROM deployments WHERE domain=a.domain
+        ORDER BY started_at DESC LIMIT 1
+    ) ORDER BY id DESC LIMIT 1
 )
 `
 
@@ -59,14 +64,25 @@ func (s *Store) ListApps(ctx context.Context, f AppFilter) (AppList, error) {
 		query += " AND EXISTS (SELECT 1 FROM app_tags WHERE app_id=a.id AND tag=?)"
 		args = append(args, tag)
 	}
-	rows, err := s.db.QueryContext(ctx, query+" ORDER BY a.created_at DESC,a.id ASC", args...)
+	const order = " ORDER BY a.created_at DESC,a.id ASC"
+	if len(args) == 0 {
+		query = appsQuery + order
+	} else {
+		query += order
+	}
+	rows, err := s.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return AppList{}, readError(ctx, err)
 	}
 	defer rows.Close()
-	apps := []AppInfo{}
+	var capacity int
+	if len(args) == 0 {
+		capacity = int(s.appCapacity.Load())
+	}
+	apps := make([]AppInfo, 0, capacity)
+	var scan appRow
 	for rows.Next() {
-		app, err := scanApp(rows)
+		app, err := scan.read(rows)
 		if err != nil {
 			return AppList{}, readError(ctx, err)
 		}
@@ -74,6 +90,11 @@ func (s *Store) ListApps(ctx context.Context, f AppFilter) (AppList, error) {
 	}
 	if err := readError(ctx, rows.Err()); err != nil {
 		return AppList{}, err
+	}
+	// Avoid repeated growth/copying of large app structs, without counting
+	// rows up front or preallocating for a filtered or unbounded result.
+	if len(args) == 0 && capacity == 0 {
+		s.appCapacity.Store(int32(min(len(apps), 2048)))
 	}
 	return AppList{Apps: apps, Total: len(apps)}, nil
 }
@@ -83,7 +104,8 @@ func (s *Store) GetApp(ctx context.Context, domain string) (AppInfo, error) {
 	if err != nil {
 		return AppInfo{}, err
 	}
-	app, err := scanApp(s.db.QueryRowContext(ctx, appsQuery+" WHERE a.domain=?", key))
+	var scan appRow
+	app, err := scan.read(s.db.QueryRowContext(ctx, appsQuery+" WHERE a.domain=?", key))
 	if err := readError(ctx, err); err != nil {
 		return AppInfo{}, err
 	}
@@ -94,33 +116,42 @@ type scanner interface {
 	Scan(...any) error
 }
 
-func scanApp(row scanner) (AppInfo, error) {
-	var app AppInfo
+// Allocate a single set of scan destinations per query. Values returned
+// from read own their slices and optional fields, not the next row's data.
+type appRow struct {
+	app                   AppInfo
+	source, color, status *string
+	lastID                *int64
+	last                  LastDeployment
+	tags                  []byte
+	dest                  []any
+}
 
-	var source, color, status *string
-	var lastID *int64
-	var last LastDeployment
-	var tags []byte
-	err := row.Scan(
-		&app.Domain, &app.AppType, &app.IsStatic, &app.Path, &source,
-		&app.StoredStatus, &app.DeployedAt, &app.SSLEnabled,
-		&app.Branch, &app.FollowTags, &app.Port, &app.Layout, &app.KeepReleases,
-		&app.MemoryMaxMB, &app.CPUQuotaPercent, &app.TasksMax,
-		&app.HealthPath, &app.HealthExpect, &app.HealthTimeout,
-		&app.WebhookEnabled, &app.ZeroDowntime, &color,
-		&app.PreviewParent, &app.BackupBeforeUpdate, &app.Unit, &app.RunAs,
-		&app.Team, &app.Project, &app.Environment, &tags,
-		&lastID, &status, &last.FinishedAt, &last.GitCommit, &last.Cancelled,
-	)
-	if err != nil {
+func (r *appRow) read(row scanner) (AppInfo, error) {
+	if r.dest == nil {
+		app := &r.app
+		r.dest = []any{
+			&app.Domain, &app.AppType, &app.IsStatic, &app.Path, &r.source,
+			&app.StoredStatus, &app.DeployedAt, &app.SSLEnabled,
+			&app.Branch, &app.FollowTags, &app.Port, &app.Layout, &app.KeepReleases,
+			&app.MemoryMaxMB, &app.CPUQuotaPercent, &app.TasksMax,
+			&app.HealthPath, &app.HealthExpect, &app.HealthTimeout,
+			&app.WebhookEnabled, &app.ZeroDowntime, &r.color,
+			&app.PreviewParent, &app.BackupBeforeUpdate, &app.Unit, &app.RunAs,
+			&app.Team, &app.Project, &app.Environment, &r.tags,
+			&r.lastID, &r.status, &r.last.FinishedAt, &r.last.GitCommit, &r.last.Cancelled,
+		}
+	}
+	if err := row.Scan(r.dest...); err != nil {
 		return AppInfo{}, err
 	}
-	if err := json.Unmarshal(tags, &app.Tags); err != nil {
+	app := r.app
+	if err := json.Unmarshal(r.tags, &app.Tags); err != nil {
 		return AppInfo{}, err
 	}
 	app.Name = app.Domain
 	app.BuildCommand = []string{}
-	app.Source = publicSource(source)
+	app.Source = publicSource(r.source)
 	if app.HealthPath != nil {
 		// Do not return query parameters from a saved health probe.
 		path, _, _ := strings.Cut(*app.HealthPath, "?")
@@ -136,14 +167,15 @@ func scanApp(row scanner) (AppInfo, error) {
 	}
 	if app.Port != nil && *app.Port != 0 {
 		port := *app.Port
-		if app.ZeroDowntime && app.AppType != "docker-compose" && color != nil && *color == "green" {
+		if app.ZeroDowntime && app.AppType != "docker-compose" && r.color != nil && *r.color == "green" {
 			port++
 		}
 		app.ServingPort = &port
 	}
-	if lastID != nil && status != nil {
-		last.ID = *lastID
-		last.Status = *status
+	if r.lastID != nil && r.status != nil {
+		last := r.last
+		last.ID = *r.lastID
+		last.Status = *r.status
 		last.FinishedAt = isoOffset(last.FinishedAt)
 		app.LastDeployment = &last
 	}
