@@ -1,7 +1,7 @@
 // Based on Noust, Copyright (c) 2024-2026 Yago López Prado.
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Package manifest validates the JSON form of Noust v1 manifests and computes
+// Package manifest validates the JSON and YAML forms of Noust v1 manifests and computes
 // a non-executable preview against explicit, already-authorized inventory.
 // It never opens a file, resolves a variable, runs a command or contacts a host.
 package manifest
@@ -167,6 +167,10 @@ func ParseJSON(data []byte) (*Document, error) {
 	if _, err := d.Token(); err != io.EOF {
 		return nil, invalid("manifest", "trailing JSON data")
 	}
+	return validate(raw)
+}
+
+func validate(raw any) (*Document, error) {
 	c := checker{}
 	doc := c.document(raw)
 	if c.err != nil {

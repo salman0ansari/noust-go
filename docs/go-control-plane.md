@@ -2,8 +2,10 @@
 
 [`internal/control`](../internal/control) coordinates the activation of an
 **already built, previously served directory** for one static application.
-It is an internal Go package with injected effects. Only an in-memory
-test adapter exists. No new command or HTTP operation is enabled.
+It is an internal Go package with injected effects. Its execution and journal
+interfaces have only an in-memory test adapter. The [local handoff](go-static-handoff.md)
+uses the pure `Decide` function to classify an explicit older rollback target,
+not the injected controller. No HTTP operation is enabled.
 
 The existing [local release CLI](../internal/release/README.md) still
 rehearses a different, stricter workflow on disposable, pinned files. Its

@@ -12,21 +12,23 @@ import (
 	"github.com/salman0ansari/noust-go/internal/manifest"
 )
 
-const manifestUsage = `  noust-go manifest validate - [--json]
-  noust-go manifest plan - --empty [--check] [--json]
+const manifestUsage = `  noust-go manifest validate - [--format=json|yaml] [--json]
+  noust-go manifest plan - --empty [--format=json|yaml] [--check] [--json]
 `
 
 const manifestHelp = manifestUsage + `
-Read one Noust v1 JSON document from stdin (1 MiB max). No YAML,
-file access, environment lookup, server connection or apply. Only
-counts and a preview digest are reported, not names or values.
+Read one v1 document from stdin (1 MiB max). JSON is the default;
+select --format=yaml explicitly. A parse error never retries another format.
+--json selects the report format, not the input. No file access,
+environment lookup, server connection or apply. Reports contain only
+counts and a preview digest, not names or values.
 --empty explicitly compares against an empty local inventory. Warnings
 mean the preview is incomplete. --check exits 2 for planned changes or
 1 if a no-change result is incomplete. This never checks a running server.
 `
 
 type manifestOptions struct {
-	plan, json, check bool
+	plan, json, check, yaml bool
 }
 
 func parseManifest(args []string) (manifestOptions, bool) {
@@ -35,11 +37,14 @@ func parseManifest(args []string) (manifestOptions, bool) {
 		return o, false
 	}
 	o.plan = args[0] == "plan"
-	var stdin, empty bool
+	var stdin, empty, format bool
 	for _, arg := range args[1:] {
 		switch {
 		case arg == "-" && !stdin:
 			stdin = true
+		case (arg == "--format=yaml" || arg == "--format=json") && !format:
+			format = true
+			o.yaml = arg == "--format=yaml"
 		case arg == "--json" && !o.json:
 			o.json = true
 		case arg == "--empty" && o.plan && !empty:
@@ -130,7 +135,11 @@ func runManifest(ctx context.Context, args []string, in io.Reader, out, stderr i
 		return 1
 	}
 	defer clear(raw)
-	doc, err := manifest.ParseJSON(raw)
+	decode := manifest.ParseJSON
+	if o.yaml {
+		decode = manifest.ParseYAML
+	}
+	doc, err := decode(raw)
 	if err != nil {
 		var bad *manifest.FieldError
 		if errors.As(err, &bad) {

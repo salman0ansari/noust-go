@@ -5,6 +5,11 @@ Rehearse a release switch on Linux as an ordinary user. This is **not**
 Only use a new, disposable root and prebuilt test content you own. Nothing
 is built, interpreted, served or sent over the network.
 
+For a bound review, publication under one lock, full current verification
+and explicit older-target rollback, use the separate
+[reviewed handoff](../../docs/go-static-handoff.md). The lower-level commands
+below still work. Do not mix two workflows while a review is outstanding.
+
 ## Try two releases
 
 With the native `noust-go` binary in your path, prepare an isolated example:

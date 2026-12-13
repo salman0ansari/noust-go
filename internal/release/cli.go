@@ -23,17 +23,25 @@ const Usage = `  noust-go release init --root NEW
   noust-go release activate --root ROOT --id ID
   noust-go release rollback --root ROOT [--id ID]
   noust-go release status --root ROOT
+  noust-go release review-local --root ROOT --source DIR [--commit HEX]
+  noust-go release publish-local --root ROOT --source DIR --sha256 DIGEST --review - [--commit HEX]
+  noust-go release inspect-local --root ROOT
+  noust-go release rollback-local --root ROOT --expect CURRENT --id OLDER
 `
 
 const help = Usage + `
 Linux only. Use a new disposable directory and an owned, prebuilt static
 directory with a nonempty index.html. All paths must be absolute and disjoint.
 Review plan.sha256 before pinning it for stage. Use stage.id, not plan.id.
-No builds, hooks, process or network probes, production data, or pruning.
+For the local-only workflow, save the exact review-local output privately.
+Pass it unchanged on stdin to publish-local with the reviewed tree digest.
+Use inspect-local to reverify the selection. No builds, hooks, process or
+network probes, production data, listener or pruning.
 `
 
 type request struct {
 	op, root, source, commit, digest, id string
+	expect, review                       string
 }
 
 var (
@@ -73,13 +81,19 @@ func parse(args []string) (request, error) {
 	}
 	bind("root", &q.root)
 	switch q.op {
-	case "init", "status":
-	case "plan", "stage":
+	case "init", "status", "inspect-local":
+	case "plan", "stage", "review-local", "publish-local":
 		bind("source", &q.source)
 		bind("commit", &q.commit)
-		if q.op == "stage" {
+		if q.op == "stage" || q.op == "publish-local" {
 			bind("sha256", &q.digest)
 		}
+		if q.op == "publish-local" {
+			bind("review", &q.review)
+		}
+	case "rollback-local":
+		bind("expect", &q.expect)
+		bind("id", &q.id)
 	case "verify", "activate", "rollback":
 		bind("id", &q.id)
 	default:
@@ -92,8 +106,10 @@ func parse(args []string) (request, error) {
 		return q, errors.New("invalid or unsupported release flag")
 	}
 	if f.NArg() != 0 || q.root == "" ||
-		((q.op == "stage" || q.op == "plan") && q.source == "") ||
-		(q.op == "stage" && !digestRE.MatchString(q.digest)) ||
+		((q.op == "stage" || q.op == "plan" || q.op == "review-local" || q.op == "publish-local") && q.source == "") ||
+		((q.op == "stage" || q.op == "publish-local") && !digestRE.MatchString(q.digest)) ||
+		(q.op == "publish-local" && q.review != "-") ||
+		(q.op == "rollback-local" && (!validID(q.expect) || q.id == "" || q.expect == q.id)) ||
 		(q.commit != "" && !commitRE.MatchString(q.commit)) ||
 		((q.op == "verify" || q.op == "activate") && q.id == "") ||
 		(q.id != "" && !validID(q.id)) {
@@ -104,6 +120,10 @@ func parse(args []string) (request, error) {
 
 // Run receives only the arguments following "release".
 func Run(ctx context.Context, args []string, out, stderr io.Writer) int {
+	return runWithInput(ctx, args, os.Stdin, out, stderr)
+}
+
+func runWithInput(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer) int {
 	q, err := parse(args)
 	if errors.Is(err, flag.ErrHelp) {
 		fmt.Fprint(out, help)
@@ -117,7 +137,13 @@ func Run(ctx context.Context, args []string, out, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "release requires an ordinary unprivileged user")
 		return 1
 	}
-	result, err := execute(ctx, q)
+	var result any
+	switch q.op {
+	case "review-local", "publish-local", "inspect-local", "rollback-local":
+		result, err = executeLocal(ctx, q, in)
+	default:
+		result, err = execute(ctx, q)
+	}
 	if err != nil {
 		fmt.Fprintln(stderr, "release:", err)
 		return 1

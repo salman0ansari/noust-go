@@ -1,6 +1,6 @@
 > [!IMPORTANT]
 > **Go rewrite in progress.** [Build and try the native Go checkpoint](docs/GO.md) as an ordinary user.
-> It reads private offline snapshots, previews JSON manifests and rehearses schema changes in memory.
+> It reads private offline snapshots, previews JSON or YAML manifests and rehearses schema changes in memory.
 > See the [cutover checklist](docs/go-cutover.md) for the remaining production gaps.
 > It is **not** a production replacement. The installer and server instructions below are for the original Python version.
 

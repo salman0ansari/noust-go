@@ -9,7 +9,8 @@ never invokes Python, a package manager, a service manager or a deployer.
 
 Use an unprivileged Linux user, Go 1.23.0 or later, CGO and a C compiler.
 The tested toolchain is Go 1.23.12 linux/amd64. SQLite is compiled from the
-version pinned by `go.mod` and `go.sum`. Node and Python are not needed to
+version pinned by `go.mod` and `go.sum`. The same files pin the YAML parser
+(`go.yaml.in/yaml/v4` v4.0.0). Node and Python are not needed to
 build or run this binary.
 
 ```sh
@@ -23,8 +24,8 @@ CGO_ENABLED=1 go build -buildvcs=false -trimpath -o "$bin" ./cmd/noust-go
 "$bin" --help
 ```
 
-Keep the shell open to use the binary below. The three workflows are independent.
-Do not point either at a live production deployment.
+Keep the shell open to use the binary below. These workflows are independent.
+Never point them at a live production deployment.
 
 ## Explore a disposable copy
 
@@ -186,14 +187,15 @@ The versioned `/api/v1` aliases have the same rules.
 
 ## Native dry runs
 
-Use [manifest validation and preview](go-manifest.md) with the JSON form
-of a v1 manifest. For example, after building the executable above:
+Use [manifest validation and preview](go-manifest.md) with a v1 manifest.
+Input is JSON by default. Use `--format=yaml` for YAML. For example, after building the executable above:
 
 ```sh
 printf '%s\n' '{"version":1,"applications":[{"domain":"shop.example.test","source":"https://example.test/shop.git"}]}' |
   "$bin" manifest validate - --json
 printf '%s\n' '{"version":1,"applications":[{"domain":"shop.example.test","source":"https://example.test/shop.git"}]}' |
   "$bin" manifest plan - --empty --json
+printf '%s\n' 'version: 1' | "$bin" manifest validate - --format=yaml --json
 ```
 
 These examples read stdin only. No server or source URL is contacted.
@@ -224,7 +226,9 @@ The input is unchanged. No database is exported, replaced or installed.
   viewer's live credential source or an account migration.
 * The [static activation controller](go-control-plane.md) exercises typed
   lifecycle decisions, journal updates, recovery and cancellation against
-  an in-memory adapter. It is not connected to a host or the release CLI.
+  an in-memory adapter. Only its selection logic is reused for explicit
+  rollback in the [private workspace](go-static-handoff.md), not the
+  controller's injected service or journal interfaces.
 
 Use the [cutover checker](go-cutover.md) to reconcile HTTP surfaces and
 measure the remaining gap. `go run ./cmd/noust-portcheck --require-full`
@@ -262,6 +266,8 @@ independent, **writable** Linux CLI workflow. A fresh isolated root can
 plan, stage and verify a pinned, prebuilt static tree, atomically change
 its own relative `current` link, and roll it back. It neither reads the
 SQLite snapshot nor builds, serves, executes or uploads the staged content.
+For a reviewed source, use the [pinned handoff](go-static-handoff.md):
+`review-local`, `publish-local`, `inspect-local` and `rollback-local`.
 
 ## Reproducibility and source
 

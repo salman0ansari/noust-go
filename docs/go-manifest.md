@@ -1,12 +1,24 @@
 # Preview a Noust manifest in Go
 
-[internal/manifest](../internal/manifest) accepts the **JSON** representation of
+[internal/manifest](../internal/manifest) accepts **YAML** and **JSON** forms of
 a Noust version 1 manifest. It checks the document and computes a proposed
 change list from caller-supplied data. It has no executor, secret resolver,
 filesystem access or network client. A successful preview says nothing about
 whether a deployment would work.
 
 For example, this manifest requests one application and a backup schedule:
+
+```yaml
+version: 1
+applications:
+  - domain: shop.example.test
+    source: https://example.test/shop.git
+    env:
+      API_KEY: {from_env: SHOP_KEY}
+    backups: {schedule: daily}
+```
+
+Or, equivalently:
 
 ```json
 {
@@ -22,20 +34,24 @@ For example, this manifest requests one application and a backup schedule:
 
 With an explicitly empty standalone server, the result is one `app.create`
 and one `app.backups`. The create action is **unverified**: the planner never
-looks up `SHOP_KEY`. See `TestShopPreview` in
-[plan_test.go](../internal/manifest/plan_test.go).
+looks up `SHOP_KEY`. See [TestYAMLFormats](../internal/manifest/yaml_test.go)
+and [TestShopPreview](../internal/manifest/plan_test.go).
 
 ## Try it offline
 
-Save the example as `sample.json`, then run the native executable:
+Save the examples as `sample.yaml` and `sample.json`, then run the native executable:
 
 ```sh
 noust-go manifest validate - --json < sample.json
 noust-go manifest plan - --empty --json < sample.json
+noust-go manifest validate - --format=yaml --json < sample.yaml
+noust-go manifest plan - --format=yaml --empty --json < sample.yaml
 ```
 
-The dash is required. Only stdin is read. The CLI deliberately has no
-file resolver, remote context, YAML parser, export or apply path.
+The dash is required. Only stdin is read. The default input format is JSON
+(`--format=json`), never auto-detected. There is no fallback after a parse
+error. `--json` selects machine-readable output independently of the input.
+The CLI has no file resolver, remote context, export or apply path.
 Validation returns counts, not the Python CLI's names. An empty-inventory
 plan reports a digest, counts by action kind, and how many decisions need
 verification; no targets, identifiers, raw warnings, credentials or
@@ -49,8 +65,9 @@ report. A digest is not authorization for a subsequent operation.
 ## Library contract
 
 1. Limit input at the reader (`io.LimitReader(r, manifest.MaxBytes+1)` with
-   `io.ReadAll`; check the read error). Pass the bytes to `manifest.ParseJSON`.
-   Do not drop the extra byte: an oversized document must fail, not be truncated.
+   `io.ReadAll`; check the read error). Do not drop the extra byte: an oversized
+   document must fail, not be truncated. Choose `manifest.ParseYAML` or
+   `manifest.ParseJSON` explicitly. Do not retry rejected input as another format.
 2. For validation, return `doc.Summary()` to the caller. It contains counts only.
    On failure, use the error's normal string or JSON form, not the raw
    `FieldError.Field` (which may identify an unknown key or a variable).
@@ -59,15 +76,42 @@ report. A digest is not authorization for a subsequent operation.
    coverage. Never treat `manifest.EmptyInventory()` as a fallback for
    inaccessible state. It is an explicit hypothetical baseline, with no fleet.
 
-The parser accepts exactly one UTF-8 JSON document up to 1 MiB, with an
+Both parsers accept exactly one UTF-8 document up to 1 MiB, with an
 integer `version` of 1. The optional sections are `name`, `projects`,
 `applications`, `cron`, `servers` and `placements`. Each of the last four
 lists is limited to 200 entries. An app may have up to 200 variables. Server
 and placement label maps allow 16 keys each. Projects and nested arrays such
 as aliases and databases are bounded by the document size. The decoder rejects
 duplicate members, unknown fields, invalid Unicode, nesting beyond 16 levels,
-and ambiguous sources or variable references. It does not interpret YAML,
-evaluate commands or ask systemd to validate calendar expressions.
+and ambiguous sources or variable references. Neither parser evaluates
+commands or asks systemd to validate calendar expressions.
+
+## YAML input
+
+The YAML adapter uses [go-yaml v4.0.0](https://github.com/yaml/go-yaml/tree/v4.0.0)
+to read a syntax tree. It applies the same Go schema checks as JSON, not
+arbitrary Go object construction. The [YAML fixtures](../internal/manifest/testdata/manifests.yaml)
+are **separate** examples; each has the same expected plan as its JSON counterpart.
+
+- Block and flow collections, comments, quoted strings, and literal or folded
+  scalars are supported. Text fields must still meet their schema limits:
+  use `>-` to fold a long command into a single line without a trailing newline.
+- Keys must be strings. As with Python's SafeLoader, unquoted `yes`, `no`,
+  `on` and `off` (also title case and uppercase) are booleans. Quote these
+  words where a string is needed, including variable names. Nulls follow
+  the JSON schema: `retention_days: null` removes a limit, but a null
+  variable value or `enabled: null` is invalid.
+- Use ordinary decimal integers and finite decimal fractions. Quote date-like
+  text. Avoid ambiguous spellings such as `01`, `0x1` or `1:20`. This is a
+  conservative subset, not a replacement for every PyYAML extension.
+- The adapter refuses directives, anchors, aliases, merge keys, explicit
+  tags, non-string keys and duplicate decoded keys. Raw YAML errors are
+  replaced with fixed messages. Nothing is imported from files or the host
+  environment.
+- YAML has two extra resource limits: at most 64 KiB per decoded scalar and
+  at most 65,536 commas and physical line endings combined, counting CRLF
+  once and including comments and quoted content. Use LF, CRLF or CR line
+  endings. A single UTF-8 byte order mark is allowed at the start.
 
 ## Supplying inventory
 
