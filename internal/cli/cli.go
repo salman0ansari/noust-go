@@ -20,6 +20,7 @@ import (
 
 const Usage string = `  noust-go list [--team T] [--project P] [--env E] [--tag TAG] [--json]  (ls)
   noust-go status DOMAIN [--json]                                        (info)
+  noust-go domain list APP [--json]                            (snapshot names only)
   noust-go team list [--json]
   noust-go project list [--team T] [--json]
   noust-go environment list [--team T] [--project P] [--json]
@@ -31,6 +32,8 @@ const details = `
 Read-only snapshot. Give bare domains, not URLs. --json may precede the command.
 List reports Static or Unknown, never a live probe. Status shows the stored
 deploy-time value, not current health. Unavailable live fields are null.
+Domain list shows up to 2048 names per app, including disabled names.
+Larger inventories are refused. No live DNS, routing or certificate checks.
 History is a Go-only deployment view. Limit: 1-200 (default 50); before-id
 is exclusive. Status: queued, running, success, failed, rolled_back.
 Trigger: cli, panel, webhook. No --open, remote commands or changes.
@@ -78,7 +81,7 @@ func identify(args []string) (command, []string) {
 		c.name = "list"
 	case "status", "info":
 		c.name = "status"
-	case "team", "project", "environment", "history", "cron":
+	case "team", "project", "environment", "history", "cron", "domain":
 		c.name = args[0]
 	}
 	return c, args[1:]
@@ -102,7 +105,7 @@ func parse(args []string) (command, error) {
 	switch c.name {
 	case "":
 		return c, errUsage
-	case "team", "project", "environment", "cron":
+	case "team", "project", "environment", "cron", "domain":
 		if len(args) == 0 {
 			return c, errUsage
 		}
@@ -147,16 +150,20 @@ func parse(args []string) (command, error) {
 			}
 			continue
 		}
-		if (c.name != "status" && c.name != "history") || c.deployments.Domain != "" {
+		if (c.name != "status" && c.name != "history" && c.name != "domain") || c.deployments.Domain != "" {
 			return c, errUsage
 		}
-		domain, err := state.NormalizeDomain(arg)
+		normalize := state.NormalizeDomain
+		if c.name == "domain" {
+			normalize = state.NormalizeDomainOwner
+		}
+		domain, err := normalize(arg)
 		if err != nil {
 			return c, errDomain
 		}
 		c.deployments.Domain = domain
 	}
-	if c.name == "status" && c.deployments.Domain == "" {
+	if (c.name == "status" || c.name == "domain") && c.deployments.Domain == "" {
 		return c, errUsage
 	}
 	return c, nil
@@ -257,6 +264,8 @@ func Run(ctx context.Context, db *state.Store, args []string, out, stderr io.Wri
 		data, table, err = listApps(ctx, db, c.apps)
 	case c.name == "status":
 		data, table, err = status(ctx, db, c.deployments.Domain)
+	case c.name == "domain":
+		data, table, err = listDomains(ctx, db, c.deployments.Domain)
 	case c.name == "history":
 		data, table, err = history(ctx, db, c.deployments)
 	case c.name == "cron":

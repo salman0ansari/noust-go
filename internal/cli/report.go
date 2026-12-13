@@ -106,6 +106,27 @@ func yesNo(value bool) string {
 	return "no"
 }
 
+func listDomains(ctx context.Context, db *state.Store, app string) (any, report, error) {
+	var r report
+	inventory, err := db.ListDomains(ctx, app)
+	if err != nil {
+		return nil, r, errors.New("domain inventory is unavailable or too large in this snapshot")
+	}
+	if len(inventory.Items) == 0 {
+		return nil, r, errors.New("Application not found in this snapshot")
+	}
+	r.add("Domains for " + inventory.App + " (snapshot, no live checks)")
+	r.add("Domain", "Kind", "Enabled", "Source")
+	for _, d := range inventory.Items {
+		source := "recorded"
+		if d.Kind == "primary" && inventory.SynthesizedPrimary {
+			source = "inferred from app"
+		}
+		r.add(d.Domain, d.Kind, yesNo(d.Enabled), source)
+	}
+	return inventory, r, nil
+}
+
 func status(ctx context.Context, db *state.Store, domain string) (any, report, error) {
 	var r report
 	app, err := db.GetApp(ctx, domain)
