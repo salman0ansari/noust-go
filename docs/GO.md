@@ -260,6 +260,11 @@ load an environment file, resolve providers or apply changes.
 
 ## Components still under test
 
+Run the [service lifecycle lab](go-service-lifecycle.md) to exercise
+scoped role checks, refusal handling and recovery after a lost reply.
+Its controller consumes only scripted observations; there is no host
+adapter or service command.
+
 Run the [PostgreSQL review lab](go-postgres-review.md) for an existing
 non-static application. JSON and YAML manifest comparison, a scoped role,
 provisioning and isolated-copy decisions share a synthetic fixture.
