@@ -1,0 +1,83 @@
+{
+  "descriptions": {
+    "apps.deploy": "Update, roll back, switch to another release, rebuild",
+    "apps.manage": "Create, configure and delete applications, sites and domains",
+    "apps.operate": "Start, stop and restart; renew certificates; run scheduled tasks",
+    "apps.read": "See applications, sites, certificates, jobs, logs and deployments",
+    "apps.terminal": "A terminal and one-off commands as an application's own account, with its secrets",
+    "backups.manage": "Restore, delete, and configure destinations",
+    "backups.read": "See backups, schedules and destinations",
+    "backups.run": "Create and verify backups",
+    "databases.manage": "Install engines, drop databases, restore dumps",
+    "databases.read": "See database engines, databases and users",
+    "databases.write": "Create databases and users, run queries",
+    "secrets.reveal": "Read secrets in clear: .env values, exports, keys",
+    "self": "Own session, second factor, password, tokens and terms of use",
+    "teams.manage": "Create and delete teams, projects and environments, and their members",
+    "teams.read": "See the teams, projects and environments one belongs to"
+  },
+  "roles": [
+    {
+      "permissions": [
+        "apps.read",
+        "backups.read",
+        "databases.read",
+        "self",
+        "teams.read"
+      ],
+      "role": "viewer"
+    },
+    {
+      "permissions": [
+        "apps.deploy",
+        "apps.operate",
+        "apps.read",
+        "backups.read",
+        "backups.run",
+        "databases.read",
+        "self",
+        "teams.read"
+      ],
+      "role": "operator"
+    },
+    {
+      "permissions": [
+        "apps.deploy",
+        "apps.manage",
+        "apps.operate",
+        "apps.read",
+        "apps.terminal",
+        "backups.manage",
+        "backups.read",
+        "backups.run",
+        "databases.manage",
+        "databases.read",
+        "databases.write",
+        "secrets.reveal",
+        "self",
+        "teams.read"
+      ],
+      "role": "admin"
+    },
+    {
+      "permissions": [
+        "apps.deploy",
+        "apps.manage",
+        "apps.operate",
+        "apps.read",
+        "apps.terminal",
+        "backups.manage",
+        "backups.read",
+        "backups.run",
+        "databases.manage",
+        "databases.read",
+        "databases.write",
+        "secrets.reveal",
+        "self",
+        "teams.manage",
+        "teams.read"
+      ],
+      "role": "owner"
+    }
+  ]
+}

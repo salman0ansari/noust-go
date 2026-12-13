@@ -1,0 +1,4508 @@
+{
+  "components": {
+    "schemas": {
+      "AccountInfo": {
+        "properties": {
+          "backup_codes_remaining": {
+            "title": "Backup Codes Remaining",
+            "type": "integer"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "number"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "disabled_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disabled At"
+          },
+          "disabled_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disabled Reason"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "failures_since_login": {
+            "default": 0,
+            "title": "Failures Since Login",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "last_login_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Login At"
+          },
+          "last_login_ip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Login Ip"
+          },
+          "locked_until": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locked Until"
+          },
+          "mfa_enabled": {
+            "title": "Mfa Enabled",
+            "type": "boolean"
+          },
+          "notice_accepted_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Accepted At"
+          },
+          "owner": {
+            "default": false,
+            "title": "Owner",
+            "type": "boolean"
+          },
+          "passkeys": {
+            "default": 0,
+            "title": "Passkeys",
+            "type": "integer"
+          },
+          "password_changed_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password Changed At"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permissions",
+            "type": "array"
+          },
+          "person_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person Ref"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "display_name",
+          "role",
+          "status",
+          "mfa_enabled",
+          "backup_codes_remaining",
+          "created_at"
+        ],
+        "title": "AccountInfo",
+        "type": "object"
+      },
+      "AppInfo": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "app_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Type"
+          },
+          "backup_before_update": {
+            "default": true,
+            "title": "Backup Before Update",
+            "type": "boolean"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          },
+          "build_command": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Build Command",
+            "type": "array"
+          },
+          "cpu_quota_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cpu Quota Percent"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "environment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Environment"
+          },
+          "follow_tags": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Tags"
+          },
+          "health_expect": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Health Expect"
+          },
+          "health_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Health Path"
+          },
+          "health_timeout": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Health Timeout"
+          },
+          "keep_releases": {
+            "default": 5,
+            "title": "Keep Releases",
+            "type": "integer"
+          },
+          "last_deployment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastDeploymentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "layout": {
+            "default": "inplace",
+            "title": "Layout",
+            "type": "string"
+          },
+          "memory_max_mb": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memory Max Mb"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path"
+          },
+          "pid": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pid"
+          },
+          "port": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Port"
+          },
+          "preview_parent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preview Parent"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project"
+          },
+          "run_as": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run As"
+          },
+          "serving_port": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serving Port"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "start_command": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Command"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "tasks_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tasks Max"
+          },
+          "team": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "uptime": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uptime"
+          },
+          "webhook_enabled": {
+            "default": false,
+            "title": "Webhook Enabled",
+            "type": "boolean"
+          },
+          "zero_downtime": {
+            "default": false,
+            "title": "Zero Downtime",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "domain",
+          "status",
+          "active",
+          "enabled"
+        ],
+        "title": "AppInfo",
+        "type": "object"
+      },
+      "AppListResponse": {
+        "properties": {
+          "apps": {
+            "items": {
+              "$ref": "#/components/schemas/AppInfo"
+            },
+            "title": "Apps",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "apps",
+          "total"
+        ],
+        "title": "AppListResponse",
+        "type": "object"
+      },
+      "AppTypeInfo": {
+        "properties": {
+          "default_port": {
+            "title": "Default Port",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "default_port"
+        ],
+        "title": "AppTypeInfo",
+        "type": "object"
+      },
+      "AppTypesResponse": {
+        "properties": {
+          "types": {
+            "items": {
+              "$ref": "#/components/schemas/AppTypeInfo"
+            },
+            "title": "Types",
+            "type": "array"
+          }
+        },
+        "required": [
+          "types"
+        ],
+        "title": "AppTypesResponse",
+        "type": "object"
+      },
+      "AssistantReason": {
+        "properties": {
+          "code": {
+            "enum": [
+              "assistant.unavailable.off",
+              "assistant.unavailable.permission",
+              "assistant.unavailable.account"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hint"
+          },
+          "params": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Params",
+            "type": "object"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "text"
+        ],
+        "title": "AssistantReason",
+        "type": "object"
+      },
+      "AssistantSession": {
+        "properties": {
+          "can_use": {
+            "default": false,
+            "title": "Can Use",
+            "type": "boolean"
+          },
+          "enabled": {
+            "default": false,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "mask_personal": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mask Personal"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssistantReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tools": {
+            "default": false,
+            "title": "Tools",
+            "type": "boolean"
+          }
+        },
+        "title": "AssistantSession",
+        "type": "object"
+      },
+      "CodedText": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Params",
+            "type": "object"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "CodedText",
+        "type": "object"
+      },
+      "DeploymentHookRun": {
+        "properties": {
+          "automatic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "prisma: Prisma's automatic migration, not a declared hook",
+            "title": "Automatic"
+          },
+          "duration_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration S"
+          },
+          "exit_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How it exited; null if it never ran",
+            "title": "Exit Code"
+          },
+          "migrates": {
+            "default": false,
+            "description": "It changes the database's schema",
+            "title": "Migrates",
+            "type": "boolean"
+          },
+          "ok": {
+            "description": "Whether it succeeded",
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "output": {
+            "default": "",
+            "description": "The end of its output, verbatim",
+            "title": "Output",
+            "type": "string"
+          },
+          "phase": {
+            "description": "pre_deploy or post_deploy",
+            "title": "Phase",
+            "type": "string"
+          },
+          "run": {
+            "description": "The command, as one line",
+            "title": "Run",
+            "type": "string"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Compose service it ran in",
+            "title": "Service"
+          },
+          "timed_out": {
+            "default": false,
+            "description": "It ran out of time",
+            "title": "Timed Out",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "phase",
+          "run",
+          "ok"
+        ],
+        "title": "DeploymentHookRun",
+        "type": "object"
+      },
+      "DeploymentListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DeploymentOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_before_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Before Id"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "DeploymentListResponse",
+        "type": "object"
+      },
+      "DeploymentOut": {
+        "properties": {
+          "cancelled": {
+            "default": false,
+            "title": "Cancelled",
+            "type": "boolean"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "cancelled_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled By"
+          },
+          "certificate_output": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certificate Output"
+          },
+          "certificate_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certificate State"
+          },
+          "commit_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit Message"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "duration_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration S"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "git_branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Git Branch"
+          },
+          "git_commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Git Commit"
+          },
+          "has_log": {
+            "title": "Has Log",
+            "type": "boolean"
+          },
+          "hooks": {
+            "items": {
+              "$ref": "#/components/schemas/DeploymentHookRun"
+            },
+            "title": "Hooks",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "release_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Id"
+          },
+          "rollback_available": {
+            "default": false,
+            "title": "Rollback Available",
+            "type": "boolean"
+          },
+          "rollback_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rollback Method"
+          },
+          "rollback_unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rollback Unavailable Reason"
+          },
+          "schema_changed": {
+            "default": false,
+            "title": "Schema Changed",
+            "type": "boolean"
+          },
+          "schema_changed_between": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Schema Changed Between",
+            "type": "array"
+          },
+          "snapshot_backup": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Backup"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "started_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started By"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "triggered_by": {
+            "title": "Triggered By",
+            "type": "string"
+          },
+          "warnings": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warnings"
+          }
+        },
+        "required": [
+          "id",
+          "domain",
+          "status",
+          "triggered_by",
+          "has_log"
+        ],
+        "title": "DeploymentOut",
+        "type": "object"
+      },
+      "DeploymentStatus": {
+        "enum": [
+          "queued",
+          "running",
+          "success",
+          "failed",
+          "rolled_back"
+        ],
+        "title": "DeploymentStatus",
+        "type": "string"
+      },
+      "DeploymentTrigger": {
+        "enum": [
+          "panel",
+          "cli",
+          "webhook"
+        ],
+        "title": "DeploymentTrigger",
+        "type": "string"
+      },
+      "EnvironmentListResponse": {
+        "properties": {
+          "environments": {
+            "items": {
+              "$ref": "#/components/schemas/EnvironmentOut"
+            },
+            "title": "Environments",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "environments",
+          "total"
+        ],
+        "title": "EnvironmentListResponse",
+        "type": "object"
+      },
+      "EnvironmentOut": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "number"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "project": {
+            "title": "Project",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "team": {
+            "title": "Team",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "team",
+          "project",
+          "slug",
+          "name",
+          "created_at"
+        ],
+        "title": "EnvironmentOut",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "coded": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodedText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "error": {
+            "title": "Error",
+            "type": "string"
+          },
+          "fields": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fields"
+          },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hint"
+          },
+          "notes_coded": {
+            "items": {
+              "$ref": "#/components/schemas/CodedText"
+            },
+            "title": "Notes Coded",
+            "type": "array"
+          },
+          "output": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output"
+          }
+        },
+        "required": [
+          "detail",
+          "error"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "FeatureReason": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hint"
+          },
+          "params": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Params",
+            "type": "object"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "text"
+        ],
+        "title": "FeatureReason",
+        "type": "object"
+      },
+      "FeatureState": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeatureReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "available"
+        ],
+        "title": "FeatureState",
+        "type": "object"
+      },
+      "FeatureStates": {
+        "properties": {
+          "application_backups": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "application_diagnosis": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "application_environments": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "applications": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "certificates": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "checking_a_moved_server": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "console_exposure": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "container_deploy": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "database_backups": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "database_instances": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "databases": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "deploy_here": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "dns_accounts": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "dns_records": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "docker_zone": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "domains": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "firewall": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "importing_applications": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "log_destinations": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "moving_a_server": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "native_deploy": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "noust_dns": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "point_in_time_recovery": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "power": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "preview_environments": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "process_monitor": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "public_database_access": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "published_ports": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "recipes": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "releases": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "restoring_a_server": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "rollbacks": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "root_shell": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "scheduled_jobs": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "server_health": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "server_security": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "server_setup": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "services": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "sites": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "software": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "status_page": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "system_clock": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "system_files": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "system_logs": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "system_processes": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "system_updates": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "tunnels": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "volume_backups": {
+            "$ref": "#/components/schemas/FeatureState"
+          },
+          "zero_downtime": {
+            "$ref": "#/components/schemas/FeatureState"
+          }
+        },
+        "required": [
+          "applications",
+          "native_deploy",
+          "container_deploy",
+          "releases",
+          "rollbacks",
+          "preview_environments",
+          "importing_applications",
+          "zero_downtime",
+          "recipes",
+          "application_environments",
+          "application_diagnosis",
+          "process_monitor",
+          "server_health",
+          "server_setup",
+          "domains",
+          "sites",
+          "certificates",
+          "console_exposure",
+          "status_page",
+          "published_ports",
+          "tunnels",
+          "noust_dns",
+          "dns_records",
+          "dns_accounts",
+          "databases",
+          "database_instances",
+          "public_database_access",
+          "database_backups",
+          "point_in_time_recovery",
+          "application_backups",
+          "volume_backups",
+          "restoring_a_server",
+          "moving_a_server",
+          "checking_a_moved_server",
+          "scheduled_jobs",
+          "services",
+          "software",
+          "log_destinations",
+          "system_clock",
+          "power",
+          "system_logs",
+          "root_shell",
+          "server_security",
+          "firewall",
+          "system_processes",
+          "system_files",
+          "system_updates",
+          "deploy_here",
+          "docker_zone"
+        ],
+        "title": "FeatureStates",
+        "type": "object"
+      },
+      "FirstStart": {
+        "properties": {
+          "token_shown_by": {
+            "enum": [
+              "installer",
+              "container_log"
+            ],
+            "title": "Token Shown By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token_shown_by"
+        ],
+        "title": "FirstStart",
+        "type": "object"
+      },
+      "JobListResponse": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "integer"
+          },
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/JobResponse"
+            },
+            "title": "Jobs",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "jobs",
+          "total",
+          "active"
+        ],
+        "title": "JobListResponse",
+        "type": "object"
+      },
+      "JobResponse": {
+        "properties": {
+          "actor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor"
+          },
+          "cancel_blocked_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why a running job cannot be cancelled, when it cannot: activating (its release is being activated), builds_in_place (its application is rebuilt where it serves, or inside Docker) or unsupported (it is not a build, and is halfway through changing the system); null when it can be, or nothing is left to say",
+            "title": "Cancel Blocked Reason"
+          },
+          "cancel_requested": {
+            "default": false,
+            "description": "It was asked to stop and still runs",
+            "title": "Cancel Requested",
+            "type": "boolean"
+          },
+          "cancellable": {
+            "default": false,
+            "description": "Cancelling it now would be accepted: it waits, or it builds and has not started to activate its release",
+            "title": "Cancellable",
+            "type": "boolean"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "current_step": {
+            "title": "Current Step",
+            "type": "string"
+          },
+          "current_step_coded": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodedText"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "current_step as a sentence of the server's catalog (code and values), when it is one; each entry of logs carries its own under coded"
+          },
+          "deployment_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deployment Id"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "error_coded": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodedText"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "error as a sentence of the server's catalog (code and values), when the failure was one, for the console to say in its language; error is the same in English"
+          },
+          "error_output": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The failing program's own words, shown as they came, when error_coded is set: error then holds them after the sentence, and a client that says the sentence itself shows these instead",
+            "title": "Error Output"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "logs": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Logs",
+            "type": "array"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "title": "Metadata",
+            "type": "object"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "progress": {
+            "title": "Progress",
+            "type": "integer"
+          },
+          "queue_position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where it stands among the jobs that wait; 1 starts next",
+            "title": "Queue Position"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "state": {
+            "default": "",
+            "description": "queued, running, succeeded, failed or cancelled: the five states of the queue",
+            "title": "State",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodedText"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the job is, as a sentence of the server's catalog (code and values) for the console to say in its language; name is the same in English"
+          },
+          "total_steps": {
+            "title": "Total Steps",
+            "type": "integer"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "waiting_for": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a queued job waits for, in one sentence",
+            "title": "Waiting For"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "name",
+          "description",
+          "status",
+          "progress",
+          "total_steps",
+          "current_step",
+          "created_at"
+        ],
+        "title": "JobResponse",
+        "type": "object"
+      },
+      "LastDeploymentOut": {
+        "properties": {
+          "cancelled": {
+            "default": false,
+            "title": "Cancelled",
+            "type": "boolean"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "git_commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Git Commit"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "LastDeploymentOut",
+        "type": "object"
+      },
+      "LoginRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "bearer": {
+            "default": false,
+            "type": "boolean"
+          },
+          "token": {
+            "maxLength": 512,
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "type": "object"
+      },
+      "LoginResponse": {
+        "properties": {
+          "account": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "csrf_token": {
+            "title": "Csrf Token",
+            "type": "string"
+          },
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "failures_since": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failures Since"
+          },
+          "grant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grant"
+          },
+          "last_failure_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Failure At"
+          },
+          "last_failure_ip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Failure Ip"
+          },
+          "mfa_required": {
+            "default": false,
+            "title": "Mfa Required",
+            "type": "boolean"
+          },
+          "notice_pending": {
+            "default": false,
+            "title": "Notice Pending",
+            "type": "boolean"
+          },
+          "previous_login_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Login At"
+          },
+          "previous_login_ip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Login Ip"
+          },
+          "second_factor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SecondFactorStep"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "session_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Token"
+          },
+          "success": {
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success",
+          "expires_in",
+          "csrf_token"
+        ],
+        "title": "LoginResponse",
+        "type": "object"
+      },
+      "MineResponse": {
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active"
+          },
+          "sees_all": {
+            "title": "Sees All",
+            "type": "boolean"
+          },
+          "teams": {
+            "items": {
+              "$ref": "#/components/schemas/TeamOut"
+            },
+            "title": "Teams",
+            "type": "array"
+          }
+        },
+        "required": [
+          "teams",
+          "sees_all"
+        ],
+        "title": "MineResponse",
+        "type": "object"
+      },
+      "NoticeInfo": {
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "version"
+        ],
+        "title": "NoticeInfo",
+        "type": "object"
+      },
+      "ProjectListResponse": {
+        "properties": {
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/noust__web__api__teams__ProjectOut"
+            },
+            "title": "Projects",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "projects",
+          "total"
+        ],
+        "title": "ProjectListResponse",
+        "type": "object"
+      },
+      "ProviderChoice": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "protocol": {
+            "default": "oidc",
+            "title": "Protocol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "label"
+        ],
+        "title": "ProviderChoice",
+        "type": "object"
+      },
+      "ProviderChoices": {
+        "properties": {
+          "local_login": {
+            "default": true,
+            "title": "Local Login",
+            "type": "boolean"
+          },
+          "password_reset": {
+            "default": false,
+            "title": "Password Reset",
+            "type": "boolean"
+          },
+          "providers": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderChoice"
+            },
+            "title": "Providers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "providers"
+        ],
+        "title": "ProviderChoices",
+        "type": "object"
+      },
+      "SecondFactorStep": {
+        "properties": {
+          "challenge": {
+            "title": "Challenge",
+            "type": "string"
+          },
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "methods": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Methods",
+            "type": "array"
+          }
+        },
+        "required": [
+          "challenge",
+          "expires_in",
+          "methods"
+        ],
+        "title": "SecondFactorStep",
+        "type": "object"
+      },
+      "SessionCentral": {
+        "properties": {
+          "deploy_here": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deploy Here"
+          },
+          "features": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeatureStates"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "locked": {
+            "title": "Locked",
+            "type": "boolean"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "sealed": {
+            "title": "Sealed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "role",
+          "sealed",
+          "locked"
+        ],
+        "title": "SessionCentral",
+        "type": "object"
+      },
+      "SessionEntry": {
+        "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Id"
+          },
+          "client_ip": {
+            "title": "Client Ip",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "number"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "number"
+          },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "kind": {
+            "default": "master",
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_seen": {
+            "title": "Last Seen",
+            "type": "number"
+          },
+          "sid_prefix": {
+            "title": "Sid Prefix",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sid_prefix",
+          "client_ip",
+          "created_at",
+          "last_seen",
+          "expires_at",
+          "is_current"
+        ],
+        "title": "SessionEntry",
+        "type": "object"
+      },
+      "SessionInfo": {
+        "properties": {
+          "account": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accounts_exist": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accounts Exist"
+          },
+          "assistant": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssistantSession"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "authenticated": {
+            "title": "Authenticated",
+            "type": "boolean"
+          },
+          "central": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SessionCentral"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "csrf_cookie": {
+            "default": "noust_go_csrf",
+            "title": "Csrf Cookie",
+            "type": "string"
+          },
+          "csrf_header": {
+            "default": "X-Noust-CSRF",
+            "title": "Csrf Header",
+            "type": "string"
+          },
+          "elevated_until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevated Until"
+          },
+          "elevation_factors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Elevation Factors",
+            "type": "array"
+          },
+          "elevation_idle_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation Idle Minutes"
+          },
+          "elevation_max_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation Max Minutes"
+          },
+          "elevation_requires_password": {
+            "default": false,
+            "title": "Elevation Requires Password",
+            "type": "boolean"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "first_start": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FirstStart"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "grant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grant"
+          },
+          "hostname": {
+            "title": "Hostname",
+            "type": "string"
+          },
+          "idle_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idle Minutes"
+          },
+          "login_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Login Label"
+          },
+          "mfa_required": {
+            "default": false,
+            "title": "Mfa Required",
+            "type": "boolean"
+          },
+          "notice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NoticeInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permissions",
+            "type": "array"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          },
+          "security_profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Security Profile"
+          },
+          "totp_enabled": {
+            "title": "Totp Enabled",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "authenticated",
+          "totp_enabled",
+          "hostname",
+          "version"
+        ],
+        "title": "SessionInfo",
+        "type": "object"
+      },
+      "SessionsListResponse": {
+        "properties": {
+          "active_sessions": {
+            "title": "Active Sessions",
+            "type": "integer"
+          },
+          "current_session": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Session"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/SessionEntry"
+            },
+            "title": "Sessions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "active_sessions",
+          "current_session",
+          "sessions"
+        ],
+        "title": "SessionsListResponse",
+        "type": "object"
+      },
+      "SignInAppearance": {
+        "properties": {
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignInImageOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limits": {
+            "$ref": "#/components/schemas/SignInImageLimits"
+          }
+        },
+        "title": "SignInAppearance",
+        "type": "object"
+      },
+      "SignInImageLimits": {
+        "properties": {
+          "alt_chars": {
+            "default": 120,
+            "title": "Alt Chars",
+            "type": "integer"
+          },
+          "bytes": {
+            "default": 1048576,
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "side": {
+            "default": 4096,
+            "title": "Side",
+            "type": "integer"
+          },
+          "types": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Types",
+            "type": "array"
+          }
+        },
+        "title": "SignInImageLimits",
+        "type": "object"
+      },
+      "SignInImageOut": {
+        "properties": {
+          "alt": {
+            "title": "Alt",
+            "type": "string"
+          },
+          "content_type": {
+            "title": "Content Type",
+            "type": "string"
+          },
+          "fit": {
+            "title": "Fit",
+            "type": "string"
+          },
+          "height": {
+            "title": "Height",
+            "type": "integer"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "url",
+          "sha256",
+          "content_type",
+          "width",
+          "height",
+          "size",
+          "fit",
+          "alt",
+          "updated_at"
+        ],
+        "title": "SignInImageOut",
+        "type": "object"
+      },
+      "SuccessResponse": {
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "success": {
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success",
+          "message"
+        ],
+        "title": "SuccessResponse",
+        "type": "object"
+      },
+      "TagListResponse": {
+        "properties": {
+          "tags": {
+            "items": {
+              "$ref": "#/components/schemas/TagOut"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tags",
+          "total"
+        ],
+        "title": "TagListResponse",
+        "type": "object"
+      },
+      "TagOut": {
+        "properties": {
+          "applications": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Applications",
+            "type": "array"
+          },
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tag",
+          "applications"
+        ],
+        "title": "TagOut",
+        "type": "object"
+      },
+      "TagsResponse": {
+        "properties": {
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "max_tags": {
+            "default": 16,
+            "title": "Max Tags",
+            "type": "integer"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "domain",
+          "tags"
+        ],
+        "title": "TagsResponse",
+        "type": "object"
+      },
+      "TeamDetailOut": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "number"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "members": {
+            "default": 0,
+            "title": "Members",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "projects": {
+            "default": 0,
+            "title": "Projects",
+            "type": "integer"
+          },
+          "resources": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Resources",
+            "type": "object"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "created_at"
+        ],
+        "title": "TeamDetailOut",
+        "type": "object"
+      },
+      "TeamListResponse": {
+        "properties": {
+          "teams": {
+            "items": {
+              "$ref": "#/components/schemas/TeamOut"
+            },
+            "title": "Teams",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "teams",
+          "total"
+        ],
+        "title": "TeamListResponse",
+        "type": "object"
+      },
+      "TeamOut": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "number"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "created_at"
+        ],
+        "title": "TeamOut",
+        "type": "object"
+      },
+      "TeamRoleOut": {
+        "properties": {
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permissions",
+            "type": "array"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "permissions"
+        ],
+        "title": "TeamRoleOut",
+        "type": "object"
+      },
+      "TeamRolesResponse": {
+        "properties": {
+          "descriptions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Descriptions",
+            "type": "object"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/TeamRoleOut"
+            },
+            "title": "Roles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "roles",
+          "descriptions"
+        ],
+        "title": "TeamRolesResponse",
+        "type": "object"
+      },
+      "TokenInfo": {
+        "properties": {
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "valid": {
+            "title": "Valid",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid"
+        ],
+        "title": "TokenInfo",
+        "type": "object"
+      },
+      "TokenPresetInfo": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permissions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "permissions"
+        ],
+        "title": "TokenPresetInfo",
+        "type": "object"
+      },
+      "WebhookDeliveriesResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WebhookDeliveryOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "WebhookDeliveriesResponse",
+        "type": "object"
+      },
+      "WebhookDeliveryOut": {
+        "properties": {
+          "deployment_id": {
+            "title": "Deployment Id",
+            "type": "integer"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "git_commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Git Commit"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deployment_id",
+          "status"
+        ],
+        "title": "WebhookDeliveryOut",
+        "type": "object"
+      },
+      "noust__web__api__auth__RolesResponse": {
+        "properties": {
+          "permissions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Permissions",
+            "type": "object"
+          },
+          "roles": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Roles",
+            "type": "object"
+          },
+          "tenant_permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tenant Permissions",
+            "type": "array"
+          },
+          "token_never": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Token Never",
+            "type": "array"
+          },
+          "token_presets": {
+            "items": {
+              "$ref": "#/components/schemas/TokenPresetInfo"
+            },
+            "title": "Token Presets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "roles",
+          "permissions"
+        ],
+        "title": "RolesResponse",
+        "type": "object"
+      },
+      "noust__web__api__teams__ProjectOut": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "number"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "environments": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Environments",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "team": {
+            "title": "Team",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "team",
+          "slug",
+          "name",
+          "created_at"
+        ],
+        "title": "ProjectOut",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "viewerSession": {
+        "in": "cookie",
+        "name": "noust_go_session",
+        "type": "apiKey"
+      },
+      "viewerToken": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Read-only v18 snapshots, separate local viewer credential. Only these operations are available. Use /api or /api/v1. No live services or deployment mutations.",
+    "license": {
+      "name": "AGPL-3.0-or-later",
+      "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+    },
+    "title": "Noust Go snapshot viewer",
+    "version": "1",
+    "x-noust-api-prefix": "/api/v1",
+    "x-noust-version": "4.3.0-go.snapshot"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/apps": {
+      "get": {
+        "description": "Whole-inventory view; no service probes, secrets or commands.",
+        "operationId": "list_apps_api_apps_get",
+        "parameters": [
+          {
+            "description": "Only this team's applications",
+            "in": "query",
+            "name": "team",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this team's applications",
+              "title": "Team"
+            }
+          },
+          {
+            "description": "Only this project's applications",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this project's applications",
+              "title": "Project"
+            }
+          },
+          {
+            "description": "Only this environment's applications",
+            "in": "query",
+            "name": "environment",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this environment's applications",
+              "title": "Environment"
+            }
+          },
+          {
+            "description": "Only the applications with this tag",
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the applications with this tag",
+              "title": "Tag"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "List Apps",
+        "tags": [
+          "Applications"
+        ],
+        "x-noust-go-mode": "snapshot",
+        "x-noust-permission": "apps.read"
+      }
+    },
+    "/api/apps/types": {
+      "get": {
+        "description": "4.3 display metadata; does not enable deployers or role changes.",
+        "operationId": "list_app_types_api_apps_types_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppTypesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "List App Types",
+        "tags": [
+          "Applications"
+        ],
+        "x-noust-go-mode": "reference",
+        "x-noust-permission": "apps.read"
+      }
+    },
+    "/api/apps/{domain}": {
+      "get": {
+        "description": "Whole-inventory view; no service probes, secrets or commands.",
+        "operationId": "get_app_api_apps__domain__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "domain",
+            "required": true,
+            "schema": {
+              "title": "Domain",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "Get App",
+        "tags": [
+          "Applications"
+        ],
+        "x-noust-go-mode": "snapshot",
+        "x-noust-permission": "apps.read"
+      }
+    },
+    "/api/apps/{domain}/tags": {
+      "get": {
+        "description": "Tags as captured, with application ownership filters only where supported.",
+        "operationId": "get_app_tags_api_apps__domain__tags_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "domain",
+            "required": true,
+            "schema": {
+              "title": "Domain",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "Get App Tags",
+        "tags": [
+          "Tags"
+        ],
+        "x-noust-go-mode": "snapshot",
+        "x-noust-permission": "apps.read"
+      }
+    },
+    "/api/apps/{domain}/webhook/deliveries": {
+      "get": {
+        "description": "Redacted history; no logs, live checks, rollback or webhook execution.",
+        "operationId": "webhook_deliveries_api_apps__domain__webhook_deliveries_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "domain",
+            "required": true,
+            "schema": {
+              "title": "Domain",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookDeliveriesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "Webhook Deliveries",
+        "tags": [
+          "Webhooks"
+        ],
+        "x-noust-go-mode": "snapshot",
+        "x-noust-permission": "apps.read"
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "description": "Issue a memory-only browser session using the separate viewer token. No account or MFA sign-in.",
+        "operationId": "login_api_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "security": [],
+        "summary": "Login",
+        "tags": [
+          "Authentication"
+        ],
+        "x-noust-go-mode": "viewer",
+        "x-noust-permission": "public"
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "description": "Revoke the current viewer session. Cookie and bearer sessions require X-Noust-CSRF.",
+        "operationId": "logout_api_auth_logout_post",
+        "parameters": [
+          {
+            "description": "Required for a session, including one presented as Bearer.",
+            "in": "header",
+            "name": "X-Noust-CSRF",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "Logout",
+        "tags": [
+          "Authentication"
+        ],
+        "x-noust-go-mode": "viewer",
+        "x-noust-permission": "self"
+      }
+    },
+    "/api/auth/oidc/providers": {
+      "get": {
+        "description": "Viewer capabilities only; no production sign-in configuration.",
+        "operationId": "list_choices_api_auth_oidc_providers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderChoices"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "security": [],
+        "summary": "List Choices",
+        "tags": [
+          "Single sign-on"
+        ],
+        "x-noust-go-mode": "viewer",
+        "x-noust-permission": "public"
+      }
+    },
+    "/api/auth/roles": {
+      "get": {
+        "description": "Captured role metadata, never permission to perform an action.",
+        "operationId": "list_roles_api_auth_roles_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/noust__web__api__auth__RolesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "List Roles",
+        "tags": [
+          "Authentication"
+        ],
+        "x-noust-go-mode": "snapshot",
+        "x-noust-permission": "self"
+      }
+    },
+    "/api/auth/session": {
+      "get": {
+        "description": "Viewer capabilities only; no production sign-in configuration.",
+        "operationId": "get_session_info_api_auth_session_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "security": [],
+        "summary": "Get Session Info",
+        "tags": [
+          "Authentication"
+        ],
+        "x-noust-go-mode": "viewer",
+        "x-noust-permission": "public"
+      }
+    },
+    "/api/auth/sessions": {
+      "get": {
+        "description": "Inspect this viewer's ephemeral credential or sessions only.",
+        "operationId": "get_sessions_api_auth_sessions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionsListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "Get Sessions",
+        "tags": [
+          "Authentication"
+        ],
+        "x-noust-go-mode": "viewer",
+        "x-noust-permission": "self"
+      }
+    },
+    "/api/auth/sign-in/appearance": {
+      "get": {
+        "description": "Viewer capabilities only; no production sign-in configuration.",
+        "operationId": "get_appearance_api_auth_sign_in_appearance_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInAppearance"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "security": [],
+        "summary": "Get Appearance",
+        "tags": [
+          "Authentication"
+        ],
+        "x-noust-go-mode": "viewer",
+        "x-noust-permission": "public"
+      }
+    },
+    "/api/auth/verify": {
+      "get": {
+        "description": "Inspect this viewer's ephemeral credential or sessions only.",
+        "operationId": "verify_token_api_auth_verify_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "Verify Token",
+        "tags": [
+          "Authentication"
+        ],
+        "x-noust-go-mode": "viewer",
+        "x-noust-permission": "self"
+      }
+    },
+    "/api/deployments": {
+      "get": {
+        "description": "Redacted history; no logs, live checks, rollback or webhook execution.",
+        "operationId": "list_deployments_api_deployments_get",
+        "parameters": [
+          {
+            "description": "Only this domain's history",
+            "in": "query",
+            "name": "domain",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this domain's history",
+              "title": "Domain"
+            }
+          },
+          {
+            "description": "Only this status",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/DeploymentStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this status",
+              "title": "Status"
+            }
+          },
+          {
+            "description": "Only this trigger",
+            "in": "query",
+            "name": "trigger",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/DeploymentTrigger"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this trigger",
+              "title": "Trigger"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Keyset cursor: only rows with an id below this one",
+            "in": "query",
+            "name": "before_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Keyset cursor: only rows with an id below this one",
+              "title": "Before Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeploymentListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "List Deployments",
+        "tags": [
+          "Deployments"
+        ],
+        "x-noust-go-mode": "snapshot",
+        "x-noust-permission": "apps.read"
+      }
+    },
+    "/api/deployments/{deployment_id}": {
+      "get": {
+        "description": "Redacted history; no logs, live checks, rollback or webhook execution.",
+        "operationId": "get_deployment_api_deployments__deployment_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deployment_id",
+            "required": true,
+            "schema": {
+              "title": "Deployment Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeploymentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "Get Deployment",
+        "tags": [
+          "Deployments"
+        ],
+        "x-noust-go-mode": "snapshot",
+        "x-noust-permission": "apps.read"
+      }
+    },
+    "/api/environments": {
+      "get": {
+        "description": "User-independent organization metadata; no account memberships or authorization decisions.",
+        "operationId": "list_environments_api_environments_get",
+        "parameters": [
+          {
+            "description": "Only this team's environments",
+            "in": "query",
+            "name": "team",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this team's environments",
+              "title": "Team"
+            }
+          },
+          {
+            "description": "Only this project's environments",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this project's environments",
+              "title": "Project"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvironmentListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "List Environments",
+        "tags": [
+          "Teams"
+        ],
+        "x-noust-go-mode": "snapshot",
+        "x-noust-permission": "teams.read"
+      }
+    },
+    "/api/jobs": {
+      "get": {
+        "description": "Redacted job history. Active means pending or running at snapshot time, not live progress.",
+        "operationId": "list_jobs_api_jobs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Filter by job status",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by job status",
+              "title": "Status"
+            }
+          },
+          {
+            "description": "Filter by domain",
+            "in": "query",
+            "name": "domain",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by domain",
+              "title": "Domain"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "List Jobs",
+        "tags": [
+          "Jobs",
+          "jobs"
+        ],
+        "x-noust-go-mode": "snapshot",
+        "x-noust-permission": "apps.read"
+      }
+    },
+    "/api/jobs/active": {
+      "get": {
+        "description": "Redacted job history. Active means pending or running at snapshot time, not live progress.",
+        "operationId": "list_active_jobs_api_jobs_active_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "List Active Jobs",
+        "tags": [
+          "Jobs",
+          "jobs"
+        ],
+        "x-noust-go-mode": "snapshot",
+        "x-noust-permission": "apps.read"
+      }
+    },
+    "/api/jobs/{job_id}": {
+      "get": {
+        "description": "Redacted job history. Active means pending or running at snapshot time, not live progress.",
+        "operationId": "get_job_api_jobs__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "Get Job",
+        "tags": [
+          "Jobs",
+          "jobs"
+        ],
+        "x-noust-go-mode": "snapshot",
+        "x-noust-permission": "apps.read"
+      }
+    },
+    "/api/openapi.json": {
+      "get": {
+        "description": "This restricted interface. Original upstream operations are not all available.",
+        "operationId": "get_openapi_schema_api_openapi_json_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Openapi Schema Api Openapi Json Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "Get Openapi Schema",
+        "tags": [
+          "OpenAPI"
+        ],
+        "x-noust-go-mode": "discovery",
+        "x-noust-permission": "self"
+      }
+    },
+    "/api/projects": {
+      "get": {
+        "description": "User-independent organization metadata; no account memberships or authorization decisions.",
+        "operationId": "list_projects_api_projects_get",
+        "parameters": [
+          {
+            "description": "Only this team's projects",
+            "in": "query",
+            "name": "team",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this team's projects",
+              "title": "Team"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "List Projects",
+        "tags": [
+          "Teams"
+        ],
+        "x-noust-go-mode": "snapshot",
+        "x-noust-permission": "teams.read"
+      }
+    },
+    "/api/tags": {
+      "get": {
+        "description": "Tags as captured, with application ownership filters only where supported.",
+        "operationId": "list_tags_api_tags_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "List Tags",
+        "tags": [
+          "Tags"
+        ],
+        "x-noust-go-mode": "snapshot",
+        "x-noust-permission": "apps.read"
+      }
+    },
+    "/api/teams": {
+      "get": {
+        "description": "User-independent organization metadata; no account memberships or authorization decisions.",
+        "operationId": "list_teams_api_teams_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "List Teams",
+        "tags": [
+          "Teams"
+        ],
+        "x-noust-go-mode": "snapshot",
+        "x-noust-permission": "teams.read"
+      }
+    },
+    "/api/teams/mine": {
+      "get": {
+        "description": "User-independent organization metadata; no account memberships or authorization decisions.",
+        "operationId": "my_teams_api_teams_mine_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MineResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "My Teams",
+        "tags": [
+          "Teams"
+        ],
+        "x-noust-go-mode": "snapshot",
+        "x-noust-permission": "self"
+      }
+    },
+    "/api/teams/roles": {
+      "get": {
+        "description": "4.3 display metadata; does not enable deployers or role changes.",
+        "operationId": "list_team_roles_api_teams_roles_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamRolesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "List Team Roles",
+        "tags": [
+          "Teams"
+        ],
+        "x-noust-go-mode": "reference",
+        "x-noust-permission": "self"
+      }
+    },
+    "/api/teams/{team}": {
+      "get": {
+        "description": "User-independent organization metadata; no account memberships or authorization decisions.",
+        "operationId": "get_team_api_teams__team__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "team",
+            "required": true,
+            "schema": {
+              "title": "Team",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "Get Team",
+        "tags": [
+          "Teams"
+        ],
+        "x-noust-go-mode": "snapshot",
+        "x-noust-permission": "teams.read"
+      }
+    },
+    "/api/teams/{team}/projects": {
+      "get": {
+        "description": "User-independent organization metadata; no account memberships or authorization decisions.",
+        "operationId": "list_team_projects_api_teams__team__projects_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "team",
+            "required": true,
+            "schema": {
+              "title": "Team",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "List Team Projects",
+        "tags": [
+          "Teams"
+        ],
+        "x-noust-go-mode": "snapshot",
+        "x-noust-permission": "teams.read"
+      }
+    },
+    "/api/teams/{team}/projects/{project}/environments": {
+      "get": {
+        "description": "User-independent organization metadata; no account memberships or authorization decisions.",
+        "operationId": "list_project_environments_api_teams__team__projects__project__environments_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "team",
+            "required": true,
+            "schema": {
+              "title": "Team",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvironmentListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "List Project Environments",
+        "tags": [
+          "Teams"
+        ],
+        "x-noust-go-mode": "snapshot",
+        "x-noust-permission": "teams.read"
+      }
+    }
+  },
+  "security": [
+    {
+      "viewerToken": []
+    },
+    {
+      "viewerSession": []
+    }
+  ]
+}

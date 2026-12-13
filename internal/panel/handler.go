@@ -18,6 +18,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/salman0ansari/noust-go/internal/contract"
 	"github.com/salman0ansari/noust-go/internal/state"
 )
 
@@ -85,6 +86,10 @@ func validPath(path string) bool {
 }
 
 func (p *panel) api(w http.ResponseWriter, r *http.Request, path string) {
+	if path == "/api/openapi.json" {
+		contract.Serve(w)
+		return
+	}
 	if path == "/api/apps/types" {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write(typeCatalog)
@@ -94,6 +99,10 @@ func (p *panel) api(w http.ResponseWriter, r *http.Request, path string) {
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
 		fail(w, 400, "validation_error", "Malformed query")
+		return
+	}
+	if path == "/api/teams" || strings.HasPrefix(path, "/api/teams/") || path == "/api/projects" || path == "/api/environments" || path == "/api/auth/roles" {
+		p.organization(w, r, query)
 		return
 	}
 	switch path {
