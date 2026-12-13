@@ -35,7 +35,7 @@ func fixture(t *testing.T) (string, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"state/testdata/snapshot.sql", "cli/testdata/organization.sql", "jobs/testdata/jobs.sql"} {
+	for _, name := range []string{"state/testdata/snapshot.sql", "cli/testdata/organization.sql", "jobs/testdata/jobs.sql", "notifications/testdata/deliveries.sql"} {
 		sqlBytes, err := os.ReadFile(filepath.Join("../../internal", name))
 		if err != nil {
 			t.Fatal(err)
@@ -93,6 +93,21 @@ func TestCommandBoundary(t *testing.T) {
 
 func TestPublishedOperationsOnLoopback(t *testing.T) {
 	file, token := fixture(t)
+	database := filepath.Join(os.Getenv("NOUST_DATA_DIR"), "state", "noust.db")
+	before, err := os.ReadFile(database)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		after, err := os.ReadFile(database)
+		if err != nil || !bytes.Equal(before, after) {
+			t.Error("viewer changed snapshot")
+		}
+		children, err := os.ReadDir(filepath.Dir(database))
+		if err != nil || len(children) != 1 {
+			t.Error("viewer left database sidecars")
+		}
+	}()
 	db, err := snapshot()
 	if err != nil {
 		t.Fatal(err)
@@ -148,6 +163,7 @@ func TestPublishedOperationsOnLoopback(t *testing.T) {
 		if res.Header.Get("X-Noust-API-Version") != "1" || res.Header.Get("Content-Type") != "application/json" || !json.Valid(buf) {
 			t.Fatalf("%s %s: invalid API headers or JSON", method, path)
 		}
+		assertHistoryHeaders(t, path, status, res.Header)
 		for _, secret := range []string{token, "PRIVATE", "private-marker"} {
 			if bytes.Contains(buf, []byte(secret)) {
 				t.Fatalf("sensitive field exposed in %s", path)
@@ -173,6 +189,9 @@ func TestPublishedOperationsOnLoopback(t *testing.T) {
 			_, public := op["security"]
 			for _, prefix := range []string{"/api", "/api/v1"} {
 				path := prefix + strings.TrimPrefix(replacements.Replace(templated), "/api")
+				if templated == "/api/system/release-notes" {
+					path += "?version=4.3.0"
+				}
 				if !public {
 					send(method, path, false, 401)
 				}
@@ -181,9 +200,10 @@ func TestPublishedOperationsOnLoopback(t *testing.T) {
 			checked++
 		}
 	}
-	if checked != 28 {
-		t.Fatalf("expected 28 declared operations, got %d", checked)
+	if checked != 31 {
+		t.Fatalf("expected 31 declared operations, got %d", checked)
 	}
+	checkOperatorHistory(t, send)
 	send("POST", "/api/jobs/update", true, 405)
 	send("GET", "/api/operations/active", true, 501)
 	send("GET", "/api/teams/missing/projects", true, 404)

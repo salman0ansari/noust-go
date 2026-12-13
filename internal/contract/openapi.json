@@ -690,6 +690,77 @@
         "title": "AssistantSession",
         "type": "object"
       },
+      "ChangelogEntryOut": {
+        "properties": {
+          "action_required": {
+            "default": false,
+            "title": "Action Required",
+            "type": "boolean"
+          },
+          "date": {
+            "default": "",
+            "title": "Date",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChangelogItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "items"
+        ],
+        "title": "ChangelogEntryOut",
+        "type": "object"
+      },
+      "ChangelogItemOut": {
+        "properties": {
+          "action_required": {
+            "default": false,
+            "title": "Action Required",
+            "type": "boolean"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "ChangelogItemOut",
+        "type": "object"
+      },
+      "ChangelogOut": {
+        "properties": {
+          "current_version": {
+            "const": "4.3.0",
+            "description": "Upstream package version, not the viewer version.",
+            "type": "string"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/ChangelogEntryOut"
+            },
+            "title": "Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "current_version",
+          "entries"
+        ],
+        "title": "ChangelogOut",
+        "type": "object"
+      },
       "CodedText": {
         "properties": {
           "code": {
@@ -2129,6 +2200,166 @@
           "providers"
         ],
         "title": "ProviderChoices",
+        "type": "object"
+      },
+      "RecordedDelivery": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "can_retry": {
+            "const": false,
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "number"
+          },
+          "held_for": {
+            "anyOf": [
+              {
+                "enum": [
+                  "quiet",
+                  "flood",
+                  "summary"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "next_attempt_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "enum": [
+              "retrying",
+              "held",
+              "sent",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "attempts",
+          "created_at",
+          "updated_at",
+          "next_attempt_at",
+          "held_for",
+          "can_retry"
+        ],
+        "type": "object"
+      },
+      "RecordedDeliveryHistory": {
+        "additionalProperties": false,
+        "properties": {
+          "counts": {
+            "additionalProperties": false,
+            "description": "Totals from the entire captured ledger, not just this filtered page.",
+            "properties": {
+              "failed": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "held": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "retrying": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "sent": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "retrying",
+              "held",
+              "sent",
+              "failed"
+            ],
+            "type": "object"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecordedDelivery"
+            },
+            "maxItems": 500,
+            "type": "array"
+          },
+          "snapshot": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "snapshot",
+          "items",
+          "counts"
+        ],
+        "type": "object"
+      },
+      "ReleaseNotesOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "entry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChangelogEntryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "default": "",
+            "title": "Reason",
+            "type": "string"
+          },
+          "url": {
+            "const": "",
+            "description": "No external lookup or release link.",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "available",
+          "entry",
+          "url",
+          "reason"
+        ],
+        "title": "ReleaseNotesOut",
         "type": "object"
       },
       "SecondFactorStep": {
@@ -4126,6 +4357,129 @@
         "x-noust-permission": "apps.read"
       }
     },
+    "/api/notifications/deliveries": {
+      "get": {
+        "description": "Recorded delivery state, attempts and timestamps only. No channel details, message, error, send, retry or sweep.",
+        "operationId": "list_deliveries_api_notifications_deliveries_get",
+        "parameters": [
+          {
+            "description": "Only deliveries in this state.",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "enum": [
+                "retrying",
+                "held",
+                "sent",
+                "failed"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exact instance label, used only to narrow the results. Channel names are never returned.",
+            "in": "query",
+            "name": "channel",
+            "required": false,
+            "schema": {
+              "pattern": "^[a-z][a-z0-9_-]{0,31}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordedDeliveryHistory"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "X-Noust-Notification-Source": {
+                "required": true,
+                "schema": {
+                  "const": "snapshot",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "List Deliveries",
+        "tags": [
+          "Notifications"
+        ],
+        "x-noust-go-authority": "authenticated local snapshot viewer",
+        "x-noust-go-mode": "snapshot",
+        "x-noust-upstream-permission": "settings.read"
+      }
+    },
     "/api/openapi.json": {
       "get": {
         "description": "This restricted interface. Original upstream operations are not all available.",
@@ -4214,6 +4568,217 @@
         ],
         "x-noust-go-mode": "snapshot",
         "x-noust-permission": "teams.read"
+      }
+    },
+    "/api/system/changelog": {
+      "get": {
+        "description": "Bundled upstream changelog, newest first. No live version or update check.",
+        "operationId": "get_changelog_api_system_changelog_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d+\\.\\d+\\.\\d+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 60,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangelogOut"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "X-Noust-Notes-Source": {
+                "required": true,
+                "schema": {
+                  "const": "bundled-upstream",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "Get Changelog",
+        "tags": [
+          "System"
+        ],
+        "x-noust-go-authority": "authenticated local snapshot viewer",
+        "x-noust-go-mode": "reference",
+        "x-noust-upstream-permission": "server.read"
+      }
+    },
+    "/api/system/release-notes": {
+      "get": {
+        "description": "Exact bundled version only. Other versions are unavailable; no release URL or network lookup.",
+        "operationId": "get_release_notes_api_system_release_notes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d+\\.\\d+\\.\\d+$",
+              "title": "Version",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseNotesOut"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "X-Noust-Notes-Source": {
+                "required": true,
+                "schema": {
+                  "const": "bundled-upstream",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "summary": "Get Release Notes",
+        "tags": [
+          "System"
+        ],
+        "x-noust-go-authority": "authenticated local snapshot viewer",
+        "x-noust-go-mode": "reference",
+        "x-noust-upstream-permission": "server.read"
       }
     },
     "/api/tags": {

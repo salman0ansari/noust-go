@@ -915,7 +915,7 @@ path	method	go_mode	limitations
 /api/notifications/channels/{name}/topics	POST	unsupported	Not ported
 /api/notifications/console-url	GET	unsupported	Not ported
 /api/notifications/console-url	PUT	unsupported	Not ported
-/api/notifications/deliveries	GET	unsupported	Not ported
+/api/notifications/deliveries	GET	snapshot	Recorded delivery state, attempts and timestamps only. No channel details, message, error, send, retry or sweep.
 /api/notifications/deliveries/sweep	POST	unsupported	Not ported
 /api/notifications/deliveries/{delivery_id}/retry	POST	unsupported	Not ported
 /api/notifications/events	GET	unsupported	Not ported
@@ -1124,7 +1124,7 @@ path	method	go_mode	limitations
 /api/streams/plan	POST	unsupported	Not ported
 /api/streams/{name}	DELETE	unsupported	Not ported
 /api/system	GET	unsupported	Not ported
-/api/system/changelog	GET	unsupported	Not ported
+/api/system/changelog	GET	reference	Bundled upstream changelog, newest first. No live version or update check.
 /api/system/cpu	GET	unsupported	Not ported
 /api/system/disks	GET	unsupported	Not ported
 /api/system/doctor	GET	unsupported	Not ported
@@ -1133,7 +1133,7 @@ path	method	go_mode	limitations
 /api/system/memory	GET	unsupported	Not ported
 /api/system/network	GET	unsupported	Not ported
 /api/system/processes	GET	unsupported	Not ported
-/api/system/release-notes	GET	unsupported	Not ported
+/api/system/release-notes	GET	reference	Exact bundled version only. Other versions are unavailable; no release URL or network lookup.
 /api/system/support-report	GET	unsupported	Not ported
 /api/system/update	GET	unsupported	Not ported
 /api/system/update	POST	unsupported	Not ported

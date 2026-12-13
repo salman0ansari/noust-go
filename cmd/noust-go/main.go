@@ -25,8 +25,10 @@ import (
 	"github.com/salman0ansari/noust-go/internal/edit"
 	"github.com/salman0ansari/noust-go/internal/gate"
 	"github.com/salman0ansari/noust-go/internal/jobs"
+	"github.com/salman0ansari/noust-go/internal/notifications"
 	"github.com/salman0ansari/noust-go/internal/panel"
 	"github.com/salman0ansari/noust-go/internal/release"
+	"github.com/salman0ansari/noust-go/internal/releasesinfo"
 	"github.com/salman0ansari/noust-go/internal/state"
 )
 
@@ -160,7 +162,12 @@ func web(ctx context.Context, args []string, out, stderr io.Writer) int {
 
 func viewer(db *state.Store, tokenFile string) (http.Handler, error) {
 	app := panel.New(db, noustgo.Assets())
-	return gate.New(tokenFile, jobs.Wrap(db, app))
+	// All dispatch happens inside one existing local credential/origin gate.
+	// The new projections add no live server or settings authority.
+	app = jobs.Wrap(db, app)
+	app = notifications.Wrap(db, app)
+	app = releasesinfo.Wrap(app)
+	return gate.New(tokenFile, app)
 }
 
 func serve(ctx context.Context, l net.Listener, h http.Handler) error {

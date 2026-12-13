@@ -41,6 +41,9 @@ func coverage() map[string]entry {
 	add("GET", "snapshot", false, "User-independent organization metadata; no account memberships or authorization decisions.", "teams", "teams/mine", "teams/{team}", "teams/{team}/projects", "teams/{team}/projects/{project}/environments", "projects", "environments")
 	add("GET", "snapshot", false, "Captured role metadata, never permission to perform an action.", "auth/roles")
 	add("GET", "snapshot", false, "Redacted job history. Active means pending or running at snapshot time, not live progress.", "jobs", "jobs/active", "jobs/{job_id}")
+	add("GET", "snapshot", false, "Recorded delivery state, attempts and timestamps only. No channel details, message, error, send, retry or sweep.", "notifications/deliveries")
+	add("GET", "reference", false, "Bundled upstream changelog, newest first. No live version or update check.", "system/changelog")
+	add("GET", "reference", false, "Exact bundled version only. Other versions are unavailable; no release URL or network lookup.", "system/release-notes")
 	add("GET", "reference", false, "4.3 display metadata; does not enable deployers or role changes.", "apps/types", "teams/roles")
 	add("GET", "viewer", true, "Viewer capabilities only; no production sign-in configuration.", "auth/oidc/providers", "auth/sign-in/appearance", "auth/session")
 	add("POST", "viewer", true, "Issue a memory-only browser session using the separate viewer token. No account or MFA sign-in.", "auth/login")
@@ -62,6 +65,7 @@ func parse(data []byte) object {
 // application capabilities into the read-only viewer's OpenAPI.
 func narrowSchemas(doc object) {
 	schemas := doc["components"].(object)["schemas"].(object)
+	historySchemas(schemas)
 	schemas["LoginRequest"] = object{
 		"type": "object", "properties": object{
 			"token":  object{"type": "string", "maxLength": 512, "writeOnly": true},
@@ -143,6 +147,7 @@ func render(data []byte) (schema, ledger []byte) {
 			responses := op["responses"].(object)
 			delete(responses, "422")
 			responses["default"] = object{"description": "Request refused", "content": object{"application/json": object{"schema": object{"$ref": "#/components/schemas/ErrorResponse"}}}}
+			historyOperation(path, op)
 			if path == "/api/auth/logout" {
 				op["parameters"] = []object{{"in": "header", "name": "X-Noust-CSRF", "description": "Required for a session, including one presented as Bearer.", "schema": object{"type": "string"}}}
 			}
