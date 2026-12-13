@@ -22,7 +22,7 @@ import (
 
 // Only the test setup ever uses a write-capable connection. End the fixture
 // transaction and close that connection before handing the file to Open.
-func testSnapshot(t *testing.T, modify func(*sql.DB)) string {
+func testSnapshot(t testing.TB, modify func(*sql.DB)) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "state.db")
 	if err := os.WriteFile(path, nil, 0600); err != nil {
@@ -50,7 +50,7 @@ func testSnapshot(t *testing.T, modify func(*sql.DB)) string {
 	return path
 }
 
-func openSnapshot(t *testing.T, path string) *Store {
+func openSnapshot(t testing.TB, path string) *Store {
 	t.Helper()
 	s, err := Open(path)
 	if err != nil {
