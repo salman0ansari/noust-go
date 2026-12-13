@@ -1,0 +1,114 @@
+{
+  "types": [
+    {
+      "type": "dotnet",
+      "name": ".NET (ASP.NET Core)",
+      "default_port": 5000
+    },
+    {
+      "type": "angular",
+      "name": "Angular",
+      "default_port": 3000
+    },
+    {
+      "type": "astro",
+      "name": "Astro",
+      "default_port": 3000
+    },
+    {
+      "type": "container",
+      "name": "Container",
+      "default_port": 8080
+    },
+    {
+      "type": "deno",
+      "name": "Deno",
+      "default_port": 8000
+    },
+    {
+      "type": "docker-compose",
+      "name": "Docker Compose",
+      "default_port": 3000
+    },
+    {
+      "type": "elixir",
+      "name": "Elixir (Phoenix)",
+      "default_port": 4000
+    },
+    {
+      "type": "go",
+      "name": "Go",
+      "default_port": 8080
+    },
+    {
+      "type": "java",
+      "name": "Java / Kotlin (Maven, Gradle)",
+      "default_port": 8080
+    },
+    {
+      "type": "monorepo",
+      "name": "Monorepo (Turborepo/pnpm)",
+      "default_port": 3000
+    },
+    {
+      "type": "nextjs",
+      "name": "Next.js",
+      "default_port": 3000
+    },
+    {
+      "type": "nodejs",
+      "name": "Node.js",
+      "default_port": 3000
+    },
+    {
+      "type": "nuxt",
+      "name": "Nuxt",
+      "default_port": 3000
+    },
+    {
+      "type": "php-fpm",
+      "name": "PHP (PHP-FPM)",
+      "default_port": 80
+    },
+    {
+      "type": "python",
+      "name": "Python (Django/Flask/FastAPI)",
+      "default_port": 8000
+    },
+    {
+      "type": "remix",
+      "name": "Remix / React Router",
+      "default_port": 3000
+    },
+    {
+      "type": "ruby",
+      "name": "Ruby (Rails/Rack)",
+      "default_port": 3000
+    },
+    {
+      "type": "rust",
+      "name": "Rust",
+      "default_port": 8080
+    },
+    {
+      "type": "static",
+      "name": "Static Site",
+      "default_port": 80
+    },
+    {
+      "type": "sveltekit",
+      "name": "SvelteKit",
+      "default_port": 3000
+    },
+    {
+      "type": "vite",
+      "name": "Vite (React/Vue/Svelte)",
+      "default_port": 5173
+    },
+    {
+      "type": "auto",
+      "name": "Auto-detect",
+      "default_port": 3000
+    }
+  ]
+}
