@@ -15,7 +15,7 @@ import (
 	"strings"
 )
 
-const Usage = schemaCheckUsage + `  noust-go snapshot rehearse --from /absolute/snapshot.db --sha256 SHA
+const Usage = schemaCheckUsage + trialUsage + `  noust-go snapshot rehearse --from /absolute/snapshot.db --sha256 SHA
   noust-go snapshot demo --root NEW [--profile static]
   noust-go snapshot init --root ROOT --from /absolute/snapshot.db --sha256 SHA
   noust-go snapshot status --root ROOT
@@ -26,7 +26,8 @@ const Usage = schemaCheckUsage + `  noust-go snapshot rehearse --from /absolute/
 const help = Usage + `
 Use an ordinary Linux account. schema-check builds and checks the reference
 schema in private memory only. It never reads or writes a database file.
-demo starts from built-in fictional teams.
+trial uses a separate fresh memory store to register one synthetic .test
+app and primary name. No changes survive. demo uses fictional teams on disk.
 Other commands use a closed, disposable copy only.
 rehearse checks a pinned standalone schema 16–18 copy in memory and
 discards the result. It never creates a workspace or installs an upgrade.
@@ -166,6 +167,9 @@ func Run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	}
 	if args[0] == "schema-check" {
 		return schemaCheck(ctx, args[1:], out, stderr)
+	}
+	if args[0] == "trial" {
+		return registrationTrial(ctx, args[1:], out, stderr)
 	}
 	if args[0] == "rehearse" {
 		if len(args) == 5 {

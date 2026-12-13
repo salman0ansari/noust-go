@@ -38,6 +38,18 @@ memory. This takes no input and discards the result. It verifies the
 183 application tables and seed metadata, not an existing database,
 installer or server behavior.
 
+## Rehearse a complete registration in memory
+
+```sh
+"$bin" snapshot trial --team default --project shop --environment staging --domain shop.example.test
+```
+
+[Exercise the canonical owner and app tables](go-owner-trial.md) using
+one new project, its Production label, a staging label, one static app
+and its primary domain. The command verifies the joined rows and discards
+the entire database before returning. It needs no project files, account
+or data directory, and it does not deploy or serve the app.
+
 ## Try projects without a database import
 
 [Create and undo a synthetic project](go-project-rehearsal.md) with

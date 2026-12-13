@@ -53,7 +53,13 @@ const (
 // Check creates, checks and closes one unshared SQLite :memory: connection.
 // Nothing is installed or returned for further use. Driver errors, including
 // SQLite being unavailable in a non-cgo build, never expose SQL or row data.
-func Check(ctx context.Context) (result Report, err error) {
+func Check(ctx context.Context) (Report, error) {
+	return checkedMemory(ctx, nil)
+}
+
+// The optional internal trial runs only after the canonical bootstrap
+// commits. Only aggregate output survives closing this private connection.
+func checkedMemory(ctx context.Context, trial func(*sql.Conn) error) (result Report, err error) {
 	if ctx == nil {
 		return Report{}, ErrCheck
 	}
@@ -86,7 +92,14 @@ func Check(ctx context.Context) (result Report, err error) {
 	if _, err := c.ExecContext(ctx, "PRAGMA temp_store=MEMORY"); err != nil {
 		return Report{}, ErrCheck
 	}
-	return check(ctx, c)
+	result, err = check(ctx, c)
+	if err != nil || ctx.Err() != nil {
+		return Report{}, ErrCheck
+	}
+	if trial != nil && (trial(c) != nil || !autoCommit(c, true)) {
+		return Report{}, ErrCheck
+	}
+	return result, nil
 }
 
 // check has no exported connection-taking counterpart. The explicit

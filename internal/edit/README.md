@@ -10,8 +10,10 @@ against a live server. Never load the edited result back into production.
 This page covers **imports**. [Check the fresh schema](../../docs/go-fresh-schema.md)
 without opening a database file. For a separate workflow that needs no input
 database, use the [synthetic owner demo](../../docs/go-project-rehearsal.md).
-Only a fresh demo can create projects or environments. A demo does not accept
-team changes, application tags or implicit owner flags.
+Only a fresh demo can retain created projects or environments on disk.
+A demo does not accept team changes, application tags or implicit owner
+flags. To try a static registration against a full fresh database without
+saving anything, use [snapshot trial](../../docs/go-owner-trial.md).
 
 ## Rehearse and undo
 

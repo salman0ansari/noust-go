@@ -11,6 +11,12 @@ migrate older versions, configure login or prove that each operation behaves
 like Python. It is separate from the intentionally smaller `NOS1` and `NSS1`
 fixtures and the sealed edit demo. It cannot resume or export any of them.
 
+For a separate workflow, [snapshot trial](../../docs/go-owner-trial.md)
+verifies a new private database in exactly the same way, then makes a
+synthetic registration in a second transaction. Both the fresh seeds
+and the trial data disappear before the command returns. The original
+`Check` function performs no registration.
+
 ## What is checked
 
 | Fresh SQLite catalogue | Count |
