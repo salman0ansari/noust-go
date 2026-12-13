@@ -1,0 +1,13 @@
+{
+  "Source": "7dc982b8e1c8e5a472e2a0d538187e491637cc4e",
+  "Traces": [
+    {"Name": "absolute", "Steps": [{"Second": 60, "Action": "rotate", "Index": 0, "Python": true}, {"Second": 120, "Action": "rotate", "Index": 1, "Python": true}, {"Second": 180, "Action": "rotate", "Index": 2, "Python": true}, {"Second": 210, "Action": "use", "Index": 3, "Python": true}, {"Second": 239, "Action": "use", "Index": 3, "Python": true}, {"Second": 240, "Action": "use", "Index": 3, "Python": false}]},
+    {"Name": "window", "Steps": [{"Second": 40, "Action": "use", "Index": 0, "Python": true}, {"Second": 100, "Action": "use", "Index": 0, "Python": true}, {"Second": 119, "Action": "use", "Index": 0, "Python": true}, {"Second": 120, "Action": "use", "Index": 0, "Python": false}]},
+    {"Name": "throttle", "Steps": [{"Second": 29, "Action": "use", "Index": 0, "Python": true}, {"Second": 91, "Action": "use", "Index": 0, "Python": false}]},
+    {"Name": "activity", "Steps": [{"Second": 30, "Action": "use", "Index": 0, "Python": true}, {"Second": 119, "Action": "use", "Index": 0, "Python": true}]},
+    {"Name": "idle-boundary", "Steps": [{"Second": 90, "Action": "use", "Index": 0, "Python": true}]},
+    {"Name": "renewal", "Steps": [{"Second": 59, "Action": "rotate", "Index": 0, "Python": false}, {"Second": 60, "Action": "rotate", "Index": 0, "Python": true}, {"Second": 61, "Action": "use", "Index": 0, "Python": true}, {"Second": 62, "Action": "use", "Index": 1, "Python": true}, {"Second": 90, "Action": "use", "Index": 0, "Python": false}, {"Second": 92, "Action": "use", "Index": 1, "Python": true}]},
+    {"Name": "family-logout", "Steps": [{"Second": 60, "Action": "rotate", "Index": 0, "Python": true}, {"Second": 120, "Action": "rotate", "Index": 1, "Python": true}, {"Second": 121, "Action": "revoke", "Index": 0, "Python": true}, {"Second": 122, "Action": "use", "Index": 2, "Python": false}, {"Second": 123, "Action": "use", "Index": 1, "Python": false}]},
+    {"Name": "direct-logout", "Steps": [{"Second": 1, "Action": "use", "Index": 0, "Python": true}, {"Second": 2, "Action": "revoke", "Index": 0, "Python": true}, {"Second": 3, "Action": "use", "Index": 0, "Python": false}]}
+  ]
+}

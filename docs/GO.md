@@ -260,6 +260,10 @@ load an environment file, resolve providers or apply changes.
 
 ## Components still under test
 
+Run the [scoped-session lab](go-scoped-session.md) to verify in-memory
+expiry, renewal, revocation and rechecking of a synthetic authorization
+before a simulated action. This is not a user login or viewer change.
+
 Run the [service lifecycle lab](go-service-lifecycle.md) to exercise
 scoped role checks, refusal handling and recovery after a lost reply.
 Its controller consumes only scripted observations; there is no host
