@@ -10,6 +10,6 @@ import (
 	"github.com/salman0ansari/noust-go/internal/state"
 )
 
-func serviceSnapshot() (*state.Store, error) {
-	return nil, errors.New("recorded service inventory requires Linux")
+func ownedSnapshot() (*state.Store, error) {
+	return nil, errors.New("this owner-private report requires Linux")
 }

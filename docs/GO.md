@@ -164,6 +164,15 @@ This Linux-only report requires owner-private 0700 copy and state directories
 and a single-link 0400 or 0600 backup. Empty means no matching linked
 records, not no running services. There is no live probe or service action.
 
+## Recorded restore drills
+
+[`backup drills DOMAIN --limit 10 --json`](go-recorded-backup-drills.md) shows
+saved results for a single primary domain from the same kind of private
+Linux copy. A previously used domain may include results from an earlier
+owner. The newest recorded success is chosen by row ID across the entire
+domain history, even outside the requested page. This does not run a drill,
+inspect a backup, check recovery or read scheduling settings.
+
 ## Recorded one-time tasks
 
 Use `noust-go cron history` to inspect **completed one-time tasks** in the

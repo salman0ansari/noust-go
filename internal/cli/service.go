@@ -10,10 +10,10 @@ import (
 )
 
 // RequiresOwnedSnapshot lets the entry point apply extra ownership checks
-// to this report, including when global flags precede the command name.
+// to both sensitive reports, even when global flags precede the command.
 func RequiresOwnedSnapshot(args []string) bool {
 	c, _ := identify(args)
-	return c.name == "service"
+	return c.name == "service" || c.name == "drills"
 }
 
 func (c *command) serviceOption(key, value string) error {

@@ -27,6 +27,9 @@ inspect-local reports counts; no files are written. stage-local writes a new
 site only under /tmp/.../noust-restore-<nonce>/site in a fresh, empty, owned
 0700 parent. Nothing is activated, served or executed. Linux amd64/arm64
 staging only. Use synthetic .test inputs, never a production backup.
+
+For recorded domain history, see 'noust-go backup drills --help'.
+That separate command never opens an archive or runs a drill.
 `
 
 type cliRequest struct {

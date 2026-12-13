@@ -22,6 +22,7 @@ const Usage string = `  noust-go list [--team T] [--project P] [--env E] [--tag 
   noust-go status DOMAIN [--json]                                        (info)
   noust-go domain list APP [--json]                            (snapshot names only)
   noust-go service list --snapshot --app APP [--status S] [--enabled yes|no] [--json]
+  noust-go backup drills DOMAIN [--limit N] [--json]               (recorded results only)
   noust-go team list [--json]
   noust-go project list [--team T] [--json]
   noust-go environment list [--team T] [--project P] [--json]
@@ -37,6 +38,9 @@ Domain list shows up to 2048 names per app, including disabled names.
 Larger inventories are refused. No live DNS, routing or certificate checks.
 Service list requires a closed owner-private Linux copy. Saved status: active,
 inactive or failed. No live health checks, service commands or global list.
+The backup drills command requires one primary domain and a closed owner-private Linux copy.
+History follows the domain, not past owners. Newest IDs first; 1-100 rows
+(default 10). No drill, backup access, recovery check or scheduler lookup.
 History is a Go-only deployment view. Limit: 1-200 (default 50); before-id
 is exclusive. Status: queued, running, success, failed, rolled_back.
 Trigger: cli, panel, webhook. No --open, remote commands or changes.
@@ -50,6 +54,7 @@ type command struct {
 	apps        state.AppFilter
 	deployments state.DeploymentFilter
 	cronLimit   int
+	drills      drillQuery
 	service     state.ServiceFilter
 	snapshot    bool
 }
@@ -82,6 +87,11 @@ func identify(args []string) (command, []string) {
 		return c, nil
 	}
 	switch args[0] {
+	case "backup":
+		if len(args) > 1 && args[1] == "drills" {
+			c.name = "drills"
+			return c, args[2:]
+		}
 	case "list", "ls":
 		c.name = "list"
 	case "status", "info":
@@ -108,6 +118,8 @@ func NeedsSnapshot(args []string) bool {
 func parse(args []string) (command, error) {
 	c, args := identify(args)
 	switch c.name {
+	case "drills":
+		return c.parseDrills(args)
 	case "":
 		return c, errUsage
 	case "team", "project", "environment", "cron", "domain", "service":
@@ -284,6 +296,8 @@ func Run(ctx context.Context, db *state.Store, args []string, out, stderr io.Wri
 		data, table, err = listDomains(ctx, db, c.deployments.Domain)
 	case c.name == "service":
 		data, table, err = recordedServices(ctx, db, c.service)
+	case c.name == "drills":
+		data, table, err = recordedDrills(ctx, db, c.drills)
 	case c.name == "history":
 		data, table, err = history(ctx, db, c.deployments)
 	case c.name == "cron":

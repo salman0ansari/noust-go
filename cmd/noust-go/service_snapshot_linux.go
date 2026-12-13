@@ -52,7 +52,8 @@ func serviceFiles(dir string) ([3]os.FileInfo, error) {
 	return files, nil
 }
 
-func serviceSnapshot() (*state.Store, error) {
+// ownedSnapshot is shared by recorded services and domain drill history.
+func ownedSnapshot() (*state.Store, error) {
 	dir := os.Getenv("NOUST_DATA_DIR")
 	before, err := serviceFiles(dir)
 	if err != nil {

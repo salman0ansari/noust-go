@@ -83,7 +83,9 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 		}
 		return runSite(ctx, args[1:], out, stderr)
 	}
-	if args[0] == "backup" {
+	// "drills" reads SQLite like the other inventory commands. Keep the
+	// archive parser and stdin out of that path, even on malformed queries.
+	if args[0] == "backup" && !cli.Handles(args) {
 		return backupgo.Run(ctx, args[1:], os.Stdin, out, stderr)
 	}
 	if args[0] == "release" {
@@ -98,7 +100,7 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 		}
 		open := snapshot
 		if cli.RequiresOwnedSnapshot(args) {
-			open = serviceSnapshot
+			open = ownedSnapshot
 		}
 		db, err := open()
 		if err != nil {

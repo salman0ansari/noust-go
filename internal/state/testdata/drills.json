@@ -1,0 +1,98 @@
+{
+  "source": "7dc982b8e1c8e5a472e2a0d538187e491637cc4e",
+  "cases": [
+    {
+      "limit": 10,
+      "history": {
+        "domain": "app.example.test",
+        "items": [
+          {
+            "id": 5,
+            "domain": "app.example.test",
+            "trigger": "manual",
+            "started_at": "2026-01-03T03:01:00+00:00",
+            "finished_at": "2026-01-03T03:01:01+00:00",
+            "recorded_ok": false,
+            "duration_seconds": 1.0
+          },
+          {
+            "id": 4,
+            "domain": "app.example.test",
+            "trigger": "schedule",
+            "started_at": "2026-01-03T02:59:58+00:00",
+            "finished_at": "2026-01-03T03:00:05+00:00",
+            "recorded_ok": true,
+            "duration_seconds": 7.0
+          },
+          {
+            "id": 2,
+            "domain": "app.example.test",
+            "trigger": "schedule",
+            "started_at": "2026-01-02T10:00:08+00:00",
+            "finished_at": "2026-01-02T10:00:07+00:00",
+            "recorded_ok": false,
+            "duration_seconds": 0.0
+          },
+          {
+            "id": 1,
+            "domain": "app.example.test",
+            "trigger": "manual",
+            "started_at": "2026-01-08T00:00:00+00:00",
+            "finished_at": "2026-01-08T00:00:06+00:00",
+            "recorded_ok": true,
+            "duration_seconds": 6.0
+          }
+        ],
+        "last_ok_id": 4,
+        "last_ok_at": "2026-01-03T03:00:05+00:00"
+      }
+    },
+    {
+      "limit": 1,
+      "history": {
+        "domain": "app.example.test",
+        "items": [
+          {
+            "id": 5,
+            "domain": "app.example.test",
+            "trigger": "manual",
+            "started_at": "2026-01-03T03:01:00+00:00",
+            "finished_at": "2026-01-03T03:01:01+00:00",
+            "recorded_ok": false,
+            "duration_seconds": 1.0
+          }
+        ],
+        "last_ok_id": 4,
+        "last_ok_at": "2026-01-03T03:00:05+00:00"
+      }
+    },
+    {
+      "limit": 10,
+      "history": {
+        "domain": "other.example.test",
+        "items": [
+          {
+            "id": 3,
+            "domain": "other.example.test",
+            "trigger": "manual",
+            "started_at": "2026-01-02T10:00:10+00:00",
+            "finished_at": "2026-01-02T10:00:10+00:00",
+            "recorded_ok": false,
+            "duration_seconds": 0.0
+          }
+        ],
+        "last_ok_id": null,
+        "last_ok_at": null
+      }
+    },
+    {
+      "limit": 10,
+      "history": {
+        "domain": "idle.example.test",
+        "items": [],
+        "last_ok_id": null,
+        "last_ok_at": null
+      }
+    }
+  ]
+}
