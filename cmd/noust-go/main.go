@@ -87,7 +87,11 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 		if !cli.NeedsSnapshot(args) {
 			return cli.Run(ctx, nil, args, out, stderr)
 		}
-		db, err := snapshot()
+		open := snapshot
+		if cli.RequiresOwnedSnapshot(args) {
+			open = serviceSnapshot
+		}
+		db, err := open()
 		if err != nil {
 			fmt.Fprintln(stderr, err)
 			return 1

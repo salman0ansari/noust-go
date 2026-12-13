@@ -118,6 +118,15 @@ registration. It does not expose ports, providers, registration details or
 the other live fields of Python's full report. No corresponding HTTP route
 or change to a domain is enabled.
 
+## Recorded application services
+
+[`service list --snapshot --app APP`](go-recorded-services.md) lists saved
+names, enabled flags and statuses for one fully scoped application. Filter
+by `--status active|inactive|failed` and `--enabled yes|no`, or add `--json`.
+This Linux-only report requires owner-private 0700 copy and state directories
+and a single-link 0400 or 0600 backup. Empty means no matching linked
+records, not no running services. There is no live probe or service action.
+
 ## Recorded one-time tasks
 
 Use `noust-go cron history` to inspect **completed one-time tasks** in the

@@ -21,6 +21,7 @@ import (
 const Usage string = `  noust-go list [--team T] [--project P] [--env E] [--tag TAG] [--json]  (ls)
   noust-go status DOMAIN [--json]                                        (info)
   noust-go domain list APP [--json]                            (snapshot names only)
+  noust-go service list --snapshot --app APP [--status S] [--enabled yes|no] [--json]
   noust-go team list [--json]
   noust-go project list [--team T] [--json]
   noust-go environment list [--team T] [--project P] [--json]
@@ -34,6 +35,8 @@ List reports Static or Unknown, never a live probe. Status shows the stored
 deploy-time value, not current health. Unavailable live fields are null.
 Domain list shows up to 2048 names per app, including disabled names.
 Larger inventories are refused. No live DNS, routing or certificate checks.
+Service list requires a closed owner-private Linux copy. Saved status: active,
+inactive or failed. No live health checks, service commands or global list.
 History is a Go-only deployment view. Limit: 1-200 (default 50); before-id
 is exclusive. Status: queued, running, success, failed, rolled_back.
 Trigger: cli, panel, webhook. No --open, remote commands or changes.
@@ -47,6 +50,8 @@ type command struct {
 	apps        state.AppFilter
 	deployments state.DeploymentFilter
 	cronLimit   int
+	service     state.ServiceFilter
+	snapshot    bool
 }
 
 var (
@@ -81,7 +86,7 @@ func identify(args []string) (command, []string) {
 		c.name = "list"
 	case "status", "info":
 		c.name = "status"
-	case "team", "project", "environment", "history", "cron", "domain":
+	case "team", "project", "environment", "history", "cron", "domain", "service":
 		c.name = args[0]
 	}
 	return c, args[1:]
@@ -105,7 +110,7 @@ func parse(args []string) (command, error) {
 	switch c.name {
 	case "":
 		return c, errUsage
-	case "team", "project", "environment", "cron", "domain":
+	case "team", "project", "environment", "cron", "domain", "service":
 		if len(args) == 0 {
 			return c, errUsage
 		}
@@ -136,6 +141,11 @@ func parse(args []string) (command, error) {
 				c.help = true
 				return c, nil
 			case c.global(arg):
+			case arg == "--snapshot" && c.name == "service":
+				if c.snapshot {
+					return c, errUsage
+				}
+				c.snapshot = true
 			default:
 				key, val, hasValue := strings.Cut(arg, "=")
 				if !hasValue {
@@ -163,6 +173,9 @@ func parse(args []string) (command, error) {
 		}
 		c.deployments.Domain = domain
 	}
+	if c.name == "service" && (!c.snapshot || c.service.Domain == "") {
+		return c, errUsage
+	}
 	if (c.name == "status" || c.name == "domain") && c.deployments.Domain == "" {
 		return c, errUsage
 	}
@@ -170,6 +183,9 @@ func parse(args []string) (command, error) {
 }
 
 func (c *command) option(key, value string) error {
+	if c.name == "service" {
+		return c.serviceOption(key, value)
+	}
 	if c.name == "cron" {
 		n, err := strconv.Atoi(value)
 		if key != "--limit" || c.cronLimit != 0 || err != nil || n <= 0 || n > state.MaxCronHistoryLimit {
@@ -266,6 +282,8 @@ func Run(ctx context.Context, db *state.Store, args []string, out, stderr io.Wri
 		data, table, err = status(ctx, db, c.deployments.Domain)
 	case c.name == "domain":
 		data, table, err = listDomains(ctx, db, c.deployments.Domain)
+	case c.name == "service":
+		data, table, err = recordedServices(ctx, db, c.service)
 	case c.name == "history":
 		data, table, err = history(ctx, db, c.deployments)
 	case c.name == "cron":
