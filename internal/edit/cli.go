@@ -17,6 +17,7 @@ import (
 
 const Usage = schemaCheckUsage + trialUsage + moveTrialUsage + `  noust-go snapshot rehearse --from /absolute/snapshot.db --sha256 SHA
   noust-go snapshot upgrade-copy --root ABSENT --from /absolute/snapshot.db --sha256 SHA
+                  [--profile synthetic-v17-owners]
   noust-go snapshot demo --root NEW [--profile static]
   noust-go snapshot init --root ROOT --from /absolute/snapshot.db --sha256 SHA
   noust-go snapshot status --root ROOT
@@ -33,8 +34,10 @@ the move. Neither saves data. demo uses fictional teams on disk.
 Other commands use a closed, disposable copy only.
 rehearse checks a pinned standalone schema 16–18 copy in memory and
 discards the result. It never creates a workspace or installs an upgrade.
-upgrade-copy creates a sealed v18 SQLite copy from one pinned v15, v16
-or v17 synthetic fixture. It never migrates a real database or installs an upgrade.
+upgrade-copy creates a sealed v18 SQLite copy from a pinned v15, v16
+or v17 synthetic fixture. The separate trailing profile permits bounded
+trusted v17 owner-only copies (0400, at most 8 MiB). No live database
+or installation.
 Use a private 0700 directory, a 0400 or 0600 snapshot.db, no sidecars,
 no journal in WAL mode, and at most 32 MiB. Imports require v18.
 ROOT must be an absolute new path in an owner-private directory.
@@ -192,8 +195,9 @@ func Run(ctx context.Context, args []string, out, stderr io.Writer) int {
 		return 2
 	}
 	if args[0] == "upgrade-copy" {
-		if root, source, pin, ok := parseUpgradeCopy(args[1:]); ok {
-			return upgradeCopyCLI(ctx, root, source, pin, out, stderr)
+		options, owners := upgradeCopyOptions(args[1:])
+		if root, source, pin, ok := parseUpgradeCopy(options); ok {
+			return upgradeCopyCLI(ctx, root, source, pin, owners, out, stderr)
 		}
 		fmt.Fprintln(stderr, "Use 'noust-go snapshot upgrade-copy --root ABSENT --from /absolute/snapshot.db --sha256 SHA'.")
 		return 2
@@ -241,4 +245,13 @@ func parseUpgradeCopy(args []string) (root, source, pin string, ok bool) {
 	}
 	ok = filepath.Dir(root) == filepath.Dir(source) && root != source && !strings.HasPrefix(filepath.Base(root), ".")
 	return
+}
+
+// The default parser still admits only its three option pairs. The one
+// explicit profile may be supplied exactly once, as the trailing pair.
+func upgradeCopyOptions(args []string) (options []string, ownerProfile bool) {
+	if len(args) == 8 && args[6] == "--profile" && args[7] == "synthetic-v17-owners" {
+		return args[:6], true
+	}
+	return args, false
 }

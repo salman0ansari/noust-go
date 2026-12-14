@@ -42,8 +42,8 @@ type upgradeCopyReport struct {
 	SHA256       string `json:"sha256"`
 }
 
-func upgradeCopyCLI(ctx context.Context, root, source, pin string, out, stderr io.Writer) int {
-	result, err := upgradeCopy(ctx, root, source, pin, nil)
+func upgradeCopyCLI(ctx context.Context, root, source, pin string, owners bool, out, stderr io.Writer) int {
+	result, err := upgradeCopyWithProfile(ctx, root, source, pin, owners, nil)
 	if err == nil {
 		if json.NewEncoder(out).Encode(result) == nil {
 			return 0
@@ -64,6 +64,10 @@ func upgradeCopyCLI(ctx context.Context, root, source, pin string, out, stderr i
 // upgradeCopy creates an all-new, sibling output for an exact lab fixture.
 // The optional observer belongs only to in-package tests, never CLI or env.
 func upgradeCopy(ctx context.Context, root, source, pin string, observe func(string) error) (upgradeCopyReport, error) {
+	return upgradeCopyWithProfile(ctx, root, source, pin, false, observe)
+}
+
+func upgradeCopyWithProfile(ctx context.Context, root, source, pin string, owners bool, observe func(string) error) (upgradeCopyReport, error) {
 	empty := upgradeCopyReport{}
 	if err := ctx.Err(); err != nil {
 		return empty, err
@@ -72,10 +76,13 @@ func upgradeCopy(ctx context.Context, root, source, pin string, observe func(str
 		filepath.Dir(root) != filepath.Dir(source) || root == source || strings.HasPrefix(filepath.Base(root), ".") {
 		return empty, errPath
 	}
-	// Decline unknown pins before opening anything at the supplied path.
-	from := upgrade.CopyFixtureVersion(pin)
-	if from == 0 {
-		return empty, errCopySource
+	// The default path still declines unknown pins before touching disk.
+	from := 17
+	if !owners {
+		from = upgrade.CopyFixtureVersion(pin)
+		if from == 0 {
+			return empty, errCopySource
+		}
 	}
 	parent, err := openCopyParent(root)
 	if err != nil {
@@ -90,12 +97,18 @@ func upgradeCopy(ctx context.Context, root, source, pin string, observe func(str
 		return empty, errCopyExists
 	}
 	original := &bytes.Buffer{}
-	sourceInfo, err := readCopySource(ctx, parent, pin, original)
+	sourceInfo, err := readCopySource(ctx, parent, pin, owners, original)
 	defer func() { clear(original.Bytes()) }()
 	if err != nil {
 		return empty, err
 	}
-	upgraded, err := upgrade.MakeFixtureCopy(ctx, original.Bytes())
+	var upgraded []byte
+	var ownerProof upgrade.OwnerCopyProof
+	if owners {
+		upgraded, ownerProof, err = upgrade.MakeSyntheticV17OwnerCopy(ctx, original.Bytes(), pin)
+	} else {
+		upgraded, err = upgrade.MakeFixtureCopy(ctx, original.Bytes())
+	}
 	if err != nil {
 		return empty, copyError(ctx, errCopyVerify)
 	}
@@ -155,7 +168,9 @@ func upgradeCopy(ctx context.Context, root, source, pin string, observe func(str
 		return empty, err
 	}
 	verify := upgrade.VerifyFixtureCopy
-	if from == 15 {
+	if owners {
+		verify = ownerProof.Verify
+	} else if from == 15 {
 		verify = upgrade.VerifyV15FixtureCopy
 	}
 	if err := verifyPreparedCopy(ctx, staged, outputDir, markerFile, outputFile, seal, sha, func(b []byte) error {
@@ -175,7 +190,9 @@ func upgradeCopy(ctx context.Context, root, source, pin string, observe func(str
 		return empty, errCopyVerify
 	}
 	inventoryOK := false
-	if from == 15 {
+	if owners {
+		inventoryOK = verifyOwnerCopyInventory(ctx, store, ownerProof)
+	} else if from == 15 {
 		inventoryOK = verifyV15CopyInventory(ctx, store)
 	} else {
 		_, err := store.GetApp(ctx, upgrade.CopyFixtureDomain)
@@ -197,7 +214,7 @@ func upgradeCopy(ctx context.Context, root, source, pin string, observe func(str
 	// same-UID uncooperative concurrent writer is outside this interface's
 	// trust model; the pinned fixture, descriptors and no-replace still
 	// prevent replacing user data or running SQL from other inputs.
-	finalSource, err := readCopySource(ctx, parent, pin, io.Discard)
+	finalSource, err := readCopySource(ctx, parent, pin, owners, io.Discard)
 	if err != nil {
 		return empty, err
 	}
@@ -256,6 +273,36 @@ func verifyV15CopyInventory(ctx context.Context, store *state.Store) bool {
 	envs, err := store.ListEnvironments(ctx, "", "")
 	return err == nil && len(envs) == 1 && envs[0].ID == 1 && envs[0].ProjectID == 1 &&
 		envs[0].Team == "default" && envs[0].Project == "default" && envs[0].Slug == "production"
+}
+
+// The staged bytes already proved every owner value. The real native
+// inventory readers must independently see the same counts and no app.
+func verifyOwnerCopyInventory(ctx context.Context, store *state.Store, proof upgrade.OwnerCopyProof) bool {
+	apps, err := store.ListApps(ctx, state.AppFilter{})
+	if err != nil || apps.Total != 0 || len(apps.Apps) != 0 {
+		return false
+	}
+	nTeams, nProjects, nEnvs := proof.Counts()
+	teams, err := store.ListTeams(ctx)
+	if err != nil || len(teams) != nTeams {
+		return false
+	}
+	for _, team := range teams {
+		if team.Role != nil || team.CreatedBy != nil {
+			return false
+		}
+	}
+	projects, err := store.ListProjects(ctx, "")
+	if err != nil || len(projects) != nProjects {
+		return false
+	}
+	for _, project := range projects {
+		if project.CreatedBy != nil || len(project.Environments) < 1 {
+			return false
+		}
+	}
+	envs, err := store.ListEnvironments(ctx, "", "")
+	return err == nil && len(envs) == nEnvs
 }
 
 func copyError(ctx context.Context, fallback error) error {
@@ -398,7 +445,7 @@ func discardCopyFile(dir *os.File, name string, held *os.File) {
 	}
 }
 
-func readCopySource(ctx context.Context, parent *os.File, pin string, to io.Writer) (os.FileInfo, error) {
+func readCopySource(ctx context.Context, parent *os.File, pin string, owners bool, to io.Writer) (os.FileInfo, error) {
 	path := copyAt(parent, "snapshot.db")
 	p, err := parent.Stat()
 	a, err2 := os.Lstat(path)
@@ -406,7 +453,14 @@ func readCopySource(ctx context.Context, parent *os.File, pin string, to io.Writ
 		return nil, errPath
 	}
 	mode := a.Mode()
-	got, err := stream(ctx, path, mode, to)
+	limit := maxBytes
+	if owners {
+		if mode != 0400 {
+			return nil, errPath
+		}
+		limit = upgrade.MaxOwnerCopyBytes
+	}
+	got, err := streamBound(ctx, path, mode, limit, to)
 	if err != nil {
 		return nil, copyError(ctx, errPath)
 	}

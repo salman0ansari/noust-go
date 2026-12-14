@@ -109,12 +109,16 @@ func same(a, b os.FileInfo) bool {
 // with the name before and after reading. A digest is taken over all bytes,
 // never the on-disk pathname or a serialization of the database.
 func stream(ctx context.Context, path string, mode os.FileMode, out io.Writer) (string, error) {
+	return streamBound(ctx, path, mode, maxBytes, out)
+}
+
+func streamBound(ctx context.Context, path string, mode os.FileMode, limit int64, out io.Writer) (string, error) {
 	if ctx.Err() != nil {
 		return "", ctx.Err()
 	}
 	before, err := privateFile(path, mode)
-	if err != nil {
-		return "", err
+	if err != nil || before.Size() > limit {
+		return "", errPath
 	}
 	f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
 	if err != nil {
@@ -126,7 +130,7 @@ func stream(ctx context.Context, path string, mode os.FileMode, out io.Writer) (
 		return "", errPath
 	}
 	hash := sha256.New()
-	n, err := io.Copy(io.MultiWriter(hash, out), io.LimitReader(f, maxBytes+1))
+	n, err := io.Copy(io.MultiWriter(hash, out), io.LimitReader(f, limit+1))
 	if err != nil || n != before.Size() {
 		return "", errPublish
 	}

@@ -10,7 +10,7 @@ import (
 	"io"
 )
 
-func upgradeCopyCLI(_ context.Context, _, _, _ string, _, stderr io.Writer) int {
+func upgradeCopyCLI(_ context.Context, _, _, _ string, _ bool, _, stderr io.Writer) int {
 	fmt.Fprintln(stderr, "Upgrade-copy requires an ordinary Linux amd64 or arm64 account.")
 	return 1
 }

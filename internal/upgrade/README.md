@@ -175,7 +175,7 @@ The new root must not exist, and it must be a sibling of the closed
 sidecars, WAL images, another hash, and a previously used output root
 are refused. The input stays at its original path, mode, schema and byte
 digest. Do not supply a live database, real account backup, or any
-database other than these three exact synthetic fixtures. This command does not consult `NOUST_DATA_DIR`;
+database other than these three exact synthetic fixtures in default mode. This command does not consult `NOUST_DATA_DIR`;
 the read-only `list` example explicitly points there only after success.
 
 The only published files are the standalone `state/noust.db` and a
@@ -195,3 +195,54 @@ before retrying, and use a different absent output name. This is not a
 power-loss guarantee on unsupported filesystems or protection against
 another process with the same UID. There is no live upgrade, automatic
 adoption or in-place downgrade. The unchanged v15, v16 or v17 input is the prior copy.
+
+## Rebuild a trusted synthetic v17 owner-only copy
+
+`snapshot upgrade-copy` also accepts the trailing opt-in
+`--profile synthetic-v17-owners`. This is a separate profile, not a way
+to import, install, or upgrade a real database. Default mode still accepts
+only its three byte-pinned fixtures.
+
+Use a trusted, deliberately synthetic v17 rollback-mode SQLite image of
+at most 8 MiB, with the complete canonical catalogue (including automatic
+indexes) and ledger `[16,17]`. Place it as the same-owner 0400
+`snapshot.db` in a private 0700 parent and supply its lowercase SHA-256.
+As in default mode, the output sibling must not exist. The input cannot
+be a symlink, hardlink, active writer, WAL-mode database, or have sidecars.
+
+Admitted inputs have 1–4 teams, 1–12 projects and 1–24 environments.
+Every team owns at least one project, and every project has exactly one
+`production` / `Production` environment. Other slugs start with
+`fixture-` and have 1–32 lowercase ASCII alphanumeric/hyphen suffix
+characters, with alphanumeric ends. Other names start with `Fixture `,
+use ASCII letters, digits, spaces or hyphens, have alphanumeric suffix
+ends, and are at most 64 bytes. IDs are positive and capped at 1,000,000.
+Creator identities must be null, owner creation times must be finite
+REAL values in `[1740000000,1740003600)`, and sequences are restricted to
+the three owner tables. Every other table must be empty, including apps,
+accounts, roles, grants, settings and credential tables.
+
+For the bundled compact [test fixture](testdata/upgrade_profile_v17.md):
+
+```sh
+umask 077
+lab=$(mktemp -d)
+gzip -dc internal/upgrade/testdata/upgrade_profile_v17_compact.db.gz > "$lab/snapshot.db"
+chmod 0400 "$lab/snapshot.db"
+pin=8ac1b841e89d2500558ac7c0b15769f0ab39aadc10b3850b57c31ae1d60690e3
+"$bin" snapshot upgrade-copy --root "$lab/v18" --from "$lab/snapshot.db"   --sha256 "$pin" --profile synthetic-v17-owners
+```
+
+The source is read only in a restricted private SQLite connection. The
+writable working database is rebuilt from reviewed DDL, using only the
+typed allowed rows, original ledger times and owner sequence numbers.
+Unallocated source pages, deleted bytes and unrelated rows are not
+copied. The fixed v18 transaction then applies. The sealed copy is
+reopened and checked again for the whole v18 catalogue, exact owner graph,
+empty app inventory and SQLite integrity. Both source and result are
+pinned by the same six-field output report used by default mode.
+
+SQLite still has to parse the supplied file's metadata. This is not a
+sandbox for arbitrary uploads or a general-purpose data sanitizer: the
+input must be trusted and intentionally constructed for this profile.
+No live state is adopted, modified or installed.

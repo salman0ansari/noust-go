@@ -329,6 +329,10 @@ fixture into a new sealed v18 SQLite copy](../internal/upgrade/README.md#write-a
 It is a separate offline command with an exact fixture digest allowlist,
 not a general upgrade path. The original remains byte-for-byte intact.
 
+A separate [synthetic v17 ownership-only profile](../internal/upgrade/README.md#rebuild-a-trusted-synthetic-v17-owner-only-copy)
+rebuilds a verified owner graph from trusted typed rows. It never migrates
+a real app, account, or live database.
+
 ## Static test backups
 
 [Inspect or stage a private test archive](go-backup-local.md). The native
