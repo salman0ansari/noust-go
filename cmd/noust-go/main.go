@@ -35,7 +35,7 @@ import (
 
 const usage = `noust-go · unprivileged Noust 4.3 snapshot tools
 
-` + cli.Usage + "\n" + recipeUsage + "\n" + workspaceUsage + "\n" + manifestUsage + "\n" + edit.Usage + "\n" + release.Usage + releaseServeUsage + releaseReloadUsage + "\n" + backupgo.Usage + "\n" + siteUsage + "\n" + databaseUsage + "\n" + variablesUsage + `
+` + cli.Usage + "\n" + recipeUsage + "\n" + workspaceUsage + "\n" + manifestUsage + "\n" + edit.Usage + "\n" + release.Usage + releaseServeUsage + releaseReloadUsage + releaseSupervisorUsage + "\n" + backupgo.Usage + "\n" + siteUsage + "\n" + databaseUsage + "\n" + variablesUsage + `
   noust-go web token --new                      output a new, dedicated viewer token
   noust-go web start --token-file PATH          read-only console, 127.0.0.1:8080
                     [--host 127.0.0.1|::1] [--port PORT]
@@ -100,6 +100,9 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 		return backupgo.Run(ctx, args[1:], os.Stdin, out, stderr)
 	}
 	if args[0] == "release" {
+		if len(args) > 1 && args[1] == "supervise-local" {
+			return runReleaseSupervise(ctx, args[2:], out, stderr)
+		}
 		if len(args) > 1 && args[1] == "serve-reload-local" {
 			return runReleaseReload(ctx, args[2:], out, stderr)
 		}
