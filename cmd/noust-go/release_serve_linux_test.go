@@ -225,6 +225,15 @@ func serviceRequest(t *testing.T, c *serviceChild, method, path string, key []by
 	}
 }
 
+func descriptorFlags(t *testing.T, fd uintptr) uintptr {
+	t.Helper()
+	flags, _, errno := syscall.Syscall(syscall.SYS_FCNTL, fd, syscall.F_GETFL, 0)
+	if errno != 0 {
+		t.Fatal("supervisor descriptor was affected")
+	}
+	return flags
+}
+
 func rejectService(t *testing.T, bin, home string, args []string, descriptor string) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
@@ -235,46 +244,164 @@ func rejectService(t *testing.T, bin, home string, args []string, descriptor str
 	var out, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &stderr
 	var r, w *os.File
-	var err error
-	switch descriptor {
-	case "file":
-		path := filepath.Join(home, "must-remain-empty")
+	var inherited *os.File
+	var flags, rawFD uintptr
+	if descriptor == "file" || descriptor == "ready-file" {
+		path := filepath.Join(home, "must-remain-empty-"+descriptor)
 		f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 		if err != nil {
 			t.Fatal("regular descriptor fixture")
 		}
 		defer f.Close()
-		cmd.ExtraFiles = []*os.File{f}
+		if descriptor == "file" {
+			inherited = f
+		} else {
+			cmd.Stdout = f
+		}
 		t.Cleanup(func() {
 			info, err := os.Stat(path)
 			if err != nil || info.Size() != 0 {
-				t.Error("service wrote a capability to a regular file")
+				t.Error("service wrote to an unauthorized regular file")
 			}
 		})
-	case "pipe":
+	}
+	switch descriptor {
+	case "pipe", "read-end", "wrong-mode", "stdout-alias", "stderr-alias", "ready-file":
+		var err error
 		r, w, err = os.Pipe()
 		if err != nil {
 			t.Fatal("pipe")
 		}
 		defer r.Close()
 		defer w.Close()
-		cmd.ExtraFiles = []*os.File{w}
+		inherited = w
+		switch descriptor {
+		case "read-end":
+			inherited = r
+		case "wrong-mode":
+			if w.Chmod(0640) != nil {
+				t.Fatal("unsafe mode fixture")
+			}
+		case "stdout-alias":
+			cmd.Stdout = w
+		case "stderr-alias":
+			cmd.Stderr = w
+		}
+	}
+	if inherited != nil {
+		rawFD = inherited.Fd()
+		if syscall.SetNonblock(int(rawFD), false) != nil {
+			t.Fatal("blocking supervisor fixture")
+		}
+		flags = descriptorFlags(t, rawFD)
+		cmd.ExtraFiles = []*os.File{inherited}
 	}
 	if err := cmd.Start(); err != nil {
 		t.Fatal("negative case could not start")
 	}
-	if w != nil {
+	err := cmd.Wait()
+	if err == nil || cmd.ProcessState.ExitCode() != 1 || ctx.Err() != nil || out.Len() != 0 {
+		t.Fatal("invalid service emitted readiness or hung")
+	}
+	if inherited != nil && descriptorFlags(t, rawFD) != flags {
+		t.Fatal("refused startup changed shared descriptor flags")
+	}
+	wantErr := "Private static service failed. Check the pins, inherited anonymous pipe and loopback access as an ordinary Linux user.\n"
+	if r != nil {
 		_ = w.Close()
+		raw, err := io.ReadAll(io.LimitReader(r, 512))
+		want := ""
+		if descriptor == "stderr-alias" {
+			want = wantErr
+			wantErr = ""
+		}
+		if err != nil || string(raw) != want {
+			t.Fatal("invalid service disclosed a credential or closed stderr prematurely")
+		}
+	}
+	if stderr.String() != wantErr {
+		t.Fatal("invalid service wrote unexpected output to stderr")
+	}
+}
+
+func blockedServiceReady(t *testing.T, bin, home string, args []string) {
+	t.Helper()
+	fd := make([]int, 2)
+	if err := syscall.Pipe2(fd, syscall.O_CLOEXEC|syscall.O_NONBLOCK); err != nil {
+		t.Fatal("ready pipe")
+	}
+	outR, outW := os.NewFile(uintptr(fd[0]), "supervisor stdout reader"), os.NewFile(uintptr(fd[1]), "supervisor stdout writer")
+	defer outR.Close()
+	defer outW.Close()
+	block := bytes.Repeat([]byte{'@'}, 4096)
+	var size int
+	for size < 1<<20 {
+		n, err := syscall.Write(fd[1], block)
+		if err == syscall.EAGAIN {
+			break
+		}
+		if err != nil || n <= 0 {
+			t.Fatal("fill stdout pipe")
+		}
+		size += n
+	}
+	if size == 0 || size >= 1<<20 || syscall.SetNonblock(fd[1], false) != nil {
+		t.Fatal("full supervisor pipe fixture")
+	}
+	flags := descriptorFlags(t, uintptr(fd[1]))
+	capR, capW, err := os.Pipe()
+	if err != nil {
+		t.Fatal("private capability pipe")
+	}
+	defer capR.Close()
+	defer capW.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, bin, args...)
+	cmd.Dir = home
+	cmd.Env = []string{"PATH=", "HOME=" + home}
+	cmd.Stdout = outW
+	cmd.ExtraFiles = []*os.File{capW}
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	if cmd.Start() != nil {
+		t.Fatal("start test service")
+	}
+	waited := false
+	defer func() {
+		if !waited {
+			_ = cmd.Process.Kill()
+			_ = cmd.Wait()
+		}
+	}()
+	_ = capW.Close()
+	if capR.SetReadDeadline(time.Now().Add(4*time.Second)) != nil {
+		t.Fatal("cap deadline")
+	}
+	// The valid private pipe may receive the capability after the exact
+	// HTTP probe. A full ready pipe cannot then postpone SIGTERM handling.
+	capability, err := io.ReadAll(io.LimitReader(capR, 66))
+	defer clear(capability)
+	if err != nil || len(capability) != 65 || capability[64] != '\n' {
+		t.Fatal("never reached readiness notification step")
+	}
+	term := time.Now()
+	if cmd.Process.Signal(syscall.SIGTERM) != nil {
+		t.Fatal("send TERM to owned child")
 	}
 	err = cmd.Wait()
-	if err == nil || cmd.ProcessState.ExitCode() != 1 || ctx.Err() != nil || out.Len() != 0 || stderr.Len() == 0 ||
-		bytes.Contains(stderr.Bytes(), []byte(home)) {
-		t.Fatal("invalid service emitted readiness, hung or leaked")
+	waited = true
+	if err == nil || cmd.ProcessState.ExitCode() != 1 || ctx.Err() != nil || time.Since(term) > 2*time.Second {
+		t.Fatal("full supervisor output prevented prompt cancellation")
 	}
-	if r != nil {
-		if raw, err := io.ReadAll(io.LimitReader(r, 128)); err != nil || len(raw) != 0 {
-			t.Fatal("invalid service leaked a capability")
-		}
+	if descriptorFlags(t, uintptr(fd[1])) != flags {
+		t.Fatal("service changed inherited stdout flags")
+	}
+	_ = outW.Close()
+	got, err := io.ReadAll(io.LimitReader(outR, int64(size)+1))
+	if err != nil || !bytes.Equal(got, bytes.Repeat([]byte{'@'}, size)) ||
+		bytes.Contains(stderr.Bytes(), capability[:64]) || stderr.Len() == 0 {
+		t.Fatal("blocked readiness changed supervisor output or disclosed a credential")
 	}
 }
 
@@ -310,8 +437,10 @@ func TestStaticServiceNativeProcess(t *testing.T) {
 	args := []string{"release", "serve-local", "--root", root, "--current", proof.Current, "--sha256", tree,
 		"--index-sha256", index, "--bind", "127.0.0.1:0", "--cap-fd", "3"}
 	before := siteFingerprint(t, root)
-	rejectService(t, bin, home, args, "missing")
-	rejectService(t, bin, home, args, "file")
+	for _, descriptor := range []string{"missing", "file", "ready-file", "read-end", "wrong-mode", "stdout-alias", "stderr-alias"} {
+		rejectService(t, bin, home, args, descriptor)
+	}
+	blockedServiceReady(t, bin, home, args)
 	for _, at := range []int{7, 9} {
 		bad := slices.Clone(args)
 		bad[at] = strings.Repeat("0", 64)
@@ -362,5 +491,5 @@ func TestStaticServiceNativeProcess(t *testing.T) {
 	if siteFingerprint(t, root) != tampered {
 		t.Fatal("daemon changed tampered tree")
 	}
-	t.Log("verified independent empty-PATH Go processes, authenticated GET/HEAD, clean SIGTERM exit and same pinned selection after re-exec")
+	t.Log("verified empty-PATH GO readiness, GET/HEAD, graceful TERM and pinned re-exec; unsafe pipes and blocked READY fail without leaking credentials")
 }
