@@ -264,6 +264,34 @@ func (l *PairLease) Clean(ctx context.Context) error {
 
 // Reconcile returns a verified decision without consuming the paired frame.
 // A terminal expectation is checked before recovery mutates either store.
+// A durable terminal row is only allowed to acknowledge finalized
+// filesystem state. It cannot repair a newly inconsistent pointer or receipt.
+func (s *store) noPairScratch() bool {
+	for _, name := range []string{switchDraftName, switchReceiptName} {
+		if _, exists, err := s.switchFile(name); err != nil || exists {
+			return false
+		}
+	}
+	for _, name := range []string{switchLinkName, switchFallbackName} {
+		if id, err := s.switchLink(name); err != nil || id != "" {
+			return false
+		}
+	}
+	return true
+}
+
+func (s *store) pairedProof(ctx context.Context, p PairSwitch) (Proof, error) {
+	if err := s.load(true); err != nil || !s.lookup(p.Target).Served {
+		return Proof{}, ErrSwitch
+	}
+	_, proof, err := s.readCurrent(ctx)
+	if err != nil || proof.Current != p.Target || proof.SHA256 != p.TargetTree || proof.IndexSHA256 != p.TargetIndex {
+		return Proof{}, ErrSwitch
+	}
+	proof.Previous, proof.Changed = p.Before, true
+	return proof, nil
+}
+
 func (l *PairLease) Reconcile(ctx context.Context, p PairSwitch, terminal string) (outcome string, proof Proof, err error) {
 	s := l.s
 	if !p.valid(true) || (terminal != "" && terminal != "completed" && terminal != "failed") ||
@@ -293,15 +321,25 @@ func (l *PairLease) Reconcile(ctx context.Context, p PairSwitch, terminal string
 	} else if terminal == "completed" {
 		decision = "completed" // only after an exact terminal SQLite outcome
 	}
-	if terminal != "" && decision != terminal {
-		return "", Proof{}, ErrSwitch
-	}
-	if !frame && !draft {
+	if terminal != "" {
 		expected, served := p.Before, p.TargetServed
-		if decision == "completed" {
+		if terminal == "completed" {
 			expected, served = p.Target, true
 		}
-		if !s.selectionIs(expected) || s.lookup(p.Target).Served != served {
+		if decision != terminal || !s.noPairScratch() || !s.selectionIs(expected) || s.lookup(p.Target).Served != served {
+			return "", Proof{}, ErrSwitch
+		}
+		if terminal == "failed" {
+			return terminal, Proof{}, ctx.Err()
+		}
+		proof, err := s.pairedProof(ctx, p)
+		if err != nil {
+			return "", Proof{}, err
+		}
+		return terminal, proof, nil
+	}
+	if !frame && !draft {
+		if !s.selectionIs(p.Before) || s.lookup(p.Target).Served != p.TargetServed {
 			return "", Proof{}, ErrSwitch
 		}
 	}
@@ -318,14 +356,10 @@ func (l *PairLease) Reconcile(ctx context.Context, p PairSwitch, terminal string
 	if got.Current != p.Target || (frame && got.Outcome != "completed") {
 		return "", Proof{}, ErrSwitch
 	}
-	if err := s.load(true); err != nil || !s.lookup(p.Target).Served {
-		return "", Proof{}, ErrSwitch
+	proof, err = s.pairedProof(ctx, p)
+	if err != nil {
+		return "", Proof{}, err
 	}
-	_, proof, err = s.readCurrent(ctx)
-	if err != nil || proof.Current != p.Target || proof.SHA256 != p.TargetTree || proof.IndexSHA256 != p.TargetIndex {
-		return "", Proof{}, ErrSwitch
-	}
-	proof.Previous, proof.Changed = p.Before, true
 	return decision, proof, nil
 }
 
