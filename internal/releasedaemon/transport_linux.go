@@ -141,7 +141,7 @@ func notifyCapability(ctx context.Context, f *os.File, secret []byte) error {
 	return writeSupervisor(ctx, f, secret)
 }
 
-func probe(ctx context.Context, c net.Conn, p *staticserve.Preview, endpoint netip.AddrPort,
+func probe(ctx context.Context, c net.Conn, p interface{ Authorize(*http.Request) error }, endpoint netip.AddrPort,
 	approved staticserve.Approval) ([]byte, int64, error) {
 	deadline, ok := ctx.Deadline()
 	if !ok || c.SetDeadline(deadline) != nil {

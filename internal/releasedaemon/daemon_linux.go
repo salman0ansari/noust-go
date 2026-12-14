@@ -33,22 +33,47 @@ var (
 )
 
 type ready struct {
-	Status     string `json:"status"`
-	LocalOnly  bool   `json:"local_only"`
-	Endpoint   string `json:"endpoint"`
-	Current    string `json:"current"`
-	Tree       string `json:"sha256"`
-	Index      string `json:"index_sha256"`
-	IndexBytes int64  `json:"index_bytes"`
+	Status     string  `json:"status"`
+	LocalOnly  bool    `json:"local_only"`
+	Endpoint   string  `json:"endpoint"`
+	Current    string  `json:"current"`
+	Tree       string  `json:"sha256"`
+	Index      string  `json:"index_sha256"`
+	IndexBytes int64   `json:"index_bytes"`
+	Generation *uint64 `json:"generation,omitempty"`
 }
 
 // Run owns the inherited capability pipe. It publishes a secret only on
 // that pipe and a nonsecret READY line only after verifying actual bytes.
 // The supplied signal context stops admission but not in-flight requests.
 func Run(ctx context.Context, approval staticserve.Approval, capFD int, out io.Writer) error {
+	return run(ctx, approval, capFD, out, false)
+}
+
+// RunReload enables only explicitly supervised same-process handoff.
+func RunReload(ctx context.Context, approval staticserve.Approval, out io.Writer) error {
+	return run(ctx, approval, 3, out, true)
+}
+
+type servicePreview interface {
+	http.Handler
+	Authorize(*http.Request) error
+	Close() error
+}
+
+func run(ctx context.Context, approval staticserve.Approval, capFD int, out io.Writer, reload bool) error {
 	if ctx == nil || ctx.Err() != nil || out == nil ||
 		os.Getuid() == 0 || os.Getuid() != os.Geteuid() || os.Getgid() == 0 || os.Getgid() != os.Getegid() {
 		return ErrStartup
+	}
+	var control *os.File
+	if reload {
+		var err error
+		control, err = controlPipe(out)
+		if err != nil {
+			return err
+		}
+		defer control.Close()
 	}
 	notification, err := readyPipe(out)
 	if err != nil {
@@ -72,7 +97,14 @@ func Run(ctx context.Context, approval staticserve.Approval, capFD int, out io.W
 	defer peer.Close()
 	bound := listener.Addr().(*net.TCPAddr).AddrPort()
 	address := netip.AddrPortFrom(bound.Addr().Unmap(), bound.Port())
-	preview, e := staticserve.New(startup, approval, address)
+	var preview servicePreview
+	var held *staticserve.HeldPreview
+	if reload {
+		held, e = staticserve.NewHeld(startup, approval, address)
+		preview = held
+	} else {
+		preview, e = staticserve.New(startup, approval, address)
+	}
 	if e != nil {
 		return ErrStartup
 	}
@@ -113,6 +145,10 @@ func Run(ctx context.Context, approval staticserve.Approval, capFD int, out io.W
 		Current: approval.Current, Tree: approval.SHA256,
 		Index: approval.IndexSHA256, IndexBytes: size,
 	}
+	if reload {
+		zero := uint64(0)
+		receipt.Generation = &zero
+	}
 	line, err := json.Marshal(receipt)
 	if err != nil {
 		return ErrNotify
@@ -132,21 +168,59 @@ func Run(ctx context.Context, approval staticserve.Approval, capFD int, out io.W
 	if err := writeSupervisor(startup, notification, line); err != nil {
 		return err
 	}
-	_ = notification.Close()
 	cancel()
+	var controlDone <-chan struct{}
+	stopControl := func() {}
+	if reload {
+		commands, stop := context.WithCancel(ctx)
+		stopControl = stop
+		finished := make(chan struct{})
+		controlDone = finished
+		go func() {
+			defer close(finished)
+			runControl(commands, control, notification, held)
+		}()
+		defer stop()
+	} else {
+		_ = notification.Close()
+	}
 	select {
 	case <-done:
 		// Unexpected Serve return is not a successful stop.
 		done = nil
+		stopControl()
+		_ = srv.Close()
+		_ = awaitControl(controlDone, drainLimit)
 		return ErrStop
 	case <-ctx.Done():
-		err := drain(srv, drainLimit)
+		deadline := time.Now().Add(drainLimit)
+		stopControl()
+		err := drain(srv, time.Until(deadline))
 		serveErr := <-done
 		done = nil
-		if err != nil || !errors.Is(serveErr, http.ErrServerClosed) {
+		if !awaitControl(controlDone, time.Until(deadline)) || err != nil || !errors.Is(serveErr, http.ErrServerClosed) {
 			return ErrStop
 		}
 		return nil
+	}
+}
+
+func awaitControl(done <-chan struct{}, left time.Duration) bool {
+	if done == nil {
+		return true
+	}
+	select {
+	case <-done:
+		return true
+	default:
+	}
+	timer := time.NewTimer(left)
+	defer timer.Stop()
+	select {
+	case <-done:
+		return true
+	case <-timer.C:
+		return false
 	}
 }
 
