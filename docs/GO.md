@@ -27,6 +27,16 @@ CGO_ENABLED=1 go build -buildvcs=false -trimpath -o "$bin" ./cmd/noust-go
 Keep the shell open to use the binary below. These workflows are independent.
 Never point them at a live production deployment.
 
+## Browse shipped recipes offline
+
+```sh
+"$bin" recipe list --origin shipped --query "password manager" --category security
+```
+
+[Search the 440 shipped cards](go-shipped-recipes.md) without a snapshot
+or a server. Availability describes the pinned catalogue. Test labels
+refer to past harness runs, not a test or installation on your machine.
+
 ## Check the fresh schema
 
 ```sh
