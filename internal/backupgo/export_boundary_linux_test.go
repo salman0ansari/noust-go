@@ -55,7 +55,7 @@ func TestExportParentAndProtectedLocations(t *testing.T) {
 		requireStage(t, err)
 		rejectLocation(t, filepath.Join(d, exportName), roots)
 	}
-	for _, name := range []string{".noust-snapshot-v1", ".noust-go-static-v1"} {
+	for _, name := range []string{".noust-snapshot-v1", ".noust-go-static-v1", ".noust-go-static-pair-v2"} {
 		path := filepath.Join(base, name)
 		requireStage(t, os.WriteFile(path, nil, 0600))
 		rejectLocation(t, dst, roots)

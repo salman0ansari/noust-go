@@ -55,9 +55,11 @@ func openStagingParent(dst string) (*os.File, error) {
 			next.Close()
 			return nil, ErrStageConflict
 		}
-		if _, err := os.Lstat(stagedChild(next, ".noust-go-static-v1")); !errors.Is(err, os.ErrNotExist) {
-			next.Close()
-			return nil, ErrStageConflict
+		for _, marker := range []string{".noust-go-static-v1", ".noust-go-static-pair-v2"} {
+			if _, err := os.Lstat(stagedChild(next, marker)); !errors.Is(err, os.ErrNotExist) {
+				next.Close()
+				return nil, ErrStageConflict
+			}
 		}
 		parent = next
 	}

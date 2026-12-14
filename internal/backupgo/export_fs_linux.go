@@ -56,7 +56,7 @@ func exportDir(path string, output bool) (*os.File, []exportDirID, error) {
 			return nil, nil, ErrExportConflict
 		}
 		if output || !last {
-			for _, marker := range []string{".noust-go-static-v1", ".noust-snapshot-v1"} {
+			for _, marker := range []string{".noust-go-static-v1", ".noust-go-static-pair-v2", ".noust-snapshot-v1"} {
 				if _, err := os.Lstat(stagedChild(next, marker)); !errors.Is(err, os.ErrNotExist) {
 					next.Close()
 					return nil, nil, ErrExportConflict

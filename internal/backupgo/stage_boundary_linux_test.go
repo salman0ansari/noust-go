@@ -57,8 +57,12 @@ func TestStageOwnershipAndNames(t *testing.T) {
 	requireStage(t, syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB))
 	reject(dst)
 	requireStage(t, f.Close())
-	requireStage(t, os.WriteFile(filepath.Join(root, ".noust-go-static-v1"), nil, 0600))
-	reject(dst)
+	for _, marker := range []string{".noust-go-static-v1", ".noust-go-static-pair-v2"} {
+		path := filepath.Join(root, marker)
+		requireStage(t, os.WriteFile(path, nil, 0600))
+		reject(dst)
+		requireStage(t, os.Remove(path))
+	}
 	assertEmpty(t, dst)
 }
 
