@@ -129,6 +129,10 @@ func (a *actor) recoverDue(ctx context.Context, commands <-chan command, ticket 
 	if q := queued(commands); q != nil {
 		return q, nil
 	}
+	if a.instance == maxSequence {
+		a.recovery.set(recoveryFailed)
+		return nil, nil
+	}
 	size, checkErr := a.check(ctx)
 	if q := queued(commands); q != nil {
 		return q, nil
