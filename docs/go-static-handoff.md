@@ -126,3 +126,6 @@ no URL is fetched. The test reads the exact strings `first`, `second`,
 rejects missing authentication, wrong host, wrong method and wrong path.
 It never serves user input. The test is not an HTTP deployment route,
 an account login or a live server migration.
+
+For explicit foreground process ownership without deployment, see
+[the separate private release supervisor](go-static-supervisor.md).
