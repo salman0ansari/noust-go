@@ -11,16 +11,36 @@ import (
 	"github.com/mattn/go-sqlite3"
 )
 
-// CopyFixtureSHA256 identifies the single reviewed synthetic rollback-mode
-// v17 fixture. A caller-supplied digest alone is not a provenance check.
+// The two pins identify reviewed synthetic rollback-mode copies at v16 and
+// v17. A caller-supplied digest alone is not a provenance check.
 const (
-	CopyFixtureSHA256 = "488c2a0f93985cb95d4456957aa695b487d0939cc00fba4c6fd61e39cc28c6e0"
-	CopyFixtureDomain = "migrating.example.test"
+	CopyFixtureV16SHA256 = "e942a2f83a0321d23df8f571f0bf0bb2660a57efd9c6af15af8144b1bff75166"
+	CopyFixtureSHA256    = "488c2a0f93985cb95d4456957aa695b487d0939cc00fba4c6fd61e39cc28c6e0"
+	CopyFixtureDomain    = "migrating.example.test"
 )
 
-// MakeFixtureCopy advances only the above fixture and returns the standalone
-// v18 image. It does not open paths, install, repair, or migrate other inputs.
+// CopyFixtureVersion returns the expected version of an exact allowed pin,
+// or zero for any other pin. On-disk verification must still match both.
+func CopyFixtureVersion(pin string) int {
+	switch pin {
+	case CopyFixtureV16SHA256:
+		return 16
+	case CopyFixtureSHA256:
+		return 17
+	default:
+		return 0
+	}
+}
+
+// MakeFixtureCopy advances only the two reviewed fixtures and returns the
+// final standalone v18 image. It does not export an intermediate file,
+// open paths, install, repair, or migrate other inputs.
 func MakeFixtureCopy(ctx context.Context, input []byte) ([]byte, error) {
+	return makeFixtureCopy(ctx, input, nil)
+}
+
+// afterV17 is an isolated in-package test observer, never set by callers.
+func makeFixtureCopy(ctx context.Context, input []byte, afterV17 func() error) ([]byte, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -28,7 +48,8 @@ func MakeFixtureCopy(ctx context.Context, input []byte) ([]byte, error) {
 		return nil, ErrSnapshot
 	}
 	sum := sha256.Sum256(input)
-	if hex.EncodeToString(sum[:]) != CopyFixtureSHA256 {
+	from := CopyFixtureVersion(hex.EncodeToString(sum[:]))
+	if from == 0 {
 		return nil, ErrSnapshot
 	}
 
@@ -37,14 +58,33 @@ func MakeFixtureCopy(ctx context.Context, input []byte) ([]byte, error) {
 		if err := load(ctx, db, input); err != nil {
 			return err
 		}
+		if from == 16 {
+			if err := checkCopyV16(ctx, db); err != nil {
+				return err
+			}
+			step, err := apply(ctx, db, ladder[0])
+			if err != nil || !step.Advance || step.Version != 17 {
+				return ErrMigration
+			}
+		}
+		// Verify the complete v17 checkpoint again after its private
+		// transaction commits, before starting the v18 transaction.
 		if err := checkCopyV17(ctx, db); err != nil {
 			return err
+		}
+		if from == 16 && afterV17 != nil {
+			if err := afterV17(); err != nil {
+				return err
+			}
 		}
 		step, err := apply(ctx, db, ladder[1])
 		if err != nil || !step.Advance || step.Version != TargetVersion {
 			return ErrMigration
 		}
 		if err := verify(ctx, db); err != nil {
+			return err
+		}
+		if err := copyLedger(ctx, db, TargetVersion); err != nil {
 			return err
 		}
 		// Bound the size before serializing, not only after driver allocation.
@@ -75,24 +115,58 @@ func MakeFixtureCopy(ctx context.Context, input []byte) ([]byte, error) {
 	return output, nil
 }
 
-// checkCopyV17 excludes partially advanced development/stamped variants.
-// Rehearse deliberately supports those variants; materialization does not.
+// The materializer only admits the canonical fixture ledgers [16] or
+// [16,17], then proves the final [16,17,18]. Rehearse also supports
+// separately stamped and partially advanced structural development copies.
+func copyLedger(ctx context.Context, db *sql.Conn, want int) error {
+	current, err := version(ctx, db)
+	var count int
+	if err != nil || current != want ||
+		db.QueryRowContext(ctx, "SELECT COUNT(*) FROM schema_version").Scan(&count) != nil || count != want-15 {
+		return ErrSchema
+	}
+	return nil
+}
+
+func checkCopyV16(ctx context.Context, db *sql.Conn) error {
+	if err := baseline(ctx, db); err != nil {
+		return err
+	}
+	if err := copyLedger(ctx, db, 16); err != nil {
+		return err
+	}
+	if err := absentCopyObjects(ctx, db, ladder[0].objects); err != nil {
+		return err
+	}
+	return absentCopyV18(ctx, db)
+}
+
 func checkCopyV17(ctx context.Context, db *sql.Conn) error {
 	if err := baseline(ctx, db); err != nil {
 		return err
 	}
-	v, err := version(ctx, db)
-	if err != nil || v != 17 {
-		return ErrSchema
+	if err := copyLedger(ctx, db, 17); err != nil {
+		return err
 	}
 	if err := complete(ctx, db, ladder[0]); err != nil {
 		return err
 	}
-	for _, obj := range ladder[1].objects {
+	return absentCopyV18(ctx, db)
+}
+
+func absentCopyObjects(ctx context.Context, db *sql.Conn, objects []object) error {
+	for _, obj := range objects {
 		present, err := exists(ctx, db, obj)
 		if err != nil || present {
 			return ErrSchema
 		}
+	}
+	return nil
+}
+
+func absentCopyV18(ctx context.Context, db *sql.Conn) error {
+	if err := absentCopyObjects(ctx, db, ladder[1].objects); err != nil {
+		return err
 	}
 	for _, c := range ladder[1].columns {
 		// v18-only tables and their columns were already excluded above.
@@ -121,7 +195,10 @@ func VerifyFixtureCopy(ctx context.Context, image []byte) error {
 		if err := load(ctx, db, image); err != nil {
 			return err
 		}
-		return verify(ctx, db)
+		if err := verify(ctx, db); err != nil {
+			return err
+		}
+		return copyLedger(ctx, db, TargetVersion)
 	})
 	if ctx.Err() != nil {
 		return ctx.Err()

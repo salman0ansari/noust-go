@@ -100,8 +100,8 @@ This is not a migration of existing users, custom roles or real installations.
 ## Write a sealed v18 copy from the synthetic v17 fixture
 
 `snapshot upgrade-copy` runs the fixed 4.3.0 structural step in native Go,
-using a complete rollback-mode v17 image with exactly one built-in raw
-SHA-256. The included [synthetic fixture](testdata/upgrade_copy_v17.db.gz)
+using one of two exact built-in raw SHA-256 pins. This example starts at
+v17. The included [synthetic fixture](testdata/upgrade_copy_v17.db.gz)
 contains a fictional app (`migrating.example.test`), owner scope, alias, tag
 and approval sample; it has no user credentials. The [independent Python
 reference](testdata/upgrade_copy_v17.expected.json) records the logical
@@ -122,12 +122,35 @@ NOUST_DATA_DIR="$lab/v18" "$bin" list --tag violet --json
 sha256sum "$lab/snapshot.db" "$lab/v18/state/noust.db"
 ```
 
+### Start with the pinned synthetic v16 fixture instead
+
+Use a new private `lab` and the [v16 fixture](testdata/upgrade_copy_v16.db.gz).
+It contains the same fictional app; the [independent Python reference](testdata/upgrade_copy_v16.expected.json)
+records the logical v16, v17 and v18 schemas. Use this input preparation
+instead of the v17 example above:
+
+```sh
+umask 077
+lab=$(mktemp -d)
+gzip -dc internal/upgrade/testdata/upgrade_copy_v16.db.gz > "$lab/snapshot.db"
+chmod 0400 "$lab/snapshot.db"
+pin=e942a2f83a0321d23df8f571f0bf0bb2660a57efd9c6af15af8144b1bff75166
+"$bin" snapshot upgrade-copy --root "$lab/v18" --from "$lab/snapshot.db" --sha256 "$pin"
+```
+
+The Go code verifies the strict v16 baseline, commits v17 on the private
+in-memory copy and verifies it again before applying v18. Only the final
+v18 image is ever written; the intermediate v17 is not an on-disk
+checkpoint. The report and seal identify the actual starting version.
+
+### Publication and recovery
+
 The new root must not exist, and it must be a sibling of the closed
 `snapshot.db` in the same owner-only 0700 directory. Aliases, hardlinks,
 sidecars, WAL images, another hash, and a previously used output root
 are refused. The input stays at its original path, mode, schema and byte
-digest. Do not supply a live database, real account backup, other v17,
-or older/newer database. This command does not consult `NOUST_DATA_DIR`;
+digest. Do not supply a live database, real account backup, or any
+database other than these two exact synthetic fixtures. This command does not consult `NOUST_DATA_DIR`;
 the read-only `list` example explicitly points there only after success.
 
 The only published files are the standalone `state/noust.db` and a
@@ -146,4 +169,4 @@ the rename may leave the complete requested root: verify the result
 before retrying, and use a different absent output name. This is not a
 power-loss guarantee on unsupported filesystems or protection against
 another process with the same UID. There is no live upgrade, automatic
-adoption or in-place downgrade. The unchanged v17 input is the prior copy.
+adoption or in-place downgrade. The unchanged v16 or v17 input is the prior copy.

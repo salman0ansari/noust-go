@@ -27,7 +27,7 @@ import (
 const upgradeStagePrefix = ".noust-upgrade-stage-"
 
 var (
-	errCopySource = errors.New("expected the exact closed synthetic v17 fixture and its SHA-256")
+	errCopySource = errors.New("expected a pinned closed synthetic v16 or v17 fixture and its exact SHA-256")
 	errCopyExists = errors.New("upgrade-copy target must not exist")
 	errCopyVerify = errors.New("could not verify the sealed standalone v18 copy")
 	errCopySync   = errors.New("a complete copy may exist, but publication durability is unconfirmed")
@@ -61,7 +61,7 @@ func upgradeCopyCLI(ctx context.Context, root, source, pin string, out, stderr i
 	return 1
 }
 
-// upgradeCopy creates an all-new, sibling output for the exact lab fixture.
+// upgradeCopy creates an all-new, sibling output for an exact lab fixture.
 // The optional observer belongs only to in-package tests, never CLI or env.
 func upgradeCopy(ctx context.Context, root, source, pin string, observe func(string) error) (upgradeCopyReport, error) {
 	empty := upgradeCopyReport{}
@@ -73,7 +73,8 @@ func upgradeCopy(ctx context.Context, root, source, pin string, observe func(str
 		return empty, errPath
 	}
 	// Decline unknown pins before opening anything at the supplied path.
-	if pin != upgrade.CopyFixtureSHA256 {
+	from := upgrade.CopyFixtureVersion(pin)
+	if from == 0 {
 		return empty, errCopySource
 	}
 	parent, err := openCopyParent(root)
@@ -145,7 +146,7 @@ func upgradeCopy(ctx context.Context, root, source, pin string, observe func(str
 	if err != nil {
 		return empty, err
 	}
-	seal, err := copySeal(parent, staged, outputDir, root, pin, sha)
+	seal, err := copySeal(parent, staged, outputDir, from, root, pin, sha)
 	if err != nil {
 		return empty, err
 	}
@@ -222,7 +223,7 @@ func upgradeCopy(ctx context.Context, root, source, pin string, observe func(str
 			return empty, err
 		}
 	}
-	return upgradeCopyReport{Operation: "upgrade-copy", LocalOnly: true, From: 17, To: upgrade.TargetVersion, SourceSHA256: pin, SHA256: sha}, nil
+	return upgradeCopyReport{Operation: "upgrade-copy", LocalOnly: true, From: from, To: upgrade.TargetVersion, SourceSHA256: pin, SHA256: sha}, nil
 }
 
 func copyError(ctx context.Context, fallback error) error {
@@ -419,9 +420,9 @@ func writeSealedCopyFile(dir *os.File, name string, data []byte) (*os.File, erro
 	return held, nil
 }
 
-func copySeal(parent, root, dir *os.File, dest, sourceSHA, outSHA string) ([]byte, error) {
+func copySeal(parent, root, dir *os.File, from int, dest, sourceSHA, outSHA string) ([]byte, error) {
 	var b bytes.Buffer
-	fmt.Fprintln(&b, "noust-upgrade-copy-v1 17 18")
+	fmt.Fprintf(&b, "noust-upgrade-copy-v1 %d %d\n", from, upgrade.TargetVersion)
 	for _, f := range []*os.File{parent, root, dir} {
 		fi, err := f.Stat()
 		if err != nil {
