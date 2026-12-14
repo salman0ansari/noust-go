@@ -262,8 +262,6 @@ func (l *PairLease) Clean(ctx context.Context) error {
 	return err
 }
 
-// Reconcile returns a verified decision without consuming the paired frame.
-// A terminal expectation is checked before recovery mutates either store.
 // A durable terminal row is only allowed to acknowledge finalized
 // filesystem state. It cannot repair a newly inconsistent pointer or receipt.
 func (s *store) noPairScratch() bool {
@@ -292,6 +290,8 @@ func (s *store) pairedProof(ctx context.Context, p PairSwitch) (Proof, error) {
 	return proof, nil
 }
 
+// Reconcile returns a verified decision without consuming the paired frame.
+// A terminal expectation is checked before recovery mutates either store.
 func (l *PairLease) Reconcile(ctx context.Context, p PairSwitch, terminal string) (outcome string, proof Proof, err error) {
 	s := l.s
 	if !p.valid(true) || (terminal != "" && terminal != "completed" && terminal != "failed") ||
