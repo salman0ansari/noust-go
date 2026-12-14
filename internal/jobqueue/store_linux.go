@@ -9,6 +9,7 @@ import (
 	"errors"
 	"net/url"
 	"os"
+	"strings"
 	"time"
 
 	_ "github.com/mattn/go-sqlite3"
@@ -57,6 +58,7 @@ type Queue struct {
 	owner   Owner
 	limits  Limits
 	now     func() time.Time
+	pair    *PairIdentity
 }
 
 func (q *Queue) connect(ctx context.Context, path string) error {
@@ -168,7 +170,7 @@ func (q *Queue) initialize(ctx context.Context) error {
 		return ErrStore
 	}
 	defer tx.Rollback()
-	for _, ddl := range []string{"PRAGMA application_id=1313493297", "PRAGMA user_version=1", identityDDL, jobsDDL, activeDDL} {
+	for _, ddl := range q.schema() {
 		if _, err = tx.ExecContext(ctx, ddl); err != nil {
 			return ErrStore
 		}
@@ -176,17 +178,30 @@ func (q *Queue) initialize(ctx context.Context) error {
 	if _, err = tx.ExecContext(ctx, "INSERT INTO lab_identity(id,binding) VALUES(1,?)", q.binding); err != nil {
 		return ErrStore
 	}
+	if q.pair != nil {
+		if _, err := tx.ExecContext(ctx, "INSERT INTO paired_identity VALUES(1,?,?,?)", q.pair.Generation, q.pair.Workspace, q.pair.Domain); err != nil {
+			return err
+		}
+	}
 	return tx.Commit()
 }
 
 func (q *Queue) verify(ctx context.Context, tx *sql.Tx) error {
 	var ok bool
-	const exact = `SELECT
-       (SELECT application_id FROM pragma_application_id)=1313493297
-       AND (SELECT user_version FROM pragma_user_version)=1
-       AND (SELECT count(*) FROM main.sqlite_schema WHERE sql IS NOT NULL)=3
-       AND (SELECT count(*) FROM main.sqlite_schema WHERE sql IN (?,?,?))=3`
-	if tx.QueryRowContext(ctx, exact, identityDDL, jobsDDL, activeDDL).Scan(&ok) != nil || !ok {
+	ddl := q.schema()[2:]
+	args := []any{q.applicationID(), q.formatVersion(), len(ddl)}
+	marks := make([]string, len(ddl))
+	for i, sql := range ddl {
+		args = append(args, sql)
+		marks[i] = "?"
+	}
+	exact := "SELECT (SELECT application_id FROM pragma_application_id)=? " +
+		"AND (SELECT user_version FROM pragma_user_version)=? " +
+		"AND (SELECT count(*) FROM main.sqlite_schema WHERE sql IS NOT NULL)=? " +
+		"AND (SELECT count(*) FROM main.sqlite_schema WHERE sql IN (" + strings.Join(marks, ",") + "))=?"
+	// Last placeholder compares the matched SQL count, after the IN list.
+	args = append(args, len(ddl))
+	if tx.QueryRowContext(ctx, exact, args...).Scan(&ok) != nil || !ok {
 		return ErrLab
 	}
 	var check, binding string

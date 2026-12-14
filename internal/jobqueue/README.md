@@ -86,3 +86,9 @@ not a migration of that schema.
   file layout is refused, not automatically repaired. These tests inject
   transaction failures, not power loss. Never use a live database or
   production files.
+
+The separate [paired job fixture](../staticjobs/README.md#paired-crash-recovery-fixture-opt-in)
+has its own v2 brand and review workflow. Generic v1 `Open` does not
+adopt it. Its manager reconciles one exact attempt against a matching
+private release root before orphan handling. Like v1, it refuses a
+SQLite hot journal instead of weakening the pinned file layout.

@@ -84,7 +84,7 @@ func (q *Queue) List(ctx context.Context, f Filter) ([]Job, error) {
 // Enqueue reserves one immutable identity. Reusing a job ID never updates
 // an existing request, including a completed one.
 func (q *Queue) Enqueue(ctx context.Context, r Request) (Job, error) {
-	if !r.valid() {
+	if !r.valid() || q.pair != nil && r.Domain != q.pair.Domain {
 		return Job{}, ErrInvalid
 	}
 	return transact(ctx, q, func(tx *sql.Tx) (Job, error) {
@@ -95,6 +95,11 @@ func (q *Queue) Enqueue(ctx context.Context, r Request) (Job, error) {
             COUNT(*) FILTER (WHERE status='pending' AND kind!='rollback'),
             COALESCE(MAX(seq),0) FROM static_jobs`, r.ID).Scan(&duplicate, &waiting, &last); err != nil {
 			return Job{}, err
+		}
+		if q.pair != nil && r.Type != Rollback && !duplicate {
+			if err := tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM static_jobs WHERE kind!='rollback' AND release_id=?)", r.ReleaseID).Scan(&duplicate); err != nil {
+				return Job{}, err
+			}
 		}
 		if duplicate {
 			return Job{}, ErrDuplicate
@@ -190,6 +195,9 @@ func (q *Queue) Cancel(ctx context.Context, id string) (Job, error) {
 // BeginActivation closes the cancellation window; it does not activate a
 // release. The claimant must separately supply the observed terminal outcome.
 func (q *Queue) BeginActivation(ctx context.Context, c Claim) (Job, error) {
+	if q.pair != nil {
+		return Job{}, ErrTransition
+	}
 	if c.queue != q || c.id == "" {
 		return Job{}, ErrTransition
 	}
@@ -219,7 +227,7 @@ func (q *Queue) Finish(ctx context.Context, c Claim, outcome Status) (Job, error
 		if err != nil {
 			return Job{}, err
 		}
-		if j.Status != Running || (outcome == Completed && !j.Activating) || (outcome == Cancelled && !j.CancelRequested) {
+		if j.Status != Running || q.pair != nil && j.Activating || (outcome == Completed && !j.Activating) || (outcome == Cancelled && !j.CancelRequested) {
 			return Job{}, ErrTransition
 		}
 		return q.change(ctx, tx, c.id, Running, `status=?, finished=max(?,started), cancelling=0, activating=0`, outcome, q.now().UnixMicro())

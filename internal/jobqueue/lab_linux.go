@@ -17,9 +17,10 @@ import (
 )
 
 const (
-	dbName   = "static-jobs.sqlite3"
-	marker   = ".noust-static-job-lab-v1"
-	maxBytes = 16 << 20
+	dbName       = "static-jobs.sqlite3"
+	marker       = ".noust-static-job-lab-v1"
+	pairedMarker = ".noust-static-job-lab-v2"
+	maxBytes     = 16 << 20
 )
 
 // Init accepts only a NEW directory in an existing owner-only parent.
@@ -30,14 +31,14 @@ func Init(ctx context.Context, root string, owner Owner, limits Limits) (*Queue,
 	if !limits.valid() {
 		return nil, ErrInvalid
 	}
-	return open(ctx, root, owner, limits, true)
+	return open(ctx, root, owner, limits, true, nil)
 }
 
 // Open exclusively resumes a previously initialized synthetic lab. It
 // atomically marks orphaned pending/running jobs as failed before returning.
 // No later call will auto-claim, replay or execute such jobs.
 func Open(ctx context.Context, root string, owner Owner) (*Queue, error) {
-	return open(ctx, root, owner, Limits{}, false)
+	return open(ctx, root, owner, Limits{}, false, nil)
 }
 
 func private(dir string) bool {
@@ -92,7 +93,9 @@ func prefix(path string, mode os.FileMode, buf []byte) bool {
 	return err == nil
 }
 
-func brand(root string, owner Owner, l Limits) string {
+func brand(root string, owner Owner, l Limits) string { return brandFor(root, owner, l, "NJQ1") }
+
+func brandFor(root string, owner Owner, l Limits, profile string) string {
 	dir, err := os.Lstat(root)
 	db, ok := regular(filepath.Join(root, dbName), 0600)
 	if err != nil || !ok {
@@ -101,7 +104,7 @@ func brand(root string, owner Owner, l Limits) string {
 	d, f := dir.Sys().(*syscall.Stat_t), db.Sys().(*syscall.Stat_t)
 	text := fmt.Sprintf("%d:%d:%d:%d:%d:%d:%d:%d:%d", d.Uid, d.Dev, d.Ino, f.Dev, f.Ino,
 		owner.ProjectID, owner.EnvironmentID, l.MaxConcurrentBuilds, l.QueueLimit)
-	return fmt.Sprintf("NJQ1 %d %d %x\n", l.MaxConcurrentBuilds, l.QueueLimit, sha256.Sum256([]byte(text)))
+	return fmt.Sprintf("%s %d %d %x\n", profile, l.MaxConcurrentBuilds, l.QueueLimit, sha256.Sum256([]byte(text)))
 }
 
 func (q *Queue) pinned() bool {
@@ -120,16 +123,16 @@ func (q *Queue) pinned() bool {
 	}
 	// Exactly the two regular files below: no SQLite sidecars, nested
 	// workspaces, other databases, symlinks or unrelated files.
-	if q.binding == "" || brand(root, q.owner, q.limits) != q.binding {
+	if q.binding == "" || brandFor(root, q.owner, q.limits, q.format()) != q.binding {
 		return false
 	}
 	mark := make([]byte, len(q.binding))
-	return prefix(filepath.Join(root, marker), 0400, mark) && string(mark) == q.binding
+	return prefix(filepath.Join(root, q.markerName()), 0400, mark) && string(mark) == q.binding
 }
 
 func (q *Queue) readMarker() bool {
 	root := q.dir.Name()
-	p := filepath.Join(root, marker)
+	p := filepath.Join(root, q.markerName())
 	info, ok := regular(p, 0400)
 	if !ok || info.Size() < 1 || info.Size() > 256 {
 		return false
@@ -139,7 +142,7 @@ func (q *Queue) readMarker() bool {
 		return false
 	}
 	q.binding = string(data)
-	n, err := fmt.Sscanf(q.binding, "NJQ1 %d %d", &q.limits.MaxConcurrentBuilds, &q.limits.QueueLimit)
+	n, err := fmt.Sscanf(q.binding, q.format()+" %d %d", &q.limits.MaxConcurrentBuilds, &q.limits.QueueLimit)
 	if err != nil || n != 2 || !q.limits.valid() || !q.pinned() {
 		return false
 	}
@@ -148,7 +151,7 @@ func (q *Queue) readMarker() bool {
 	var h [100]byte
 	return prefix(filepath.Join(root, dbName), 0600, h[:]) &&
 		string(h[:16]) == "SQLite format 3\x00" && h[18] == 1 && h[19] == 1 &&
-		binary.BigEndian.Uint32(h[60:64]) == 1 && string(h[68:72]) == "NJQ1"
+		binary.BigEndian.Uint32(h[60:64]) == q.formatVersion() && string(h[68:72]) == q.format()
 }
 
 func newFile(path string, mode os.FileMode, data string) error {
@@ -165,7 +168,7 @@ func newFile(path string, mode os.FileMode, data string) error {
 	return nil
 }
 
-func open(ctx context.Context, root string, owner Owner, limits Limits, create bool) (*Queue, error) {
+func open(ctx context.Context, root string, owner Owner, limits Limits, create bool, pair *PairIdentity) (*Queue, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -178,8 +181,10 @@ func open(ctx context.Context, root string, owner Owner, limits Limits, create b
 	}
 	// A subdirectory would invalidate an existing dedicated lab. Do
 	// not create it or allow an existing lab as the parent.
-	if _, err := os.Lstat(filepath.Join(filepath.Dir(root), marker)); !os.IsNotExist(err) {
-		return nil, ErrLab
+	for _, m := range []string{marker, pairedMarker} {
+		if _, err := os.Lstat(filepath.Join(filepath.Dir(root), m)); !os.IsNotExist(err) {
+			return nil, ErrLab
+		}
 	}
 	if create && os.Mkdir(root, 0700) != nil {
 		return nil, ErrLab
@@ -191,7 +196,7 @@ func open(ctx context.Context, root string, owner Owner, limits Limits, create b
 	if err != nil {
 		return nil, ErrLab
 	}
-	q := &Queue{dir: dir, gate: make(chan struct{}, 1), owner: owner, limits: limits, now: time.Now}
+	q := &Queue{dir: dir, gate: make(chan struct{}, 1), owner: owner, limits: limits, now: time.Now, pair: pair}
 	ready := false
 	defer func() {
 		if !ready {
@@ -206,7 +211,7 @@ func open(ctx context.Context, root string, owner Owner, limits Limits, create b
 		if newFile(path, 0600, "") != nil {
 			return nil, ErrLab
 		}
-		q.binding = brand(root, owner, limits)
+		q.binding = brandFor(root, owner, limits, q.format())
 		if q.binding == "" {
 			return nil, ErrLab
 		}
@@ -220,11 +225,15 @@ func open(ctx context.Context, root string, owner Owner, limits Limits, create b
 		if err := q.initialize(ctx); err != nil {
 			return nil, safe(ctx, err)
 		}
-		if newFile(filepath.Join(root, marker), 0400, q.binding) != nil || dir.Sync() != nil {
+		if newFile(filepath.Join(root, q.markerName()), 0400, q.binding) != nil || dir.Sync() != nil {
 			return nil, ErrLab
 		}
 	}
-	if err := q.recover(ctx); err != nil {
+	if q.pair != nil {
+		if err := q.openPairIdentity(ctx); err != nil {
+			return nil, err
+		}
+	} else if err := q.recover(ctx); err != nil {
 		return nil, err
 	}
 	ready = true
