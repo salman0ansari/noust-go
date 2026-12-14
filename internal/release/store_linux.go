@@ -39,6 +39,7 @@ type store struct {
 	inventory
 	root, releases, served *os.File
 	key                    []byte
+	observeSwitch          func(string) // Per-store, only set by in-package tests.
 }
 
 func initRoot(path string) error {
@@ -76,6 +77,18 @@ func initRoot(path string) error {
 }
 
 func openStore(path string) (*store, error) {
+	s, err := openStoreHandles(path)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.load(false); err != nil {
+		s.close()
+		return nil, err
+	}
+	return s, nil
+}
+
+func openStoreHandles(path string) (*store, error) {
 	root, err := walk(path, true)
 	if err != nil {
 		return nil, err
@@ -105,9 +118,6 @@ func openStore(path string) (*store, error) {
 		return nil, err
 	}
 	if s.served, err = openChild(root, "served", true, true); err != nil {
-		return nil, err
-	}
-	if err := s.load(); err != nil {
 		return nil, err
 	}
 	ok = true
@@ -176,14 +186,18 @@ func (s *store) current() (string, error) {
 	return id, nil
 }
 
-func (s *store) load() error {
-	entries, err := names(s.root, 4)
+func (s *store) load(recovering bool) error {
+	entries, err := storeNames(s.root, 9)
 	if err != nil {
 		return err
 	}
 	for _, name := range entries {
 		switch name {
 		case marker, "current", "releases", "served":
+		case switchJournalName, switchDraftName, switchLinkName, switchReceiptName, switchFallbackName:
+			if !recovering {
+				return errors.New("static switch recovery required")
+			}
 		default:
 			return errors.New("unexpected entry in release root; use a clean fixture")
 		}
@@ -192,7 +206,7 @@ func (s *store) load() error {
 	if err != nil {
 		return err
 	}
-	ids, err := names(s.releases, maxReleases)
+	ids, err := storeNames(s.releases, maxReleases)
 	if err != nil {
 		return err
 	}
@@ -202,6 +216,7 @@ func (s *store) load() error {
 		}
 	}
 	sort.Slice(ids, func(i, j int) bool { return older(ids[j], ids[i]) })
+	s.Current = ""
 	s.Releases = make([]record, 0, len(ids))
 	for _, id := range ids {
 		r, err := s.inspect(id)
@@ -213,10 +228,10 @@ func (s *store) load() error {
 			s.Current = id
 		}
 	}
-	if current != s.Current {
+	if current != s.Current && !(recovering && s.lookup(current).ID != "") {
 		return errors.New("dangling or unconfirmed current release; use a clean fixture")
 	}
-	receipts, err := names(s.served, maxReleases)
+	receipts, err := storeNames(s.served, maxReleases)
 	if err != nil {
 		return err
 	}
@@ -226,6 +241,17 @@ func (s *store) load() error {
 		}
 	}
 	return nil
+}
+
+// Reopen the pinned directory to give a repeated inventory scan its
+// own stream offset, including a same-process recovery after a failed gate.
+func storeNames(dir *os.File, limit int) ([]string, error) {
+	f, err := os.OpenFile(child(dir, "."), os.O_RDONLY|syscall.O_DIRECTORY|syscall.O_NOFOLLOW, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	return names(f, limit)
 }
 
 func (s *store) lookup(id string) record {

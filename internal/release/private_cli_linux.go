@@ -73,6 +73,12 @@ func executeLocal(ctx context.Context, q request, in io.Reader) (any, error) {
 	var proof Proof
 	var err error
 	switch q.op {
+	case "recover-local":
+		report, err := w.Recover(ctx)
+		return struct {
+			LocalOnly bool `json:"local_only"`
+			Recovery
+		}{true, report}, err
 	case "review-local":
 		pin, err := w.Plan(ctx, src)
 		return localReview{true, pin}, err

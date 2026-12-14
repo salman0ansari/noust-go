@@ -29,6 +29,7 @@ const Usage = `  noust-go release init --root NEW
   noust-go release review-local --root ROOT --source DIR [--commit HEX]
   noust-go release publish-local --root ROOT --source DIR --sha256 DIGEST --review - [--commit HEX]
   noust-go release inspect-local --root ROOT
+  noust-go release recover-local --root ROOT
   noust-go release rollback-local --root ROOT --expect CURRENT --id OLDER
 ` + CheckUsage
 
@@ -39,7 +40,8 @@ Review plan.sha256 before pinning it for stage. Use stage.id, not plan.id.
 For the local-only workflow, save the exact review-local output privately.
 Pass it unchanged on stdin to publish-local with the reviewed tree digest.
 Use inspect-local to reverify the selection without a socket. Only check-local
-opens a one-shot private loopback connection to verify delivery. No builds,
+opens a one-shot private loopback connection to verify delivery. Use recover-local
+to reconcile a valid interrupted selection in an owned fixture. No builds,
 hooks, production data, external probes, persistent listener or pruning.
 `
 
@@ -91,7 +93,7 @@ func parse(args []string) (request, error) {
 	}
 	bind("root", &q.root)
 	switch q.op {
-	case "init", "status", "inspect-local":
+	case "init", "status", "inspect-local", "recover-local":
 	case "plan", "stage", "review-local", "publish-local":
 		bind("source", &q.source)
 		bind("commit", &q.commit)
@@ -149,7 +151,7 @@ func runWithInput(ctx context.Context, args []string, in io.Reader, out, stderr 
 	}
 	var result any
 	switch q.op {
-	case "review-local", "publish-local", "inspect-local", "rollback-local":
+	case "review-local", "publish-local", "inspect-local", "rollback-local", "recover-local":
 		result, err = executeLocal(ctx, q, in)
 	default:
 		result, err = execute(ctx, q)

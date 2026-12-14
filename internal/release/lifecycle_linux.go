@@ -172,53 +172,62 @@ func (s *store) switchRelease(ctx context.Context, q request, gate healthGate) (
 			return result{}, fmt.Errorf("cannot guarantee a verified fallback: %w", err)
 		}
 	}
-	// Prepare the way back before changing current. Both renames are on
-	// the same filesystem. No live link is removed before replacement.
-	tmp, err := os.MkdirTemp(child(s.root, "."), ".switch-")
-	if err != nil {
-		return result{}, err
-	}
-	defer os.RemoveAll(tmp)
-	previous, next := filepath.Join(tmp, "previous"), filepath.Join(tmp, "next")
-	current := child(s.root, "current")
-	if s.Current != "" {
-		if err := os.Symlink("releases/"+s.Current, previous); err != nil {
-			return result{}, err
-		}
-	}
-	if err := os.Symlink("releases/"+r.ID, next); err != nil {
-		return result{}, err
+	// The old selection remains the durable fallback until a positive
+	// gate is itself committed. A previously served target still needs
+	// a new acceptance; its historical receipt cannot commit this switch.
+	frame := switchFrame{
+		Phase: switchPrepared, Before: s.Current, BeforeHash: s.lookup(s.Current).SHA256,
+		Target: r.ID, TargetHash: r.SHA256, TargetServed: r.Served,
 	}
 	if err := ctx.Err(); err != nil {
 		return result{}, err
 	}
-	if id, err := s.current(); err != nil || id != s.Current {
-		return result{}, errors.New("current changed before activation")
+	if err := s.persistFrame(frame); err != nil {
+		return result{}, errJournal
 	}
-	if err := os.Rename(next, current); err != nil {
-		return result{}, err
+	s.phase("prepared")
+	if err := ctx.Err(); err != nil {
+		return result{}, s.abortSwitch(ctx, err)
 	}
+	if err := s.reserveFallback(frame); err != nil {
+		return result{}, s.abortSwitch(ctx, errJournal)
+	}
+	if err := s.moveSelection(frame.Before, frame.Target); err != nil {
+		return result{}, s.abortSwitch(ctx, errJournal)
+	}
+	s.phase("switched")
 	if err := s.confirm(ctx, r, gate); err != nil {
-		// Restore even on cancellation. Never replace an unexpected link.
-		if id, linkErr := s.current(); linkErr != nil || id != r.ID {
-			return result{}, fmt.Errorf("%w; current changed, cannot restore safely", err)
-		}
-		var restoreErr error
-		if s.Current == "" {
-			restoreErr = os.Remove(current)
-		} else {
-			restoreErr = os.Rename(previous, current)
-		}
-		if restoreErr == nil {
-			restoreErr = s.root.Sync()
-		}
-		if restoreErr != nil {
-			return result{}, fmt.Errorf("%w; restore failed: %v; inspect status", err, restoreErr)
-		}
-		return result{}, fmt.Errorf("%w; original selection restored", err)
+		return result{}, s.abortSwitch(ctx, err)
+	}
+	frame.Phase = switchAccepted
+	if err := s.persistFrame(frame); err != nil {
+		// Rename may already have published the gate decision. Never undo
+		// that outcome on a write/sync error; recovery uses durable evidence.
+		return result{}, errJournal
+	}
+	s.phase("accepted")
+	if err := s.durableReceipt(frame); err != nil {
+		return result{}, errJournal
+	}
+	s.phase("receipted")
+	if err := s.discardFallback(frame); err != nil {
+		return result{}, errJournal
+	}
+	if err := s.finishSwitch(); err != nil {
+		return result{}, errJournal
 	}
 	res.Changed = true
 	return res, nil
+}
+
+func (s *store) abortSwitch(ctx context.Context, original error) error {
+	cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	defer cancel()
+	recovery, err := s.recoverSwitch(cleanup)
+	if err != nil || recovery.Outcome != "restored" {
+		return fmt.Errorf("%w; static switch recovery required", original)
+	}
+	return fmt.Errorf("%w; original selection restored", original)
 }
 
 func (s *store) confirm(ctx context.Context, r record, gate healthGate) error {
@@ -232,19 +241,8 @@ func (s *store) confirm(ctx context.Context, r record, gate healthGate) error {
 	if err := gate(ctx, r.ID, a); err != nil {
 		return fmt.Errorf("static health gate failed: %w", err)
 	}
-	if err := ctx.Err(); err != nil {
-		return err
+	if id, err := s.current(); err != nil || id != r.ID {
+		return errors.New("switched link changed during verification")
 	}
-	if err := s.root.Sync(); err != nil {
-		return err
-	}
-	if !r.Served {
-		if err := put(s.served, r.ID, s.seal("served", r.ID, r.SHA256)); err != nil {
-			return err
-		}
-		if err := s.served.Sync(); err != nil {
-			return errors.Join(err, os.Remove(child(s.served, r.ID)))
-		}
-	}
-	return nil
+	return ctx.Err()
 }

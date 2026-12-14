@@ -52,6 +52,35 @@ var (
 	ErrSwitch    = errors.New("static switch failed; inspect the workspace before retrying")
 )
 
+// Recovery reports the durable outcome of the private switch transaction.
+// It includes no paths, pins or content. "none" means no published intent
+// was left to reconcile.
+type Recovery struct {
+	Outcome string `json:"recovery"`
+	Current string `json:"current"`
+}
+
+// Recover reconciles only a provable interrupted selection. It never falls
+// back to a different release or changes an inconsistent workspace.
+func (w PrivateWorkspace) Recover(ctx context.Context) (Recovery, error) {
+	if err := w.check(ctx); err != nil {
+		return Recovery{}, err
+	}
+	s, err := openStoreHandles(w.Root)
+	if err != nil {
+		return Recovery{}, ErrWorkspace
+	}
+	defer s.close()
+	if err := s.load(true); err != nil {
+		return Recovery{}, ErrWorkspace
+	}
+	report, err := s.recoverSwitch(ctx)
+	if err != nil {
+		return Recovery{}, errJournal
+	}
+	return report, nil
+}
+
 func (w PrivateWorkspace) check(ctx context.Context) error {
 	if err := ctx.Err(); err != nil {
 		return err
