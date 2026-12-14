@@ -1,0 +1,1103 @@
+{
+  "profile": "synthetic-v17-owners",
+  "upstream": "7dc982b8e1c8e5a472e2a0d538187e491637cc4e",
+  "python_source_set_sha256": "a48ea9017e8180b7224937391de33c1b6b279f342edf455ce204ad66d60f0f52",
+  "v16_sql_sha256": "3b5fd67c4f7753e02d4c2bfa2049aacab32bf07da3e9a932f826dd28054d40da",
+  "sqlite": "3.53.1",
+  "cases": [
+    {
+      "id": "compact",
+      "source_page_size": 4096,
+      "source_bytes": 1490944,
+      "source_sha256": "8ac1b841e89d2500558ac7c0b15769f0ab39aadc10b3850b57c31ae1d60690e3",
+      "profile_eligible": true,
+      "profile_reasons": [],
+      "input_v17": {
+        "schema_canonical_sha256": "624776d9258b28e5332caaa80ac48106cc556febe6da91f2c17f28ef829a44ab",
+        "objects": 347,
+        "named_objects": 224,
+        "ledger": [
+          16,
+          17
+        ],
+        "source_stamps": [
+          [
+            16,
+            "2026-01-15 08:00:00"
+          ],
+          [
+            17,
+            "2026-01-17 11:32:14"
+          ]
+        ],
+        "sequences": [
+          [
+            "environments",
+            500
+          ],
+          [
+            "projects",
+            888
+          ],
+          [
+            "teams",
+            36
+          ]
+        ],
+        "owners": {
+          "teams": [
+            [
+              11,
+              "fixture-alpha",
+              "Fixture Alpha",
+              1740000000.125,
+              null
+            ]
+          ],
+          "projects": [
+            [
+              101,
+              11,
+              "fixture-apps",
+              "Fixture Apps",
+              1740000012.25,
+              null
+            ],
+            [
+              145,
+              11,
+              "fixture-ops",
+              "Fixture Ops",
+              1740000027.5,
+              null
+            ]
+          ],
+          "environments": [
+            [
+              201,
+              101,
+              "production",
+              "Production",
+              1740000040.125,
+              null
+            ],
+            [
+              208,
+              101,
+              "fixture-preview",
+              "Fixture Preview",
+              1740000040.875,
+              null
+            ],
+            [
+              255,
+              145,
+              "production",
+              "Production",
+              1740000061.25,
+              null
+            ]
+          ]
+        },
+        "owner_counts": {
+          "teams": 1,
+          "projects": 2,
+          "environments": 3
+        },
+        "populated_tables": {
+          "schema_version": 2,
+          "sqlite_sequence": 3,
+          "teams": 1,
+          "projects": 2,
+          "environments": 3
+        },
+        "empty_tables_checked": 155,
+        "foreign_key_check": [],
+        "integrity_check": "ok",
+        "expected_native_apps": []
+      },
+      "logical_v18": {
+        "schema_canonical_sha256": "5e3307c236aca318dbc9bfa5762eee17a07d3689c2d1a90aa763d165553bcede",
+        "objects": 405,
+        "named_objects": 264,
+        "ledger": [
+          16,
+          17,
+          18
+        ],
+        "source_stamps": [
+          [
+            16,
+            "2026-01-15 08:00:00"
+          ],
+          [
+            17,
+            "2026-01-17 11:32:14"
+          ]
+        ],
+        "sequences": [
+          [
+            "environments",
+            500
+          ],
+          [
+            "projects",
+            888
+          ],
+          [
+            "teams",
+            36
+          ]
+        ],
+        "owners": {
+          "teams": [
+            [
+              11,
+              "fixture-alpha",
+              "Fixture Alpha",
+              1740000000.125,
+              null
+            ]
+          ],
+          "projects": [
+            [
+              101,
+              11,
+              "fixture-apps",
+              "Fixture Apps",
+              1740000012.25,
+              null
+            ],
+            [
+              145,
+              11,
+              "fixture-ops",
+              "Fixture Ops",
+              1740000027.5,
+              null
+            ]
+          ],
+          "environments": [
+            [
+              201,
+              101,
+              "production",
+              "Production",
+              1740000040.125,
+              null
+            ],
+            [
+              208,
+              101,
+              "fixture-preview",
+              "Fixture Preview",
+              1740000040.875,
+              null
+            ],
+            [
+              255,
+              145,
+              "production",
+              "Production",
+              1740000061.25,
+              null
+            ]
+          ]
+        },
+        "owner_counts": {
+          "teams": 1,
+          "projects": 2,
+          "environments": 3
+        },
+        "populated_tables": {
+          "schema_version": 3,
+          "sqlite_sequence": 3,
+          "teams": 1,
+          "projects": 2,
+          "environments": 3
+        },
+        "empty_tables_checked": 179,
+        "foreign_key_check": [],
+        "integrity_check": "ok",
+        "expected_native_apps": []
+      },
+      "gzip_sha256": "d582b3696bf820a4191e9f2dbeb3924b191e3d63157648c7b6041bdec046fcb0",
+      "gzip_bytes": 31205
+    },
+    {
+      "id": "full",
+      "source_page_size": 2048,
+      "source_bytes": 796672,
+      "source_sha256": "c15136326348e5aa1caf8e7612e93e16da526149dac0b65935a0d0c7a55d489a",
+      "profile_eligible": true,
+      "profile_reasons": [],
+      "input_v17": {
+        "schema_canonical_sha256": "624776d9258b28e5332caaa80ac48106cc556febe6da91f2c17f28ef829a44ab",
+        "objects": 347,
+        "named_objects": 224,
+        "ledger": [
+          16,
+          17
+        ],
+        "source_stamps": [
+          [
+            16,
+            "2025-02-20 09:10:11"
+          ],
+          [
+            17,
+            "2025-02-20 10:20:30"
+          ]
+        ],
+        "sequences": [
+          [
+            "environments",
+            700000
+          ],
+          [
+            "projects",
+            500000
+          ],
+          [
+            "teams",
+            999999
+          ]
+        ],
+        "owners": {
+          "teams": [
+            [
+              91,
+              "fixture-team-1",
+              "Fixture Team 1",
+              1740000000.125,
+              null
+            ],
+            [
+              307,
+              "fixture-team-2",
+              "Fixture Team 2",
+              1740001000.125,
+              null
+            ],
+            [
+              16001,
+              "fixture-team-3",
+              "Fixture Team 3",
+              1740003100.25,
+              null
+            ],
+            [
+              900004,
+              "fixture-team-4",
+              "Fixture Team 4",
+              1740003599.125,
+              null
+            ]
+          ],
+          "projects": [
+            [
+              21031,
+              91,
+              "fixture-slot-1",
+              "Fixture Project 1-1",
+              1740000000.25,
+              null
+            ],
+            [
+              21062,
+              91,
+              "fixture-slot-2",
+              "Fixture Project 1-2",
+              1740000000.375,
+              null
+            ],
+            [
+              21093,
+              91,
+              "fixture-slot-3",
+              "Fixture Project 1-3",
+              1740000000.5,
+              null
+            ],
+            [
+              22031,
+              307,
+              "fixture-slot-1",
+              "Fixture Project 2-1",
+              1740001000.25,
+              null
+            ],
+            [
+              22062,
+              307,
+              "fixture-slot-2",
+              "Fixture Project 2-2",
+              1740001000.375,
+              null
+            ],
+            [
+              22093,
+              307,
+              "fixture-slot-3",
+              "Fixture Project 2-3",
+              1740001000.5,
+              null
+            ],
+            [
+              23031,
+              16001,
+              "fixture-slot-1",
+              "Fixture Project 3-1",
+              1740003100.375,
+              null
+            ],
+            [
+              23062,
+              16001,
+              "fixture-slot-2",
+              "Fixture Project 3-2",
+              1740003100.5,
+              null
+            ],
+            [
+              23093,
+              16001,
+              "fixture-slot-3",
+              "Fixture Project 3-3",
+              1740003100.625,
+              null
+            ],
+            [
+              24031,
+              900004,
+              "fixture-slot-1",
+              "Fixture Project 4-1",
+              1740003599.25,
+              null
+            ],
+            [
+              24062,
+              900004,
+              "fixture-slot-2",
+              "Fixture Project 4-2",
+              1740003599.375,
+              null
+            ],
+            [
+              24093,
+              900004,
+              "fixture-slot-3",
+              "Fixture Project 4-3",
+              1740003599.5,
+              null
+            ]
+          ],
+          "environments": [
+            [
+              92062,
+              21031,
+              "production",
+              "Production",
+              1740000000.375,
+              null
+            ],
+            [
+              92063,
+              21031,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740000000.5,
+              null
+            ],
+            [
+              92124,
+              21062,
+              "production",
+              "Production",
+              1740000000.5,
+              null
+            ],
+            [
+              92125,
+              21062,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740000000.625,
+              null
+            ],
+            [
+              92186,
+              21093,
+              "production",
+              "Production",
+              1740000000.625,
+              null
+            ],
+            [
+              92187,
+              21093,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740000000.75,
+              null
+            ],
+            [
+              94062,
+              22031,
+              "production",
+              "Production",
+              1740001000.375,
+              null
+            ],
+            [
+              94063,
+              22031,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740001000.5,
+              null
+            ],
+            [
+              94124,
+              22062,
+              "production",
+              "Production",
+              1740001000.5,
+              null
+            ],
+            [
+              94125,
+              22062,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740001000.625,
+              null
+            ],
+            [
+              94186,
+              22093,
+              "production",
+              "Production",
+              1740001000.625,
+              null
+            ],
+            [
+              94187,
+              22093,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740001000.75,
+              null
+            ],
+            [
+              96062,
+              23031,
+              "production",
+              "Production",
+              1740003100.5,
+              null
+            ],
+            [
+              96063,
+              23031,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740003100.625,
+              null
+            ],
+            [
+              96124,
+              23062,
+              "production",
+              "Production",
+              1740003100.625,
+              null
+            ],
+            [
+              96125,
+              23062,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740003100.75,
+              null
+            ],
+            [
+              96186,
+              23093,
+              "production",
+              "Production",
+              1740003100.75,
+              null
+            ],
+            [
+              96187,
+              23093,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740003100.875,
+              null
+            ],
+            [
+              98062,
+              24031,
+              "production",
+              "Production",
+              1740003599.375,
+              null
+            ],
+            [
+              98063,
+              24031,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740003599.5,
+              null
+            ],
+            [
+              98124,
+              24062,
+              "production",
+              "Production",
+              1740003599.5,
+              null
+            ],
+            [
+              98125,
+              24062,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740003599.625,
+              null
+            ],
+            [
+              98186,
+              24093,
+              "production",
+              "Production",
+              1740003599.625,
+              null
+            ],
+            [
+              98187,
+              24093,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740003599.75,
+              null
+            ]
+          ]
+        },
+        "owner_counts": {
+          "teams": 4,
+          "projects": 12,
+          "environments": 24
+        },
+        "populated_tables": {
+          "schema_version": 2,
+          "sqlite_sequence": 3,
+          "teams": 4,
+          "projects": 12,
+          "environments": 24
+        },
+        "empty_tables_checked": 155,
+        "foreign_key_check": [],
+        "integrity_check": "ok",
+        "expected_native_apps": []
+      },
+      "logical_v18": {
+        "schema_canonical_sha256": "5e3307c236aca318dbc9bfa5762eee17a07d3689c2d1a90aa763d165553bcede",
+        "objects": 405,
+        "named_objects": 264,
+        "ledger": [
+          16,
+          17,
+          18
+        ],
+        "source_stamps": [
+          [
+            16,
+            "2025-02-20 09:10:11"
+          ],
+          [
+            17,
+            "2025-02-20 10:20:30"
+          ]
+        ],
+        "sequences": [
+          [
+            "environments",
+            700000
+          ],
+          [
+            "projects",
+            500000
+          ],
+          [
+            "teams",
+            999999
+          ]
+        ],
+        "owners": {
+          "teams": [
+            [
+              91,
+              "fixture-team-1",
+              "Fixture Team 1",
+              1740000000.125,
+              null
+            ],
+            [
+              307,
+              "fixture-team-2",
+              "Fixture Team 2",
+              1740001000.125,
+              null
+            ],
+            [
+              16001,
+              "fixture-team-3",
+              "Fixture Team 3",
+              1740003100.25,
+              null
+            ],
+            [
+              900004,
+              "fixture-team-4",
+              "Fixture Team 4",
+              1740003599.125,
+              null
+            ]
+          ],
+          "projects": [
+            [
+              21031,
+              91,
+              "fixture-slot-1",
+              "Fixture Project 1-1",
+              1740000000.25,
+              null
+            ],
+            [
+              21062,
+              91,
+              "fixture-slot-2",
+              "Fixture Project 1-2",
+              1740000000.375,
+              null
+            ],
+            [
+              21093,
+              91,
+              "fixture-slot-3",
+              "Fixture Project 1-3",
+              1740000000.5,
+              null
+            ],
+            [
+              22031,
+              307,
+              "fixture-slot-1",
+              "Fixture Project 2-1",
+              1740001000.25,
+              null
+            ],
+            [
+              22062,
+              307,
+              "fixture-slot-2",
+              "Fixture Project 2-2",
+              1740001000.375,
+              null
+            ],
+            [
+              22093,
+              307,
+              "fixture-slot-3",
+              "Fixture Project 2-3",
+              1740001000.5,
+              null
+            ],
+            [
+              23031,
+              16001,
+              "fixture-slot-1",
+              "Fixture Project 3-1",
+              1740003100.375,
+              null
+            ],
+            [
+              23062,
+              16001,
+              "fixture-slot-2",
+              "Fixture Project 3-2",
+              1740003100.5,
+              null
+            ],
+            [
+              23093,
+              16001,
+              "fixture-slot-3",
+              "Fixture Project 3-3",
+              1740003100.625,
+              null
+            ],
+            [
+              24031,
+              900004,
+              "fixture-slot-1",
+              "Fixture Project 4-1",
+              1740003599.25,
+              null
+            ],
+            [
+              24062,
+              900004,
+              "fixture-slot-2",
+              "Fixture Project 4-2",
+              1740003599.375,
+              null
+            ],
+            [
+              24093,
+              900004,
+              "fixture-slot-3",
+              "Fixture Project 4-3",
+              1740003599.5,
+              null
+            ]
+          ],
+          "environments": [
+            [
+              92062,
+              21031,
+              "production",
+              "Production",
+              1740000000.375,
+              null
+            ],
+            [
+              92063,
+              21031,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740000000.5,
+              null
+            ],
+            [
+              92124,
+              21062,
+              "production",
+              "Production",
+              1740000000.5,
+              null
+            ],
+            [
+              92125,
+              21062,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740000000.625,
+              null
+            ],
+            [
+              92186,
+              21093,
+              "production",
+              "Production",
+              1740000000.625,
+              null
+            ],
+            [
+              92187,
+              21093,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740000000.75,
+              null
+            ],
+            [
+              94062,
+              22031,
+              "production",
+              "Production",
+              1740001000.375,
+              null
+            ],
+            [
+              94063,
+              22031,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740001000.5,
+              null
+            ],
+            [
+              94124,
+              22062,
+              "production",
+              "Production",
+              1740001000.5,
+              null
+            ],
+            [
+              94125,
+              22062,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740001000.625,
+              null
+            ],
+            [
+              94186,
+              22093,
+              "production",
+              "Production",
+              1740001000.625,
+              null
+            ],
+            [
+              94187,
+              22093,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740001000.75,
+              null
+            ],
+            [
+              96062,
+              23031,
+              "production",
+              "Production",
+              1740003100.5,
+              null
+            ],
+            [
+              96063,
+              23031,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740003100.625,
+              null
+            ],
+            [
+              96124,
+              23062,
+              "production",
+              "Production",
+              1740003100.625,
+              null
+            ],
+            [
+              96125,
+              23062,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740003100.75,
+              null
+            ],
+            [
+              96186,
+              23093,
+              "production",
+              "Production",
+              1740003100.75,
+              null
+            ],
+            [
+              96187,
+              23093,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740003100.875,
+              null
+            ],
+            [
+              98062,
+              24031,
+              "production",
+              "Production",
+              1740003599.375,
+              null
+            ],
+            [
+              98063,
+              24031,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740003599.5,
+              null
+            ],
+            [
+              98124,
+              24062,
+              "production",
+              "Production",
+              1740003599.5,
+              null
+            ],
+            [
+              98125,
+              24062,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740003599.625,
+              null
+            ],
+            [
+              98186,
+              24093,
+              "production",
+              "Production",
+              1740003599.625,
+              null
+            ],
+            [
+              98187,
+              24093,
+              "fixture-stage-b",
+              "Fixture Stage B",
+              1740003599.75,
+              null
+            ]
+          ]
+        },
+        "owner_counts": {
+          "teams": 4,
+          "projects": 12,
+          "environments": 24
+        },
+        "populated_tables": {
+          "schema_version": 3,
+          "sqlite_sequence": 3,
+          "teams": 4,
+          "projects": 12,
+          "environments": 24
+        },
+        "empty_tables_checked": 179,
+        "foreign_key_check": [],
+        "integrity_check": "ok",
+        "expected_native_apps": []
+      },
+      "gzip_sha256": "8798d4b164fc6072e8c222898d5d3bf64a593e2143117d261fea8fc9939b4627",
+      "gzip_bytes": 28003
+    },
+    {
+      "id": "missing-production",
+      "source_page_size": 4096,
+      "source_bytes": 1490944,
+      "source_sha256": "881a52964058ba6bd3c1f7bf0205f96fd854c82908ba3dfbdede954b31ae1d18",
+      "profile_eligible": false,
+      "profile_reasons": [
+        "project-without-exactly-one-production"
+      ],
+      "input_v17": {
+        "schema_canonical_sha256": "624776d9258b28e5332caaa80ac48106cc556febe6da91f2c17f28ef829a44ab",
+        "objects": 347,
+        "named_objects": 224,
+        "ledger": [
+          16,
+          17
+        ],
+        "source_stamps": [
+          [
+            16,
+            "2026-01-15 08:00:00"
+          ],
+          [
+            17,
+            "2026-01-17 11:32:14"
+          ]
+        ],
+        "sequences": [
+          [
+            "environments",
+            500
+          ],
+          [
+            "projects",
+            888
+          ],
+          [
+            "teams",
+            36
+          ]
+        ],
+        "owners": {
+          "teams": [
+            [
+              11,
+              "fixture-alpha",
+              "Fixture Alpha",
+              1740000000.125,
+              null
+            ]
+          ],
+          "projects": [
+            [
+              101,
+              11,
+              "fixture-apps",
+              "Fixture Apps",
+              1740000012.25,
+              null
+            ],
+            [
+              145,
+              11,
+              "fixture-ops",
+              "Fixture Ops",
+              1740000027.5,
+              null
+            ]
+          ],
+          "environments": [
+            [
+              201,
+              101,
+              "production",
+              "Production",
+              1740000040.125,
+              null
+            ],
+            [
+              208,
+              101,
+              "fixture-preview",
+              "Fixture Preview",
+              1740000040.875,
+              null
+            ],
+            [
+              255,
+              145,
+              "fixture-qa",
+              "Fixture QA",
+              1740000061.25,
+              null
+            ]
+          ]
+        },
+        "owner_counts": {
+          "teams": 1,
+          "projects": 2,
+          "environments": 3
+        },
+        "populated_tables": {
+          "schema_version": 2,
+          "sqlite_sequence": 3,
+          "teams": 1,
+          "projects": 2,
+          "environments": 3
+        },
+        "empty_tables_checked": 155,
+        "foreign_key_check": [],
+        "integrity_check": "ok",
+        "expected_native_apps": []
+      },
+      "logical_v18": null,
+      "gzip_sha256": "9ebb7a7dc7ed471ee784f3ae66c5d3e0c750e738809d69b149ef587d9bd3ab75",
+      "gzip_bytes": 31211
+    }
+  ],
+  "developer_oracle_sha256": "64b4e8dd247cbb084e1263af132860c56d90365e12558d8720f79752605d7ddf"
+}
