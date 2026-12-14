@@ -21,7 +21,7 @@ const ownerCompactPin = "8ac1b841e89d2500558ac7c0b15769f0ab39aadc10b3850b57c31ae
 
 func ownerFixture(t *testing.T, name, pin string) []byte {
 	t.Helper()
-	file, err := os.Open("testdata/upgrade_profile_v17_" + name + ".db.gz")
+	file, err := os.Open("testdata/upgrade_profile_v17_" + strings.ReplaceAll(name, "-", "_") + ".db.gz")
 	if err != nil {
 		t.Fatal(err)
 	}
