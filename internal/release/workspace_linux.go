@@ -138,6 +138,10 @@ func (w PrivateWorkspace) Plan(ctx context.Context, src Source) (Pin, error) {
 		return Pin{}, err
 	}
 	defer s.close()
+	return s.planWorkspace(ctx, w, src)
+}
+
+func (s *store) planWorkspace(ctx context.Context, w PrivateWorkspace, src Source) (Pin, error) {
 	if !w.accepts(src) {
 		return Pin{}, ErrPin
 	}

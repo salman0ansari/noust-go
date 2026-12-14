@@ -42,6 +42,10 @@ func (w PrivateWorkspace) StageReviewed(ctx context.Context, src Source, pin Pin
 		return StageReceipt{}, err
 	}
 	defer s.close()
+	return s.stageWorkspace(ctx, w, src, pin)
+}
+
+func (s *store) stageWorkspace(ctx context.Context, w PrivateWorkspace, src Source, pin Pin) (StageReceipt, error) {
 	if !w.accepts(src) || pin.ExpectedCurrent != s.Current || !digestRE.MatchString(pin.SHA256) ||
 		!digestRE.MatchString(pin.IndexSHA256) || !digestRE.MatchString(pin.Seal) ||
 		!hmac.Equal([]byte(pin.Seal), []byte(s.planSeal(w, src, pin))) {

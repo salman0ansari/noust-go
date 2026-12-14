@@ -56,9 +56,11 @@ func walk(path string, allowRoot bool) (*os.File, error) {
 			return nil, errUnsafe
 		}
 		if !allowRoot || i+1 != len(parts) {
-			if _, err := os.Lstat(child(next, marker)); !errors.Is(err, os.ErrNotExist) {
-				next.Close()
-				return nil, errors.New("cannot nest fixtures or stage from a managed root")
+			for _, identity := range []string{marker, pairedRootMarker} {
+				if _, err := os.Lstat(child(next, identity)); !errors.Is(err, os.ErrNotExist) {
+					next.Close()
+					return nil, errors.New("cannot nest fixtures or stage from a managed root")
+				}
 			}
 		}
 		dir = next

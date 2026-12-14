@@ -155,6 +155,13 @@ func (s *store) target(q request) (record, error) {
 }
 
 func (s *store) switchRelease(ctx context.Context, q request, gate healthGate) (result, error) {
+	return s.switchReleaseBound(ctx, q, gate, "")
+}
+
+func (s *store) switchReleaseBound(ctx context.Context, q request, gate healthGate, binding string) (result, error) {
+	if s.paired != (binding != "") {
+		return result{}, errJournal
+	}
 	r, err := s.target(q)
 	if err != nil {
 		return result{}, err
@@ -177,7 +184,7 @@ func (s *store) switchRelease(ctx context.Context, q request, gate healthGate) (
 	// a new acceptance; its historical receipt cannot commit this switch.
 	frame := switchFrame{
 		Phase: switchPrepared, Before: s.Current, BeforeHash: s.lookup(s.Current).SHA256,
-		Target: r.ID, TargetHash: r.SHA256, TargetServed: r.Served,
+		Target: r.ID, TargetHash: r.SHA256, TargetServed: r.Served, Binding: binding,
 	}
 	if err := ctx.Err(); err != nil {
 		return result{}, err
@@ -187,17 +194,17 @@ func (s *store) switchRelease(ctx context.Context, q request, gate healthGate) (
 	}
 	s.phase("prepared")
 	if err := ctx.Err(); err != nil {
-		return result{}, s.abortSwitch(ctx, err)
+		return result{}, s.abortIfStandalone(ctx, binding, err)
 	}
 	if err := s.reserveFallback(frame); err != nil {
-		return result{}, s.abortSwitch(ctx, errJournal)
+		return result{}, s.abortIfStandalone(ctx, binding, errJournal)
 	}
 	if err := s.moveSelection(frame.Before, frame.Target); err != nil {
-		return result{}, s.abortSwitch(ctx, errJournal)
+		return result{}, s.abortIfStandalone(ctx, binding, errJournal)
 	}
 	s.phase("switched")
 	if err := s.confirm(ctx, r, gate); err != nil {
-		return result{}, s.abortSwitch(ctx, err)
+		return result{}, s.abortIfStandalone(ctx, binding, err)
 	}
 	frame.Phase = switchAccepted
 	if err := s.persistFrame(frame); err != nil {
@@ -210,14 +217,23 @@ func (s *store) switchRelease(ctx context.Context, q request, gate healthGate) (
 		return result{}, errJournal
 	}
 	s.phase("receipted")
-	if err := s.discardFallback(frame); err != nil {
-		return result{}, errJournal
-	}
-	if err := s.finishSwitch(); err != nil {
-		return result{}, errJournal
+	if binding == "" {
+		if err := s.discardFallback(frame); err != nil {
+			return result{}, errJournal
+		}
+		if err := s.finishSwitch(); err != nil {
+			return result{}, errJournal
+		}
 	}
 	res.Changed = true
 	return res, nil
+}
+
+func (s *store) abortIfStandalone(ctx context.Context, binding string, err error) error {
+	if binding != "" {
+		return errJournal
+	}
+	return s.abortSwitch(ctx, err)
 }
 
 func (s *store) abortSwitch(ctx context.Context, original error) error {

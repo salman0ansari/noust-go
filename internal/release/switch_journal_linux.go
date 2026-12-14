@@ -34,6 +34,7 @@ type switchFrame struct {
 	Target       string
 	TargetHash   string
 	TargetServed bool
+	Binding      string `json:",omitempty"`
 }
 
 type sealedSwitch struct {
@@ -50,7 +51,7 @@ func (j switchFrame) valid() bool {
 }
 
 func (s *store) encodeFrame(j switchFrame) (string, error) {
-	if !j.valid() {
+	if !j.valid() || s.paired != (j.Binding != "") || j.Binding != "" && !digestRE.MatchString(j.Binding) {
 		return "", errJournal
 	}
 	info, err := s.root.Stat()
@@ -62,6 +63,9 @@ func (s *store) encodeFrame(j switchFrame) (string, error) {
 	fmt.Fprintf(mac, "noust/static-switch/v1\x00%d\x00%d\x00", st.Dev, st.Ino)
 	fmt.Fprintf(mac, "%s\x00%s\x00%s\x00%s\x00%s\x00%t",
 		j.Phase, j.Before, j.BeforeHash, j.Target, j.TargetHash, j.TargetServed)
+	if j.Binding != "" {
+		fmt.Fprintf(mac, "\x00paired-v2\x00%s", j.Binding)
+	}
 	raw, err := json.Marshal(sealedSwitch{j, hex.EncodeToString(mac.Sum(nil))})
 	if err != nil || len(raw) > switchLimit {
 		return "", errJournal
@@ -346,6 +350,10 @@ func (s *store) finishSwitch() error {
 }
 
 func (s *store) recoverSwitch(ctx context.Context) (Recovery, error) {
+	return s.recoverSwitchWithBinding(ctx, "")
+}
+
+func (s *store) recoverSwitchWithBinding(ctx context.Context, binding string) (Recovery, error) {
 	diskCurrent, err := s.current()
 	if err != nil {
 		return Recovery{}, errJournal
@@ -378,7 +386,7 @@ func (s *store) recoverSwitch(ctx context.Context) (Recovery, error) {
 		// Only a fully authenticated prepared draft may be discarded when
 		// the intent rename did not happen. Never guess around a torn draft.
 		j, err := s.decodeFrame(raw)
-		if err != nil || j.Phase != switchPrepared {
+		if err != nil || j.Phase != switchPrepared || j.Binding != binding {
 			return Recovery{}, errJournal
 		}
 		w, err := s.checkSwitch(ctx, j, diskCurrent, true)
@@ -398,8 +406,8 @@ func (s *store) recoverSwitch(ctx context.Context) (Recovery, error) {
 	}
 
 	j, err := s.decodeFrame(raw)
-	if err != nil {
-		return Recovery{}, err
+	if err != nil || j.Binding != binding {
+		return Recovery{}, errJournal
 	}
 	w, err := s.checkSwitch(ctx, j, diskCurrent, false)
 	if err != nil {
@@ -420,7 +428,11 @@ func (s *store) recoverSwitch(ctx context.Context) (Recovery, error) {
 				return Recovery{}, err
 			}
 		}
-		if err := s.finishSwitch(); err != nil {
+		if binding == "" {
+			if err := s.finishSwitch(); err != nil {
+				return Recovery{}, err
+			}
+		} else if err := s.root.Sync(); err != nil {
 			return Recovery{}, err
 		}
 		return Recovery{Outcome: "restored", Current: j.Before}, nil
@@ -428,8 +440,10 @@ func (s *store) recoverSwitch(ctx context.Context) (Recovery, error) {
 	if err := s.durableReceipt(j); err != nil {
 		return Recovery{}, err
 	}
-	if err := s.finishSwitch(); err != nil {
-		return Recovery{}, err
+	if binding == "" {
+		if err := s.finishSwitch(); err != nil {
+			return Recovery{}, err
+		}
 	}
 	return Recovery{Outcome: "completed", Current: j.Target}, nil
 }

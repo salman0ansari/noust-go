@@ -20,8 +20,10 @@ import (
 )
 
 const (
-	maxReleases = 128
-	marker      = ".noust-go-static-v1"
+	maxReleases      = 128
+	marker           = ".noust-go-static-v1"
+	pairedRootMarker = ".noust-go-static-pair-v2"
+	pairingName      = ".paired-binding"
 )
 
 type record struct {
@@ -39,10 +41,13 @@ type store struct {
 	inventory
 	root, releases, served *os.File
 	key                    []byte
+	paired                 bool
 	observeSwitch          func(string) // Per-store, only set by in-package tests.
 }
 
-func initRoot(path string) error {
+func initRoot(path string) error { return initRootKind(path, marker) }
+
+func initRootKind(path, identity string) error {
 	parent, err := walk(filepath.Dir(path), false)
 	if err != nil {
 		return err
@@ -67,7 +72,7 @@ func initRoot(path string) error {
 		return err
 	}
 	// Publish the root marker last. A partial init cannot be reused.
-	if err := put(root, marker, hex.EncodeToString(key[:])+"\n"); err != nil {
+	if err := put(root, identity, hex.EncodeToString(key[:])+"\n"); err != nil {
 		return err
 	}
 	if err := root.Sync(); err != nil {
@@ -88,12 +93,14 @@ func openStore(path string) (*store, error) {
 	return s, nil
 }
 
-func openStoreHandles(path string) (*store, error) {
+func openStoreHandles(path string) (*store, error) { return openStoreHandlesKind(path, false) }
+
+func openStoreHandlesKind(path string, paired bool) (*store, error) {
 	root, err := walk(path, true)
 	if err != nil {
 		return nil, err
 	}
-	s := &store{root: root}
+	s := &store{root: root, paired: paired}
 	ok := false
 	defer func() {
 		if !ok {
@@ -109,7 +116,11 @@ func openStoreHandles(path string) (*store, error) {
 	if err := syscall.Flock(int(root.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
 		return nil, errors.New("release root busy or locking unavailable")
 	}
-	raw, err := readSmall(root, marker)
+	identity := marker
+	if paired {
+		identity = pairedRootMarker
+	}
+	raw, err := readSmall(root, identity)
 	if err != nil || len(raw) != 65 || raw[64] != '\n' || !digestRE.MatchString(raw[:64]) {
 		return nil, errors.New("not a private noust-go static fixture; use release init on a new path")
 	}
@@ -187,13 +198,21 @@ func (s *store) current() (string, error) {
 }
 
 func (s *store) load(recovering bool) error {
-	entries, err := storeNames(s.root, 9)
+	entries, err := storeNames(s.root, 10)
 	if err != nil {
 		return err
 	}
 	for _, name := range entries {
 		switch name {
-		case marker, "current", "releases", "served":
+		case "current", "releases", "served":
+		case marker:
+			if s.paired {
+				return errJournal
+			}
+		case pairedRootMarker, pairingName:
+			if !s.paired {
+				return errJournal
+			}
 		case switchJournalName, switchDraftName, switchLinkName, switchReceiptName, switchFallbackName:
 			if !recovering {
 				return errors.New("static switch recovery required")
