@@ -21,7 +21,12 @@ import (
 
 func upgradeFixtureBytes(t *testing.T) []byte {
 	t.Helper()
-	f, err := os.Open("../upgrade/testdata/upgrade_copy_v17.db.gz")
+	return upgradeFixtureFile(t, "../upgrade/testdata/upgrade_copy_v17.db.gz", upgrade.CopyFixtureSHA256)
+}
+
+func upgradeFixtureFile(t *testing.T, path, pin string) []byte {
+	t.Helper()
+	f, err := os.Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -32,7 +37,7 @@ func upgradeFixtureBytes(t *testing.T) []byte {
 	}
 	defer z.Close()
 	b, err := io.ReadAll(io.LimitReader(z, upgrade.MaxSnapshotBytes+1))
-	if err != nil || copySHA(b) != upgrade.CopyFixtureSHA256 {
+	if err != nil || copySHA(b) != pin {
 		t.Fatal("fixture bytes disagree with the exact audited source")
 	}
 	return b
@@ -276,6 +281,109 @@ func TestUpgradeCopyNeverPublishesOrDeletesSubstitutedStageFile(t *testing.T) {
 			got, err = os.ReadFile(source)
 			if err != nil || !bytes.Equal(got, fixture) {
 				t.Fatal("source changed after substituted-stage refusal")
+			}
+		})
+	}
+}
+
+func TestUpgradeCopyV16PublicationBoundaries(t *testing.T) {
+	if os.Geteuid() == 0 || os.Getegid() == 0 {
+		t.Skip("upgrade-copy requires an ordinary account")
+	}
+	fixture := upgradeFixtureFile(t, "../upgrade/testdata/upgrade_copy_v16.db.gz", upgrade.CopyFixtureV16SHA256)
+	interrupted := errors.New("synthetic refusal before final publication")
+	for _, scenario := range []string{"cross-pin", "sidecar", "prepared-failure", "success"} {
+		t.Run(scenario, func(t *testing.T) {
+			lab := t.TempDir()
+			if err := os.Chmod(lab, 0700); err != nil {
+				t.Fatal(err)
+			}
+			root, source := filepath.Join(lab, "v18"), filepath.Join(lab, "snapshot.db")
+			if err := os.WriteFile(source, fixture, 0400); err != nil {
+				t.Fatal(err)
+			}
+			before, err := os.Stat(source)
+			if err != nil {
+				t.Fatal(err)
+			}
+			pin := upgrade.CopyFixtureV16SHA256
+			if scenario == "cross-pin" {
+				pin = upgrade.CopyFixtureSHA256
+			}
+			sidecar := []byte("synthetic sidecar witness")
+			if scenario == "sidecar" {
+				if err := os.WriteFile(source+"-wal", sidecar, 0400); err != nil {
+					t.Fatal(err)
+				}
+			}
+			var phases []string
+			got, err := upgradeCopy(context.Background(), root, source, pin, func(phase string) error {
+				phases = append(phases, phase)
+				if phase == "prepared" {
+					names, err := os.ReadDir(lab)
+					if err != nil || len(names) != 2 {
+						t.Fatal("unexpected sibling appeared before publication")
+					}
+					stage := ""
+					for _, entry := range names {
+						if entry.IsDir() && strings.HasPrefix(entry.Name(), upgradeStagePrefix) {
+							stage = filepath.Join(lab, entry.Name())
+						}
+					}
+					if stage == "" || !only(stage, upgradeCopyMarker, "state") ||
+						!only(filepath.Join(stage, "state"), "noust.db") {
+						t.Fatal("an intermediate migration or unexpected file was staged")
+					}
+					marker, err := os.ReadFile(filepath.Join(stage, upgradeCopyMarker))
+					if err != nil || !bytes.HasPrefix(marker, []byte("noust-upgrade-copy-v1 16 18\n")) {
+						t.Fatal("the staged seal did not describe the v16→v18 conversion")
+					}
+					if scenario == "prepared-failure" {
+						return interrupted
+					}
+				}
+				return nil
+			})
+			after, statErr := os.Stat(source)
+			data, readErr := os.ReadFile(source)
+			if statErr != nil || !same(before, after) || before.Mode() != after.Mode() ||
+				readErr != nil || !bytes.Equal(data, fixture) {
+				t.Fatal("v16 fixture bytes or identity were changed")
+			}
+			want := error(nil)
+			expectedPhases := ""
+			names := []string{"snapshot.db"}
+			switch scenario {
+			case "cross-pin":
+				want = errCopySource
+			case "sidecar":
+				want = errPath
+				names = append(names, "snapshot.db-wal")
+				preserved, e := os.ReadFile(source + "-wal")
+				if e != nil || !bytes.Equal(preserved, sidecar) {
+					t.Fatal("a refused source sidecar was altered")
+				}
+			case "prepared-failure":
+				want = interrupted
+				expectedPhases = "prepared"
+			case "success":
+				names = append(names, "v18")
+				expectedPhases = "prepared,published"
+			}
+			if err != want || strings.Join(phases, ",") != expectedPhases || !only(lab, names...) {
+				t.Fatalf("unexpected error or publication phases: %v, %v", err, phases)
+			}
+			if want != nil {
+				if got != (upgradeCopyReport{}) {
+					t.Fatal("refusal returned success metadata")
+				}
+				return
+			}
+			output, readErr := os.ReadFile(filepath.Join(root, "state", "noust.db"))
+			if readErr != nil || got.Operation != "upgrade-copy" || !got.LocalOnly ||
+				got.From != 16 || got.To != 18 || got.SourceSHA256 != upgrade.CopyFixtureV16SHA256 ||
+				got.SHA256 != copySHA(output) {
+				t.Fatal("successful v16→v18 report did not pin the exact output")
 			}
 		})
 	}
