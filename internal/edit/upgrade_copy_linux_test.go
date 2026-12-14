@@ -67,6 +67,9 @@ func TestUpgradeCopyPublicationBoundaries(t *testing.T) {
 	for _, scenario := range []string{"success", "existing", "prepublish-failure", "target-race", "source-replaced", "postpublish-report-lost"} {
 		t.Run(scenario, func(t *testing.T) {
 			lab := t.TempDir()
+			if err := os.Chmod(lab, 0700); err != nil {
+				t.Fatal(err)
+			}
 			source := filepath.Join(lab, "snapshot.db")
 			root := filepath.Join(lab, "v18")
 			competing := []byte("keep unrelated target")
@@ -188,6 +191,9 @@ func TestUpgradeCopyNeverPublishesOrDeletesSubstitutedStageFile(t *testing.T) {
 	for _, which := range []string{"same-byte-database", "unowned-marker-directory"} {
 		t.Run(which, func(t *testing.T) {
 			lab := t.TempDir()
+			if err := os.Chmod(lab, 0700); err != nil {
+				t.Fatal(err)
+			}
 			source, target := filepath.Join(lab, "snapshot.db"), filepath.Join(lab, "v18")
 			if err := os.WriteFile(source, fixture, 0400); err != nil {
 				t.Fatal(err)
