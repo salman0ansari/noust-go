@@ -27,6 +27,16 @@ CGO_ENABLED=1 go build -buildvcs=false -trimpath -o "$bin" ./cmd/noust-go
 Keep the shell open to use the binary below. These workflows are independent.
 Never point them at a live production deployment.
 
+## Preview pnpm workspace impact
+
+```sh
+"$bin" workspace impact "$PWD" --changed packages/ui/src/button.ts --json
+```
+
+[Preview affected Node and Next.js apps](go-workspace-impact.md) in a
+supported local pnpm/Turborepo workspace. The command reads descriptors,
+not changed files. It does not run Git, install packages or deploy anything.
+
 ## Browse shipped recipes offline
 
 ```sh
