@@ -251,3 +251,22 @@ func TestRecoveryCancelDuringProvisionalLaunchReapsWithoutConfirming(t *testing.
 		t.Fatalf("canceled provisional child survived or reported readiness: %v %v %+v", err, events, p.status())
 	}
 }
+
+func TestRecoveryInstanceDoesNotWrap(t *testing.T) {
+	now := time.Now()
+	p := newFailurePolicy(func() time.Time { return now })
+	p.arm()
+	p.observeExit(true)
+	now = now.Add(firstBackoff)
+	a := actor{
+		recovery: p, instance: maxSequence,
+		check: func(context.Context) (int64, error) {
+			t.Fatal("started authority check after the instance counter reached its limit")
+			return 0, nil
+		},
+	}
+	if _, err := a.recoverDue(context.Background(), nil, p.pending); err != nil ||
+		p.phase != recoveryFailed || p.used != 0 || a.instance != maxSequence {
+		t.Fatal("automatic recovery could wrap the instance counter")
+	}
+}
