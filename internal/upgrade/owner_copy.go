@@ -31,8 +31,8 @@ func (p OwnerCopyProof) Verify(ctx context.Context, image []byte) error {
 	if len(p.tables) == 0 {
 		return ErrSchema
 	}
-	return withOwnerQuarantine(ctx, image, TargetVersion, p.tables, func(db *sql.Conn) error {
-		g, err := readOwnerGraph(ctx, db, TargetVersion, p.tables)
+	return withOwnerQuarantine(ctx, image, TargetVersion, p.tables, func(db *sql.Conn, policy *ownerReadPolicy) error {
+		g, err := readOwnerGraph(ctx, db, TargetVersion, p.tables, policy)
 		if err != nil || !p.graph.equal(g) {
 			return ErrSchema
 		}
@@ -74,8 +74,8 @@ func MakeSyntheticV17OwnerCopy(ctx context.Context, input []byte, pin string) ([
 		if err != nil {
 			return err
 		}
-		err = withOwnerQuarantine(ctx, input, 17, trustedTables, func(source *sql.Conn) error {
-			graph, err := readOwnerGraph(ctx, source, 17, trustedTables)
+		err = withOwnerQuarantine(ctx, input, 17, trustedTables, func(source *sql.Conn, policy *ownerReadPolicy) error {
+			graph, err := readOwnerGraph(ctx, source, 17, trustedTables, policy)
 			if err == nil {
 				proof.graph = graph
 			}
@@ -87,7 +87,7 @@ func MakeSyntheticV17OwnerCopy(ctx context.Context, input []byte, pin string) ([
 		if err := seedOwnerGraph(ctx, db, proof.graph); err != nil {
 			return err
 		}
-		graph, err := readOwnerGraph(ctx, db, 17, trustedTables)
+		graph, err := readOwnerGraph(ctx, db, 17, trustedTables, nil)
 		if err != nil || !proof.graph.equal(graph) {
 			return ErrSchema
 		}
@@ -98,7 +98,7 @@ func MakeSyntheticV17OwnerCopy(ctx context.Context, input []byte, pin string) ([
 		if proof.tables, err = ownerCatalogue(ctx, db, TargetVersion); err != nil {
 			return err
 		}
-		graph, err = readOwnerGraph(ctx, db, TargetVersion, proof.tables)
+		graph, err = readOwnerGraph(ctx, db, TargetVersion, proof.tables, nil)
 		if err != nil || !proof.graph.equal(graph) {
 			return ErrSchema
 		}

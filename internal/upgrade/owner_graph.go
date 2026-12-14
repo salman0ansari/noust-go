@@ -130,12 +130,13 @@ func noUnrelatedOwnerRows(ctx context.Context, db *sql.Conn, trustedTables []str
 	return nil
 }
 
-func readOwnerGraph(ctx context.Context, db *sql.Conn, version int, trustedTables []string) (ownerGraph, error) {
+func readOwnerGraph(ctx context.Context, db *sql.Conn, version int, trustedTables []string,
+	policy *ownerReadPolicy) (ownerGraph, error) {
 	var g ownerGraph
 	if err := noUnrelatedOwnerRows(ctx, db, trustedTables); err != nil {
 		return ownerGraph{}, err
 	}
-	if err := ownerIntegrity(ctx, db); err != nil {
+	if err := ownerIntegrity(ctx, db, policy); err != nil {
 		return ownerGraph{}, err
 	}
 	var err error
@@ -148,7 +149,7 @@ func readOwnerGraph(ctx context.Context, db *sql.Conn, version int, trustedTable
 	if g.envs, err = readOwners(ctx, db, envRead, 24, true); err != nil {
 		return ownerGraph{}, err
 	}
-	if !g.relations() || g.readSequence(ctx, db) != nil || g.readStamps(ctx, db, version) != nil {
+	if !g.relations() || g.readSequence(ctx, db) != nil || g.readStamps(ctx, db, version, policy) != nil {
 		return ownerGraph{}, ErrSchema
 	}
 	return g, nil
@@ -220,7 +221,8 @@ func (g *ownerGraph) readSequence(ctx context.Context, db *sql.Conn) error {
 	return nil
 }
 
-func (g *ownerGraph) readStamps(ctx context.Context, db *sql.Conn, end int) error {
+func (g *ownerGraph) readStamps(ctx context.Context, db *sql.Conn, end int, policy *ownerReadPolicy) error {
+	defer policy.withCanonicalDefaults()()
 	const query = `SELECT version,CASE WHEN typeof(applied_at)='text' AND
 		length(CAST(applied_at AS BLOB))=19 THEN applied_at END
 		FROM main.schema_version ORDER BY version LIMIT 4`

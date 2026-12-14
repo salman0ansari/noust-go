@@ -79,8 +79,22 @@ func ownerCatalogue(ctx context.Context, db *sql.Conn, version int) ([]string, e
 }
 
 type ownerReadPolicy struct {
-	typed  bool
-	tables map[string]bool
+	typed, canonicalDefaults bool
+	tables                   map[string]bool
+}
+
+// SQLite 3.55 checks function authorization while preparing SQL that reads
+// verified columns with function-bearing DEFAULTs. Permit the only such
+// function in our pinned catalogue, and only during the fixed checks below
+// and the fixed ledger projection. Before full catalogue validation the
+// authorizer ignores this flag.
+func (p *ownerReadPolicy) withCanonicalDefaults() func() {
+	if p == nil {
+		return func() {}
+	}
+	prior := p.canonicalDefaults
+	p.canonicalDefaults = true
+	return func() { p.canonicalDefaults = prior }
 }
 
 func (p *ownerReadPolicy) permits(op int, name, arg, database string) int {
@@ -95,6 +109,8 @@ func (p *ownerReadPolicy) permits(op int, name, arg, database string) int {
 		switch arg {
 		case "coalesce", "substr", "length", "typeof":
 			allowed = true
+		case "datetime":
+			allowed = p.typed && p.canonicalDefaults && name == "" && database == ""
 		}
 	case sqlite3.SQLITE_READ:
 		if database != "main" {
@@ -139,7 +155,7 @@ func (p *ownerReadPolicy) permits(op int, name, arg, database string) int {
 // connection. SQLite still parses on-disk metadata: this is a constrained
 // trusted synthetic input profile, not an untrusted SQLite parser sandbox.
 func withOwnerQuarantine(ctx context.Context, image []byte, version int, trustedTables []string,
-	read func(*sql.Conn) error) error {
+	read func(*sql.Conn, *ownerReadPolicy) error) error {
 	if ctx.Err() != nil {
 		return ctx.Err()
 	}
@@ -194,7 +210,7 @@ func withOwnerQuarantine(ctx context.Context, image []byte, version int, trusted
 			return err
 		}
 		stream.typed = true
-		return read(db)
+		return read(db, &stream)
 	})
 }
 
@@ -203,12 +219,18 @@ func ownerPragma(ctx context.Context, db *sql.Conn, read string, expected int) b
 	return db.QueryRowContext(ctx, read).Scan(&actual) == nil && actual == expected
 }
 
-func ownerIntegrity(ctx context.Context, db *sql.Conn) error {
-	var result string
+func ownerIntegrity(ctx context.Context, db *sql.Conn, policy *ownerReadPolicy) error {
 	if !ownerPragma(ctx, db, "PRAGMA main.application_id", 0) ||
 		!ownerPragma(ctx, db, "PRAGMA main.user_version", 0) ||
-		!ownerPragma(ctx, db, "PRAGMA foreign_keys", 1) ||
-		db.QueryRowContext(ctx, "PRAGMA main.integrity_check(1)").Scan(&result) != nil || result != "ok" {
+		!ownerPragma(ctx, db, "PRAGMA foreign_keys", 1) {
+		return ErrSchema
+	}
+	check := func() bool {
+		defer policy.withCanonicalDefaults()()
+		var result string
+		return db.QueryRowContext(ctx, "PRAGMA main.integrity_check(1)").Scan(&result) == nil && result == "ok"
+	}
+	if !check() {
 		return ErrSchema
 	}
 	rows, err := db.QueryContext(ctx, "PRAGMA main.foreign_key_check")

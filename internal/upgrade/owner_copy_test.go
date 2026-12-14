@@ -180,16 +180,59 @@ func TestSyntheticOwnerCopyDoesNotCarryDeletedBytes(t *testing.T) {
 func TestSyntheticOwnerSourcePolicyAllowsOnlyBoundedReads(t *testing.T) {
 	p := ownerReadPolicy{tables: map[string]bool{"apps": true, "teams": true}}
 	if p.permits(sqlite3.SQLITE_READ, "teams", "name", "main") == sqlite3.SQLITE_OK ||
-		p.permits(sqlite3.SQLITE_PRAGMA, "integrity_check", "1", "main") == sqlite3.SQLITE_OK {
+		p.permits(sqlite3.SQLITE_PRAGMA, "integrity_check", "1", "main") == sqlite3.SQLITE_OK ||
+		p.permits(sqlite3.SQLITE_FUNCTION, "", "datetime", "") == sqlite3.SQLITE_OK {
 		t.Fatal("source data or integrity reads were allowed before full catalogue verification")
 	}
 	p.typed = true
 	if p.permits(sqlite3.SQLITE_READ, "apps", "", "main") != sqlite3.SQLITE_OK ||
 		p.permits(sqlite3.SQLITE_READ, "apps", "domain", "main") == sqlite3.SQLITE_OK ||
 		p.permits(sqlite3.SQLITE_FUNCTION, "", "load_extension", "") == sqlite3.SQLITE_OK ||
+		p.permits(sqlite3.SQLITE_FUNCTION, "", "datetime", "") == sqlite3.SQLITE_OK ||
 		p.permits(sqlite3.SQLITE_UPDATE, "teams", "name", "main") == sqlite3.SQLITE_OK ||
 		p.permits(sqlite3.SQLITE_ATTACH, "temp", "", "") == sqlite3.SQLITE_OK ||
 		p.permits(sqlite3.SQLITE_PRAGMA, "query_only", "OFF", "") == sqlite3.SQLITE_OK {
 		t.Fatal("source policy does not confine unrelated, writable or extension access")
+	}
+}
+
+func TestSyntheticOwnerCanonicalDefaultsOnlyForFixedReads(t *testing.T) {
+	ctx := context.Background()
+	source := ownerFixture(t, "compact", ownerCompactPin)
+	err := memory(ctx, func(trusted *sql.Conn) error {
+		if _, err := trusted.ExecContext(ctx, copyV16Catalogue); err != nil {
+			return err
+		}
+		if step, err := apply(ctx, trusted, ladder[0]); err != nil || !step.Advance {
+			return ErrMigration
+		}
+		tables, err := ownerCatalogue(ctx, trusted, 17)
+		if err != nil {
+			return err
+		}
+		return withOwnerQuarantine(ctx, source, 17, tables, func(db *sql.Conn, policy *ownerReadPolicy) error {
+			if err := noUnrelatedOwnerRows(ctx, db, tables); err != nil {
+				return err
+			}
+			var graph ownerGraph
+			if graph.readStamps(ctx, db, 17, nil) != ErrSchema {
+				t.Fatal("bundled SQLite permitted the fixed ledger projection without its scoped default")
+			}
+			if err := ownerIntegrity(ctx, db, policy); err != nil {
+				t.Fatal("scoped integrity check failed")
+			}
+			if err := graph.readStamps(ctx, db, 17, policy); err != nil {
+				t.Fatal("scoped fixed ledger projection failed")
+			}
+			var result string
+			if policy.canonicalDefaults || db.QueryRowContext(ctx, "SELECT datetime('now')").Scan(&result) == nil ||
+				graph.readStamps(ctx, db, 17, nil) != ErrSchema {
+				t.Fatal("canonical default authorization escaped a fixed query")
+			}
+			return nil
+		})
+	})
+	if err != nil {
+		t.Fatal("could not verify the fixed synthetic catalogue and bounded source fixture")
 	}
 }
