@@ -196,7 +196,7 @@ func TestNativeUpgradeCopyV16Process(t *testing.T) {
 				LocalOnly bool `json:"local_only"`
 				From, To  int
 				SourceSHA string `json:"source_sha256"`
-				SHA       string
+				SHA       string `json:"sha256"`
 			}
 			upgradeProcessMust(t, json.Unmarshal(run(tc.pin, 0), &report))
 			state, brand := filepath.Join(dest, "state"), filepath.Join(dest, ".noust-upgrade-copy-v1")
