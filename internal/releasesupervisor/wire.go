@@ -81,19 +81,26 @@ func parseReady(line []byte, approved Approval, bytes int64) (readiness, bool) {
 	return r, true
 }
 
+type recoveryStatus struct {
+	State string `json:"state"`
+	Used  int    `json:"used"`
+	Max   int    `json:"max"`
+}
+
 // This acknowledgement contains diagnostics, never an access capability.
 type receipt struct {
-	Seq        uint64 `json:"seq"`
-	Op         string `json:"op"`
-	Result     string `json:"result"`
-	State      string `json:"state"`
-	LocalOnly  bool   `json:"local_only"`
-	Instance   uint64 `json:"instance"`
-	Reason     string `json:"reason,omitempty"`
-	ChildPID   int    `json:"child_pid,omitempty"`
-	Endpoint   string `json:"endpoint,omitempty"`
-	Current    string `json:"current,omitempty"`
-	Tree       string `json:"sha256,omitempty"`
-	Index      string `json:"index_sha256,omitempty"`
-	IndexBytes int64  `json:"index_bytes,omitempty"`
+	Seq        uint64          `json:"seq"`
+	Op         string          `json:"op"`
+	Result     string          `json:"result"`
+	State      string          `json:"state"`
+	LocalOnly  bool            `json:"local_only"`
+	Instance   uint64          `json:"instance"`
+	Reason     string          `json:"reason,omitempty"`
+	ChildPID   int             `json:"child_pid,omitempty"`
+	Endpoint   string          `json:"endpoint,omitempty"`
+	Current    string          `json:"current,omitempty"`
+	Tree       string          `json:"sha256,omitempty"`
+	Index      string          `json:"index_sha256,omitempty"`
+	IndexBytes int64           `json:"index_bytes,omitempty"`
+	Recovery   *recoveryStatus `json:"recovery,omitempty"`
 }

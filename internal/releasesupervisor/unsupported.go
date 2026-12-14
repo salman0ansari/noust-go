@@ -10,3 +10,5 @@ import (
 )
 
 func Run(context.Context, Approval, io.Writer) error { return ErrBoundary }
+
+func RunWithFailureRecovery(context.Context, Approval, io.Writer) error { return ErrBoundary }
