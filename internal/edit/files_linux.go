@@ -16,10 +16,11 @@ import (
 )
 
 const (
-	marker           = ".noust-snapshot-v1"
-	maxBytes   int64 = 32 << 20
-	maxBackups       = 16
-	maxTotal   int64 = 128 << 20
+	marker                  = ".noust-snapshot-v1"
+	upgradeCopyMarker       = ".noust-upgrade-copy-v1"
+	maxBytes          int64 = 32 << 20
+	maxBackups              = 16
+	maxTotal          int64 = 128 << 20
 )
 
 func info(fi os.FileInfo) *syscall.Stat_t { return fi.Sys().(*syscall.Stat_t) }
@@ -47,8 +48,10 @@ func privateDir(path string, managed bool) error {
 			return errPath
 		}
 		if !managed {
-			if _, err := os.Lstat(filepath.Join(p, marker)); !errors.Is(err, os.ErrNotExist) {
-				return errPath
+			for _, reserved := range []string{marker, upgradeCopyMarker} {
+				if _, err := os.Lstat(filepath.Join(p, reserved)); !errors.Is(err, os.ErrNotExist) {
+					return errPath
+				}
 			}
 		}
 	}

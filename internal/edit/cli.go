@@ -16,6 +16,7 @@ import (
 )
 
 const Usage = schemaCheckUsage + trialUsage + moveTrialUsage + `  noust-go snapshot rehearse --from /absolute/snapshot.db --sha256 SHA
+  noust-go snapshot upgrade-copy --root ABSENT --from /absolute/snapshot.db --sha256 SHA
   noust-go snapshot demo --root NEW [--profile static]
   noust-go snapshot init --root ROOT --from /absolute/snapshot.db --sha256 SHA
   noust-go snapshot status --root ROOT
@@ -32,6 +33,8 @@ the move. Neither saves data. demo uses fictional teams on disk.
 Other commands use a closed, disposable copy only.
 rehearse checks a pinned standalone schema 16–18 copy in memory and
 discards the result. It never creates a workspace or installs an upgrade.
+upgrade-copy creates a sealed v18 SQLite copy from the one pinned v17
+synthetic fixture. It never migrates a real database or installs an upgrade.
 Use a private 0700 directory, a 0400 or 0600 snapshot.db, no sidecars,
 no journal in WAL mode, and at most 32 MiB. Imports require v18.
 ROOT must be an absolute new path in an owner-private directory.
@@ -188,6 +191,13 @@ func Run(ctx context.Context, args []string, out, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "Use 'noust-go snapshot rehearse --from /absolute/snapshot.db --sha256 SHA'.")
 		return 2
 	}
+	if args[0] == "upgrade-copy" {
+		if root, source, pin, ok := parseUpgradeCopy(args[1:]); ok {
+			return upgradeCopyCLI(ctx, root, source, pin, out, stderr)
+		}
+		fmt.Fprintln(stderr, "Use 'noust-go snapshot upgrade-copy --root ABSENT --from /absolute/snapshot.db --sha256 SHA'.")
+		return 2
+	}
 	r, err := parse(args)
 	if err == nil {
 		var result report
@@ -210,4 +220,25 @@ func Run(ctx context.Context, args []string, out, stderr io.Writer) int {
 		fmt.Fprintln(stderr, errPublish)
 	}
 	return 1
+}
+
+func parseUpgradeCopy(args []string) (root, source, pin string, ok bool) {
+	if len(args) != 6 {
+		return "", "", "", false
+	}
+	for i := 0; i < len(args); i += 2 {
+		k, v := args[i], args[i+1]
+		switch {
+		case k == "--root" && root == "" && pathArgument(v):
+			root = v
+		case k == "--from" && source == "" && pathArgument(v) && filepath.Base(v) == "snapshot.db":
+			source = v
+		case k == "--sha256" && pin == "" && digest(v):
+			pin = v
+		default:
+			return "", "", "", false
+		}
+	}
+	ok = filepath.Dir(root) == filepath.Dir(source) && root != source && !strings.HasPrefix(filepath.Base(root), ".")
+	return
 }

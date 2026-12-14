@@ -1,0 +1,181 @@
+//go:build linux && (amd64 || arm64)
+
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package edit
+
+import (
+	"bytes"
+	"compress/gzip"
+	"context"
+	"errors"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/salman0ansari/noust-go/internal/state"
+	"github.com/salman0ansari/noust-go/internal/upgrade"
+)
+
+func upgradeFixtureBytes(t *testing.T) []byte {
+	t.Helper()
+	f, err := os.Open("../upgrade/testdata/upgrade_copy_v17.db.gz")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	z, err := gzip.NewReader(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer z.Close()
+	b, err := io.ReadAll(io.LimitReader(z, upgrade.MaxSnapshotBytes+1))
+	if err != nil || copySHA(b) != upgrade.CopyFixtureSHA256 {
+		t.Fatal("fixture bytes disagree with the exact audited source")
+	}
+	return b
+}
+
+func TestUpgradeCopyCLIArguments(t *testing.T) {
+	var out, errOut bytes.Buffer
+	for _, sample := range [][]string{
+		{"--root", "/lab/out", "--from", "/other/snapshot.db", "--sha256", upgrade.CopyFixtureSHA256},
+		{"--root", "/lab/snapshot.db", "--from", "/lab/snapshot.db", "--sha256", upgrade.CopyFixtureSHA256},
+		{"--root", "/lab/out", "--from", "/lab/snapshot.db", "--sha256", strings.ToUpper(upgrade.CopyFixtureSHA256)},
+		{"--root", "/lab/out", "--root", "/lab/again", "--sha256", upgrade.CopyFixtureSHA256},
+		{"--root", "/lab/.pending", "--from", "/lab/snapshot.db", "--sha256", upgrade.CopyFixtureSHA256},
+		{"--root", "/lab/out", "--from", "/lab/source.db", "--sha256", upgrade.CopyFixtureSHA256},
+	} {
+		out.Reset()
+		errOut.Reset()
+		if rc := Run(context.Background(), append([]string{"upgrade-copy"}, sample...), &out, &errOut); rc != 2 ||
+			out.Len() != 0 || strings.Contains(errOut.String(), "/lab") {
+			t.Fatalf("malformed flags not refused cleanly: rc=%d, out bytes=%d", rc, out.Len())
+		}
+	}
+}
+
+func TestUpgradeCopyPublicationBoundaries(t *testing.T) {
+	if os.Geteuid() == 0 || os.Getegid() == 0 {
+		t.Skip("upgrade-copy requires an ordinary account")
+	}
+	fixture := upgradeFixtureBytes(t)
+	ctx := context.Background()
+	injected := errors.New("synthetic interruption")
+	for _, scenario := range []string{"success", "existing", "prepublish-failure", "target-race", "source-replaced", "postpublish-report-lost"} {
+		t.Run(scenario, func(t *testing.T) {
+			lab := t.TempDir()
+			source := filepath.Join(lab, "snapshot.db")
+			root := filepath.Join(lab, "v18")
+			competing := []byte("keep unrelated target")
+			put := func(path string, data []byte) {
+				t.Helper()
+				if err := os.WriteFile(path, data, 0400); err != nil {
+					t.Fatal(err)
+				}
+			}
+			createCompeting := func() {
+				t.Helper()
+				if err := os.Mkdir(root, 0700); err != nil {
+					t.Fatal(err)
+				}
+				put(filepath.Join(root, "witness"), competing)
+			}
+			put(source, fixture)
+			before, err := os.Stat(source)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if scenario == "existing" {
+				createCompeting()
+			}
+			var phases []string
+			got, err := upgradeCopy(ctx, root, source, upgrade.CopyFixtureSHA256, func(phase string) error {
+				phases = append(phases, phase)
+				switch {
+				case scenario == "prepublish-failure" && phase == "prepared":
+					return injected
+				case scenario == "target-race" && phase == "prepared":
+					createCompeting()
+				case scenario == "source-replaced" && phase == "prepared":
+					if err := os.Rename(source, source+".prior"); err != nil {
+						t.Fatal(err)
+					}
+					put(source, fixture)
+				case scenario == "postpublish-report-lost" && phase == "published":
+					return injected
+				}
+				return nil
+			})
+			prior := source
+			if scenario == "source-replaced" {
+				prior += ".prior"
+			}
+			after, statErr := os.Stat(prior)
+			sourceBytes, readErr := os.ReadFile(prior)
+			if statErr != nil || !same(before, after) || before.Mode() != after.Mode() || readErr != nil ||
+				!bytes.Equal(sourceBytes, fixture) || !noSidecars(source) {
+				t.Fatal("previous exact source or source sidecar state changed")
+			}
+			entries, errList := os.ReadDir(lab)
+			if errList != nil {
+				t.Fatal(errList)
+			}
+			for _, e := range entries {
+				if strings.HasPrefix(e.Name(), upgradeStagePrefix) {
+					t.Fatal("handled refusal leaked a staging directory")
+				}
+			}
+			switch scenario {
+			case "success", "postpublish-report-lost":
+				if strings.Join(phases, ",") != "prepared,published" ||
+					(scenario == "success" && err != nil) || (scenario != "success" && err != injected) {
+					t.Fatalf("unexpected outcome: %v, %v", err, phases)
+				}
+				dbPath := filepath.Join(root, "state", "noust.db")
+				b, err := os.ReadFile(dbPath)
+				if err != nil || !noSidecars(dbPath) || !only(root, upgradeCopyMarker, "state") {
+					t.Fatal("result is not a closed sealed v18 tree")
+				}
+				if scenario == "success" {
+					if got.Operation != "upgrade-copy" || !got.LocalOnly || got.From != 17 || got.To != 18 ||
+						got.SourceSHA256 != upgrade.CopyFixtureSHA256 || got.SHA256 != copySHA(b) {
+						t.Fatal("success result did not pin the published copy")
+					}
+				} else if got != (upgradeCopyReport{}) {
+					t.Fatal("lost report emitted success metadata")
+				}
+				s, err := state.Open(dbPath)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := s.GetApp(ctx, upgrade.CopyFixtureDomain); err != nil {
+					s.Close()
+					t.Fatal(err)
+				}
+				if s.Close() != nil {
+					t.Fatal("could not close independent state reader")
+				}
+				if _, err := upgradeCopy(ctx, root, source, upgrade.CopyFixtureSHA256, nil); err != errCopyExists {
+					t.Fatal("existing sealed copy was adopted or overwritten")
+				}
+			case "existing", "target-race":
+				w, readErr := os.ReadFile(filepath.Join(root, "witness"))
+				if err != errCopyExists || got != (upgradeCopyReport{}) || readErr != nil || !bytes.Equal(w, competing) || !only(root, "witness") {
+					t.Fatal("existing or racing target was altered")
+				}
+			default:
+				_, statErr := os.Lstat(root)
+				want := injected
+				if scenario == "source-replaced" {
+					want = errPath
+				}
+				if err != want || got != (upgradeCopyReport{}) || !errors.Is(statErr, os.ErrNotExist) {
+					t.Fatalf("refusal published an output or returned the wrong error: %v", err)
+				}
+			}
+		})
+	}
+}

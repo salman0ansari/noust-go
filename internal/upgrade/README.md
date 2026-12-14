@@ -2,9 +2,10 @@
 
 `upgrade.Rehearse(ctx, snapshot)` tests the last two **structural** migrations
 on a private SQLite database in memory. **It does not upgrade a file.** The
-only output is a report. There is no import path, open database handle,
-installer, service control, exported database, or in-place migration API
-in this package.
+only output is a report. It never accepts a pathname or open DB handle.
+The separate fixture-only materialization workflow below writes a new
+copy, never changes the rehearsal behavior, and does not implement an
+installer, service control or in-place migration.
 
 ## What the report means
 
@@ -62,7 +63,7 @@ late-column defaults, duplicate-key failures, cancellation, and interruption
 after the version insert but before commit. The interruption test verifies
 that the previous step survived and retry starts there.
 
-The fixture contains only DDL and a v16 ledger stamp. It is derived from
+The rehearsal baseline fixture contains only DDL and a v16 ledger stamp. It is derived from
 [`SCHEMA_SQL`](../../src/noust/core/store.py), v12–14 fragments, team
 ownership guards and v16 at `7dc982b8e1c8e5a472e2a0d538187e491637cc4e`.
 The registry follows [v17](../../src/noust/core/schema_v17.py) and
@@ -95,3 +96,54 @@ The plain case keeps all six fresh role definitions; the split case changes
 only the administrator's permission list, edit marker and original base.
 Neither adds accounts or grants. A second pass at v18 must be a no-op.
 This is not a migration of existing users, custom roles or real installations.
+
+## Write a sealed v18 copy from the synthetic v17 fixture
+
+`snapshot upgrade-copy` runs the fixed 4.3.0 structural step in native Go,
+using a complete rollback-mode v17 image with exactly one built-in raw
+SHA-256. The included [synthetic fixture](testdata/upgrade_copy_v17.db.gz)
+contains a fictional app (`migrating.example.test`), owner scope, alias, tag
+and approval sample; it has no user credentials. The [independent Python
+reference](testdata/upgrade_copy_v17.expected.json) records the logical
+before/after catalogue and content, not a claim the two engines write
+byte-identical SQLite files.
+
+Use an ordinary Linux amd64/arm64 account on a trusted local filesystem.
+From the repository root, with `$bin` pointing to a built native binary:
+
+```sh
+umask 077
+lab=$(mktemp -d)
+gzip -dc internal/upgrade/testdata/upgrade_copy_v17.db.gz > "$lab/snapshot.db"
+chmod 0400 "$lab/snapshot.db"
+pin=488c2a0f93985cb95d4456957aa695b487d0939cc00fba4c6fd61e39cc28c6e0
+"$bin" snapshot upgrade-copy --root "$lab/v18" --from "$lab/snapshot.db" --sha256 "$pin"
+NOUST_DATA_DIR="$lab/v18" "$bin" list --tag violet --json
+sha256sum "$lab/snapshot.db" "$lab/v18/state/noust.db"
+```
+
+The new root must not exist, and it must be a sibling of the closed
+`snapshot.db` in the same owner-only 0700 directory. Aliases, hardlinks,
+sidecars, WAL images, another hash, and a previously used output root
+are refused. The input stays at its original path, mode, schema and byte
+digest. Do not supply a live database, real account backup, other v17,
+or older/newer database. This command does not consult `NOUST_DATA_DIR`;
+the read-only `list` example explicitly points there only after success.
+
+The only published files are the standalone `state/noust.db` and a
+`.noust-upgrade-copy-v1` receipt. Both are 0400, in 0700 directories.
+The receipt binds the directory identities and input/output digests; it
+is not a signature or a credential. The staged copy is reopened and
+checked for the v18 catalogue, ledger, SQLite integrity, foreign keys
+and actual inventory readability. Files and directories are synced
+before a whole-tree no-replace rename, and the parent is synced before
+success is reported. Output contains only version and digest metadata.
+
+A failure before publication does not replace or create the requested
+output. Abrupt termination can leave a hidden staging directory that
+later invocations do not adopt or remove. A sync or report failure after
+the rename may leave the complete requested root: verify the result
+before retrying, and use a different absent output name. This is not a
+power-loss guarantee on unsupported filesystems or protection against
+another process with the same UID. There is no live upgrade, automatic
+adoption or in-place downgrade. The unchanged v17 input is the prior copy.

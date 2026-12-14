@@ -324,6 +324,11 @@ canonical structural baseline and recognized successor layouts are
 accepted. A successful report describes the discarded in-memory copy.
 The input is unchanged. No database is exported, replaced or installed.
 
+For an actual file output, [upgrade the pinned fictional v17 fixture into
+a new sealed v18 SQLite copy](../internal/upgrade/README.md#write-a-sealed-v18-copy-from-the-synthetic-v17-fixture).
+It is a separate offline command with an exact fixture digest allowlist,
+not a general upgrade path. The original remains byte-for-byte intact.
+
 ## Static test backups
 
 [Inspect or stage a private test archive](go-backup-local.md). The native
