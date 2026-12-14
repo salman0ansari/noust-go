@@ -1,0 +1,405 @@
+{
+  "upstream": "7dc982b8e1c8e5a472e2a0d538187e491637cc4e",
+  "source_set_sha256": "a48ea9017e8180b7224937391de33c1b6b279f342edf455ce204ad66d60f0f52",
+  "plain_role_trial_script_sha256": "cee98ee5e66883dcea970e6caa2b00e74ca58b14312df80d55c16d4b19b58b1e",
+  "plain_role_seed_sql_sha256": "9fb99939f2abf5a927bf28be6a8ee311192fcf73ed25aa355cde919910d304a5",
+  "trusted_v16_sql_sha256": "3b5fd67c4f7753e02d4c2bfa2049aacab32bf07da3e9a932f826dd28054d40da",
+  "sqlite": "3.53.1",
+  "source_sha256": "d0be571eeea6a644709ae929266582926f140ae42e6412e63cf60dd76d999a59",
+  "source_bytes": 1335296,
+  "source_page_size": 4096,
+  "synthetic_configuration": "plain zero-accounts; no bindings, apps, custom roles or stored policy",
+  "stages": {
+    "v15": {
+      "schema_rowid_sha256": "ed5e11897e907341b44b7b87d7421c7b7acbfda21f68ea52b28646725cf3f944",
+      "schema_canonical_sha256": "0d1ea40cf30ea5545a47e687a5608f90baa1a7cf92baa2e0e25bb72245416be8",
+      "schema_named_sha256": "84c6999b1ea6a7ac3846b2eec9955534815fbe601024b5c2f2945be45c46d58e",
+      "objects": 310,
+      "named_objects": 202,
+      "ledger": [
+        13,
+        14,
+        15
+      ],
+      "original_stamps": [
+        [
+          13,
+          "2026-01-02 03:04:05"
+        ],
+        [
+          14,
+          "2026-01-02 03:04:05"
+        ],
+        [
+          15,
+          "2026-01-02 03:04:05"
+        ]
+      ],
+      "later_stamps_parseable": true,
+      "foreign_key_check": [],
+      "integrity_check": "ok",
+      "ownership": [
+        [
+          1,
+          "default",
+          "Default",
+          1740000000.125,
+          null,
+          1,
+          "default",
+          "Default",
+          1740000000.125,
+          null,
+          1,
+          "production",
+          "Production",
+          1740000000.125,
+          null
+        ]
+      ],
+      "sequences": [
+        [
+          "environments",
+          1
+        ],
+        [
+          "projects",
+          1
+        ],
+        [
+          "teams",
+          1
+        ]
+      ],
+      "populated_tables": {
+        "environments": 1,
+        "projects": 1,
+        "schema_version": 3,
+        "sqlite_sequence": 3,
+        "teams": 1
+      },
+      "empty_tables_checked": 138,
+      "role_rows_sha256": null,
+      "roles": []
+    },
+    "v16": {
+      "schema_rowid_sha256": "bcd9e4e5dcd207496d0d733b2f63e925458790e20deb0e2a1a66564d09f384db",
+      "schema_canonical_sha256": "22d1143f0e3a5c04e692a88e0ff40186cb49a70b0ab95fa1316bb0d1dbb4e485",
+      "schema_named_sha256": "a940600e9cef2e5d3002ff933b674635e19ab51657c0c0f2627cc15c98306734",
+      "objects": 343,
+      "named_objects": 222,
+      "ledger": [
+        13,
+        14,
+        15,
+        16
+      ],
+      "original_stamps": [
+        [
+          13,
+          "2026-01-02 03:04:05"
+        ],
+        [
+          14,
+          "2026-01-02 03:04:05"
+        ],
+        [
+          15,
+          "2026-01-02 03:04:05"
+        ]
+      ],
+      "later_stamps_parseable": true,
+      "foreign_key_check": [],
+      "integrity_check": "ok",
+      "ownership": [
+        [
+          1,
+          "default",
+          "Default",
+          1740000000.125,
+          null,
+          1,
+          "default",
+          "Default",
+          1740000000.125,
+          null,
+          1,
+          "production",
+          "Production",
+          1740000000.125,
+          null
+        ]
+      ],
+      "sequences": [
+        [
+          "environments",
+          1
+        ],
+        [
+          "projects",
+          1
+        ],
+        [
+          "teams",
+          1
+        ]
+      ],
+      "populated_tables": {
+        "environments": 1,
+        "projects": 1,
+        "roles": 6,
+        "schema_version": 4,
+        "sqlite_sequence": 3,
+        "teams": 1
+      },
+      "empty_tables_checked": 152,
+      "role_rows_sha256": "ff781fb45ca1b18114325afb2d4ff4d19b9373b400e0530ab554898f4730dd9f",
+      "roles": [
+        [
+          "viewer",
+          "seeded",
+          0
+        ],
+        [
+          "operator",
+          "seeded",
+          0
+        ],
+        [
+          "admin",
+          "seeded",
+          0
+        ],
+        [
+          "security",
+          "seeded",
+          0
+        ],
+        [
+          "auditor",
+          "seeded",
+          0
+        ],
+        [
+          "owner",
+          "protected",
+          0
+        ]
+      ]
+    },
+    "v17": {
+      "schema_rowid_sha256": "8b8e560cabc3748342f7d89f71400057d1c6a7cb883b7b8fb5705f76db3cf3f9",
+      "schema_canonical_sha256": "624776d9258b28e5332caaa80ac48106cc556febe6da91f2c17f28ef829a44ab",
+      "schema_named_sha256": "c31f7e8f3abd5bcf94c25b14fea172a9a3c3edb09473c68070f1794be9303327",
+      "objects": 347,
+      "named_objects": 224,
+      "ledger": [
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "original_stamps": [
+        [
+          13,
+          "2026-01-02 03:04:05"
+        ],
+        [
+          14,
+          "2026-01-02 03:04:05"
+        ],
+        [
+          15,
+          "2026-01-02 03:04:05"
+        ]
+      ],
+      "later_stamps_parseable": true,
+      "foreign_key_check": [],
+      "integrity_check": "ok",
+      "ownership": [
+        [
+          1,
+          "default",
+          "Default",
+          1740000000.125,
+          null,
+          1,
+          "default",
+          "Default",
+          1740000000.125,
+          null,
+          1,
+          "production",
+          "Production",
+          1740000000.125,
+          null
+        ]
+      ],
+      "sequences": [
+        [
+          "environments",
+          1
+        ],
+        [
+          "projects",
+          1
+        ],
+        [
+          "teams",
+          1
+        ]
+      ],
+      "populated_tables": {
+        "environments": 1,
+        "projects": 1,
+        "roles": 6,
+        "schema_version": 5,
+        "sqlite_sequence": 3,
+        "teams": 1
+      },
+      "empty_tables_checked": 154,
+      "role_rows_sha256": "ff781fb45ca1b18114325afb2d4ff4d19b9373b400e0530ab554898f4730dd9f",
+      "roles": [
+        [
+          "viewer",
+          "seeded",
+          0
+        ],
+        [
+          "operator",
+          "seeded",
+          0
+        ],
+        [
+          "admin",
+          "seeded",
+          0
+        ],
+        [
+          "security",
+          "seeded",
+          0
+        ],
+        [
+          "auditor",
+          "seeded",
+          0
+        ],
+        [
+          "owner",
+          "protected",
+          0
+        ]
+      ]
+    },
+    "v18": {
+      "schema_rowid_sha256": "08f2f82c6268e1a1cf5f7231ca8b89afc466f6185a25b7bfd32eb8d234753eb3",
+      "schema_canonical_sha256": "5e3307c236aca318dbc9bfa5762eee17a07d3689c2d1a90aa763d165553bcede",
+      "schema_named_sha256": "f870e13b34bb19be8fc1b25767782ed95ba01bde0e40bea2930e9dca04bf1a7a",
+      "objects": 405,
+      "named_objects": 264,
+      "ledger": [
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "original_stamps": [
+        [
+          13,
+          "2026-01-02 03:04:05"
+        ],
+        [
+          14,
+          "2026-01-02 03:04:05"
+        ],
+        [
+          15,
+          "2026-01-02 03:04:05"
+        ]
+      ],
+      "later_stamps_parseable": true,
+      "foreign_key_check": [],
+      "integrity_check": "ok",
+      "ownership": [
+        [
+          1,
+          "default",
+          "Default",
+          1740000000.125,
+          null,
+          1,
+          "default",
+          "Default",
+          1740000000.125,
+          null,
+          1,
+          "production",
+          "Production",
+          1740000000.125,
+          null
+        ]
+      ],
+      "sequences": [
+        [
+          "environments",
+          1
+        ],
+        [
+          "projects",
+          1
+        ],
+        [
+          "teams",
+          1
+        ]
+      ],
+      "populated_tables": {
+        "environments": 1,
+        "projects": 1,
+        "roles": 6,
+        "schema_version": 6,
+        "sqlite_sequence": 3,
+        "teams": 1
+      },
+      "empty_tables_checked": 178,
+      "role_rows_sha256": "ff781fb45ca1b18114325afb2d4ff4d19b9373b400e0530ab554898f4730dd9f",
+      "roles": [
+        [
+          "viewer",
+          "seeded",
+          0
+        ],
+        [
+          "operator",
+          "seeded",
+          0
+        ],
+        [
+          "admin",
+          "seeded",
+          0
+        ],
+        [
+          "security",
+          "seeded",
+          0
+        ],
+        [
+          "auditor",
+          "seeded",
+          0
+        ],
+        [
+          "owner",
+          "protected",
+          0
+        ]
+      ]
+    }
+  },
+  "developer_oracle_sha256": "77a1585cd9b2050393d2f8a7cf111cf2ea47012cd8c0bcde11f5138c198127b0"
+}

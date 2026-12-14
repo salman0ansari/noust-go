@@ -27,7 +27,7 @@ import (
 const upgradeStagePrefix = ".noust-upgrade-stage-"
 
 var (
-	errCopySource = errors.New("expected a pinned closed synthetic v16 or v17 fixture and its exact SHA-256")
+	errCopySource = errors.New("expected a pinned closed synthetic v15, v16 or v17 fixture and its exact SHA-256")
 	errCopyExists = errors.New("upgrade-copy target must not exist")
 	errCopyVerify = errors.New("could not verify the sealed standalone v18 copy")
 	errCopySync   = errors.New("a complete copy may exist, but publication durability is unconfirmed")
@@ -154,8 +154,12 @@ func upgradeCopy(ctx context.Context, root, source, pin string, observe func(str
 	if err != nil {
 		return empty, err
 	}
+	verify := upgrade.VerifyFixtureCopy
+	if from == 15 {
+		verify = upgrade.VerifyV15FixtureCopy
+	}
 	if err := verifyPreparedCopy(ctx, staged, outputDir, markerFile, outputFile, seal, sha, func(b []byte) error {
-		return upgrade.VerifyFixtureCopy(ctx, b)
+		return verify(ctx, b)
 	}); err != nil {
 		return empty, copyError(ctx, err)
 	}
@@ -170,9 +174,15 @@ func upgradeCopy(ctx context.Context, root, source, pin string, observe func(str
 	if err != nil {
 		return empty, errCopyVerify
 	}
-	_, appErr := store.GetApp(ctx, upgrade.CopyFixtureDomain)
+	inventoryOK := false
+	if from == 15 {
+		inventoryOK = verifyV15CopyInventory(ctx, store)
+	} else {
+		_, err := store.GetApp(ctx, upgrade.CopyFixtureDomain)
+		inventoryOK = err == nil
+	}
 	closeErr := store.Close()
-	if appErr != nil || closeErr != nil || !copyVisibleFileIs(outputDir, "noust.db", visibleDB, outputFile) {
+	if !inventoryOK || closeErr != nil || !copyVisibleFileIs(outputDir, "noust.db", visibleDB, outputFile) {
 		return empty, copyError(ctx, errCopyVerify)
 	}
 	if outputDir.Sync() != nil || staged.Sync() != nil || parent.Sync() != nil {
@@ -224,6 +234,28 @@ func upgradeCopy(ctx context.Context, root, source, pin string, observe func(str
 		}
 	}
 	return upgradeCopyReport{Operation: "upgrade-copy", LocalOnly: true, From: from, To: upgrade.TargetVersion, SourceSHA256: pin, SHA256: sha}, nil
+}
+
+// Use the real Go inventory readers, not a fabricated v15 app. The exact
+// ledger, role definitions and scope values were checked from closed bytes.
+func verifyV15CopyInventory(ctx context.Context, store *state.Store) bool {
+	apps, err := store.ListApps(ctx, state.AppFilter{})
+	if err != nil || apps.Total != 0 || len(apps.Apps) != 0 {
+		return false
+	}
+	teams, err := store.ListTeams(ctx)
+	if err != nil || len(teams) != 1 || teams[0].ID != 1 || teams[0].Slug != "default" || teams[0].Role != nil {
+		return false
+	}
+	projects, err := store.ListProjects(ctx, "")
+	if err != nil || len(projects) != 1 || projects[0].ID != 1 || projects[0].TeamID != 1 ||
+		projects[0].Team != "default" || projects[0].Slug != "default" ||
+		len(projects[0].Environments) != 1 || projects[0].Environments[0] != "production" {
+		return false
+	}
+	envs, err := store.ListEnvironments(ctx, "", "")
+	return err == nil && len(envs) == 1 && envs[0].ID == 1 && envs[0].ProjectID == 1 &&
+		envs[0].Team == "default" && envs[0].Project == "default" && envs[0].Slug == "production"
 }
 
 func copyError(ctx context.Context, fallback error) error {
