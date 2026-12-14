@@ -69,6 +69,16 @@ func InitPaired(ctx context.Context, f Fixture) error {
 // exact paired queue/workspace, and never reruns a claimed job.
 func OpenPaired(ctx context.Context, f Fixture) (*Session, error) { return openPaired(ctx, f, nil) }
 func openPaired(ctx context.Context, f Fixture, observer func(string)) (*Session, error) {
+	return openPairedMode(ctx, f, observer, true)
+}
+
+// OpenPairedClean verifies the existing pair and refuses unresolved work.
+// Unlike explicit recovery it never settles an orphan or switches a release.
+func OpenPairedClean(ctx context.Context, f Fixture) (*Session, error) {
+	return openPairedMode(ctx, f, nil, false)
+}
+
+func openPairedMode(ctx context.Context, f Fixture, observer func(string), reconcile bool) (*Session, error) {
 	if !canPair(f) {
 		return nil, ErrFixture
 	}
@@ -85,7 +95,7 @@ func openPaired(ctx context.Context, f Fixture, observer func(string)) (*Session
 	id, ledger := q.Pair()
 	p := release.Pair{Generation: id.Generation, Scope: scope(f), Workspace: id.Workspace, Ledger: ledger}
 	s := &Session{fixture: f, queue: q, paired: &p, seen: make(map[string]bool), succeeded: make(map[string]release.Proof), observePaired: observer}
-	l, err := f.Workspace.OpenPair(ctx, p, true)
+	l, err := f.Workspace.OpenPair(ctx, p, reconcile)
 	if err != nil {
 		return nil, ErrReconcile
 	}
@@ -95,6 +105,9 @@ func openPaired(ctx context.Context, f Fixture, observer func(string)) (*Session
 		return nil, ErrReconcile
 	}
 	if active {
+		if !reconcile {
+			return nil, ErrReconcile
+		}
 		if _, err := s.resolvePaired(ctx, l, a, true); err != nil {
 			return nil, err
 		}
@@ -102,8 +115,17 @@ func openPaired(ctx context.Context, f Fixture, observer func(string)) (*Session
 	if err := l.Clean(ctx); err != nil {
 		return nil, ErrReconcile
 	}
-	if err := q.PairedOrphans(ctx); err != nil {
-		return nil, ErrReconcile
+	if reconcile {
+		if err := q.PairedOrphans(ctx); err != nil {
+			return nil, ErrReconcile
+		}
+	} else {
+		for _, status := range []jobqueue.Status{jobqueue.Pending, jobqueue.Running} {
+			jobs, err := q.List(ctx, jobqueue.Filter{Domain: f.Domain, Status: status, Limit: 1})
+			if err != nil || len(jobs) != 0 {
+				return nil, ErrReconcile
+			}
+		}
 	}
 	ready = true
 	return s, nil

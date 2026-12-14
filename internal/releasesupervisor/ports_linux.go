@@ -36,6 +36,10 @@ func anonymous(path string) bool {
 	return err == nil && strings.HasPrefix(target, "pipe:[") && strings.HasSuffix(target, "]")
 }
 
+// OpenOwnedPorts supplies the same validated private pipe boundary to
+// another local foreground actor. The caller owns only the reopened FDs.
+func OpenOwnedPorts(out io.Writer) (*os.File, *os.File, error) { return openPorts(out) }
+
 // Reopen, rather than dup, to avoid changing the caller's shared status
 // flags. Never close or write the original stdin/stdout/stderr descriptors.
 func openPorts(out io.Writer) (*os.File, *os.File, error) {

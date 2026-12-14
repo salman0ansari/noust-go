@@ -23,6 +23,7 @@ import (
 	"github.com/salman0ansari/noust-go"
 	"github.com/salman0ansari/noust-go/internal/backupgo"
 	"github.com/salman0ansari/noust-go/internal/cli"
+	"github.com/salman0ansari/noust-go/internal/deliveryworker"
 	"github.com/salman0ansari/noust-go/internal/edit"
 	"github.com/salman0ansari/noust-go/internal/gate"
 	"github.com/salman0ansari/noust-go/internal/jobs"
@@ -35,7 +36,7 @@ import (
 
 const usage = `noust-go · unprivileged Noust 4.3 snapshot tools
 
-` + cli.Usage + "\n" + recipeUsage + "\n" + workspaceUsage + "\n" + manifestUsage + "\n" + edit.Usage + "\n" + release.Usage + releaseServeUsage + releaseReloadUsage + releaseSupervisorUsage + "\n" + backupgo.Usage + "\n" + siteUsage + "\n" + databaseUsage + "\n" + variablesUsage + `
+` + cli.Usage + "\n" + recipeUsage + "\n" + workspaceUsage + "\n" + manifestUsage + "\n" + edit.Usage + "\n" + release.Usage + releaseServeUsage + releaseReloadUsage + releaseSupervisorUsage + deliveryworker.Usage + "\n" + backupgo.Usage + "\n" + siteUsage + "\n" + databaseUsage + "\n" + variablesUsage + `
   noust-go web token --new                      output a new, dedicated viewer token
   noust-go web start --token-file PATH          read-only console, 127.0.0.1:8080
                     [--host 127.0.0.1|::1] [--port PORT]
@@ -98,6 +99,9 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	// archive parser and stdin out of that path, even on malformed queries.
 	if args[0] == "backup" && !cli.Handles(args) {
 		return backupgo.Run(ctx, args[1:], os.Stdin, out, stderr)
+	}
+	if args[0] == "delivery" {
+		return deliveryworker.Run(ctx, args[1:], out, stderr)
 	}
 	if args[0] == "release" {
 		if len(args) > 1 && args[1] == "supervise-local" {
