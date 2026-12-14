@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "origin": "shipped",
+  "source_commit": "7dc982b8e1c8e5a472e2a0d538187e491637cc4e",
+  "source_directory": "src/noust/recipes",
+  "source_sha256": "cb3c0836fa4495b3cb80bcd2d10fd4042b0c68b235a4aefb597a13a1e3a74eb0",
+  "tested_json_sha256": "8941b0df68896d98814faef3857e3eb2ac5a04fae7ac67d73bbe0e4c46e61fcb",
+  "catalog": {
+    "bytes": 255124,
+    "sha256": "6569e946b50674d505bdddcf5ac88c42a2001e2b6e84dd34bf1380db9f5e6f2e",
+    "rows": 440,
+    "available": 430,
+    "tested": 430,
+    "current": 430,
+    "root_equivalent": 9
+  },
+  "search": {
+    "bytes": 118237,
+    "sha256": "9572b247e3acf142341b0a21e2a2ac569a6fb92e4daf3dc577b71686e77ab963",
+    "vectors": 1284
+  }
+}
