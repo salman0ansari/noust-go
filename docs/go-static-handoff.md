@@ -90,11 +90,23 @@ the source and workspace.
 * A failed verification cannot grant a successful selection receipt.
   A stage may remain unselected. Inspect before retrying after any error,
   especially a failed stdout write. Exit 1 means runtime refusal or failure;
-  exit 2 means bad arguments. Interrupted or crashed machines are **not**
-  guaranteed automatic recovery. Use a fresh fixture if state is uncertain.
+  exit 2 means bad arguments. Normal commands fail closed while an
+  interrupted selection is pending.
 * The [controller](go-control-plane.md) classifies the explicit rollback
-  against the private inventory. No journal, live health service, schema
-  transition, production authorization or remote operation is attached.
+  against the private inventory. The local switch journal is separate
+  from production deployment history. There is no live health service,
+  schema transition, production authorization or remote operation.
+
+## After process death during selection
+
+Run `"$bin" release recover-local --root "$root"` from a new process. A
+prepared journal restores the prior verified selection (or an empty
+fixture). A durable positive gate completes the selected artifact's
+receipt. Use `inspect-local` after successful recovery; rerunning recovery
+on the same clean workspace returns `none`. Do not delete a journal or
+guess which link to select. Corruption, interruptions during the
+earlier staging copy, and power loss are not guaranteed recoverable.
+[Exclusive lock, journal boundaries and acceptance tests](go-release-recovery.md).
 
 ## Reproduce the separate conformance test
 

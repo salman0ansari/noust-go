@@ -79,17 +79,42 @@ seven digits. It does not fetch or authenticate a Git revision.
   selected artifact. A switch checks the target and the current fallback,
   then renames a relative `current -> releases/ID` link atomically. It checks
   the selection, content and static index again before recording success.
-  A failed post-switch gate or cancellation restores the prior selection
-  (no link on the first activation). A non-cooperating reader could observe
+  A failed post-switch gate or cancellation attempts to restore the prior
+  selection (no link on the first activation). A restore error leaves the
+  journal for explicit recovery. A non-cooperating reader could observe
   the candidate briefly; the CLI serializes operations with a nonblocking lock.
 * `served` means a successful local selection, **not** live traffic.
   Automatic rollback selects the newest older previously active id, skipping
   never-activated stages. Explicit rollback requires a previously active id;
   use activate for a new stage. All releases are retained. A corrupt fallback
-  blocks switching. On a failed restore, interrupted write, unknown entry or
-  invalid checkpoint, inspect status and use a new fixture rather than editing
-  internal metadata. The link rename is atomic, not a crash-proof transaction
-  across the link, files and history.
+  blocks switching. The protected journal records whether the switch
+  was prepared or had a positive gate. A prior receipt for the target is
+  not a decision for this switch.
+
+## Recover an interrupted switch
+
+```sh
+noust-go release recover-local --root "$root"
+```
+
+Normal release operations refuse a pending switch under the same lock.
+An intact prepared journal restores the verified prior selection (or no
+selection on first activation). An intact accepted journal completes the
+verified selected target's receipt; it never rolls back an accepted switch.
+The result contains `local_only: true`, a `recovery` value of `restored`,
+`completed` or `none`, and `current` (empty when unselected). Running
+again on the resulting clean fixture reports `none`.
+
+Recovery honors durable journal, relative link and receipt evidence. It
+refuses unexplained paths, an inconsistent receipt, a torn first draft
+without authenticated intent, or corrupt release bytes. If it refuses, do
+not edit internal files or remove a live selection. Check that the owner,
+filesystem and content are intact, or use a separate disposable fixture.
+A crash during the earlier stage copy or init is outside switch recovery.
+Unexpected I/O or capacity errors can still require operator inspection.
+These checks do not prove recovery after disk loss or power loss, detect
+restoring an entire root snapshot, or defend against the owning user.
+See [process-death recovery and its tests](../../docs/go-release-recovery.md).
 
 The relative link, UTC ids and static gate follow the ideas in
 [`ReleaseManager`](../../src/noust/core/appdir/releases.py) and
