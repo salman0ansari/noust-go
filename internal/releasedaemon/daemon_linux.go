@@ -50,6 +50,11 @@ func Run(ctx context.Context, approval staticserve.Approval, capFD int, out io.W
 		os.Getuid() == 0 || os.Getuid() != os.Geteuid() || os.Getgid() == 0 || os.Getgid() != os.Getegid() {
 		return ErrStartup
 	}
+	notification, err := readyPipe(out)
+	if err != nil {
+		return err
+	}
+	defer notification.Close()
 	capability, err := capabilityPipe(capFD)
 	if err != nil {
 		return err
@@ -95,14 +100,13 @@ func Run(ctx context.Context, approval staticserve.Approval, capFD int, out io.W
 		return ErrStartup
 	default:
 	}
-	if err := notifyCapability(capability, secret); err != nil {
-		return err
-	}
+	capCtx, capCancel := context.WithTimeout(startup, time.Second)
+	notifyErr := notifyCapability(capCtx, capability, secret)
+	capCancel()
 	clear(secret)
-	if startup.Err() != nil {
-		return ErrStartup
+	if notifyErr != nil {
+		return notifyErr
 	}
-	cancel()
 
 	receipt := ready{
 		Status: "ready", LocalOnly: true, Endpoint: endpoint,
@@ -114,9 +118,22 @@ func Run(ctx context.Context, approval staticserve.Approval, capFD int, out io.W
 		return ErrNotify
 	}
 	line = append(line, '\n')
-	if n, err := out.Write(line); err != nil || n != len(line) {
-		return ErrNotify
+	// A successful capability write is not readiness. Recheck both the
+	// parent/startup context and the serving goroutine before notifying.
+	if startup.Err() != nil {
+		return ErrStartup
 	}
+	select {
+	case <-done:
+		done = nil
+		return ErrStartup
+	default:
+	}
+	if err := writeSupervisor(startup, notification, line); err != nil {
+		return err
+	}
+	_ = notification.Close()
+	cancel()
 	select {
 	case <-done:
 		// Unexpected Serve return is not a successful stop.

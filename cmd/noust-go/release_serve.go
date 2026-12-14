@@ -14,9 +14,10 @@ const releaseServeUsage = `  noust-go release serve-local --root ROOT --current 
 
 const releaseServeHelp = releaseServeUsage + `
 Linux ordinary-user foreground service for one explicitly approved private
-static release. An inherited anonymous pipe (write end at fd 3) receives
-one fresh credential. Stdout reports readiness only after verified HTTP
-delivery. SIGTERM/SIGINT stop the service; restart by launching it again.
+static release. A private owned 0600 anonymous pipe (write end at fd 3,
+distinct from stdout/stderr) receives one fresh credential. Stdout reports
+readiness only to a separate supervisor pipe after verified HTTP delivery.
+SIGTERM/SIGINT stop the service; restart by launching it again.
 No deployment, browser renderer, system unit or public listener.
 `
 

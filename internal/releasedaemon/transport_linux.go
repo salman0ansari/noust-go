@@ -14,50 +14,131 @@ import (
 	"net/http"
 	"net/netip"
 	"os"
-	"strconv"
 	"strings"
 	"sync"
 	"syscall"
-	"time"
 
 	"github.com/salman0ansari/noust-go/internal/staticserve"
 )
+
+func privatePipeMetadata(info syscall.Stat_t, uid, gid uint32) bool {
+	return info.Mode&syscall.S_IFMT == syscall.S_IFIFO && info.Mode&07777 == 0600 &&
+		info.Uid == uid && info.Gid == gid
+}
+
+func samePipe(a, b syscall.Stat_t) bool { return a.Dev == b.Dev && a.Ino == b.Ino }
+
+func anonymousPipe(path string) bool {
+	link, err := os.Readlink(path)
+	return err == nil && strings.HasPrefix(link, "pipe:[") && strings.HasSuffix(link, "]")
+}
+
+func pipeWriteOnly(fd int) bool {
+	flags, _, errno := syscall.Syscall(syscall.SYS_FCNTL, uintptr(fd), syscall.F_GETFL, 0)
+	return errno == 0 && flags&syscall.O_ACCMODE == syscall.O_WRONLY
+}
 
 func capabilityPipe(fd int) (*os.File, error) {
 	if fd != 3 {
 		return nil, ErrNotify
 	}
-	link, err := os.Readlink("/proc/self/fd/" + strconv.Itoa(fd))
-	if err != nil || !strings.HasPrefix(link, "pipe:[") || !strings.HasSuffix(link, "]") {
+	if !anonymousPipe("/proc/self/fd/3") {
 		return nil, ErrNotify
 	}
-	flags, _, errno := syscall.Syscall(syscall.SYS_FCNTL, uintptr(fd), syscall.F_GETFL, 0)
-	if errno != 0 || flags&syscall.O_ACCMODE != syscall.O_WRONLY || syscall.SetNonblock(fd, true) != nil {
+	uid, gid := uint32(os.Geteuid()), uint32(os.Getegid())
+	var pipe syscall.Stat_t
+	if syscall.Fstat(fd, &pipe) != nil || !privatePipeMetadata(pipe, uid, gid) {
 		return nil, ErrNotify
 	}
-	syscall.CloseOnExec(fd)
-	out := os.NewFile(uintptr(fd), "inherited capability pipe")
-	if out == nil {
+	// A duplicated stdout/stderr pipe is still an anonymous pipe. Refuse
+	// aliases before touching flags shared with any other open descriptor.
+	// Do not wrap, close or otherwise change stdio, even on a malformed
+	// invocation. Require both output descriptors to be open to compare.
+	for _, ordinary := range []int{1, 2} {
+		var info syscall.Stat_t
+		if syscall.Fstat(ordinary, &info) != nil || samePipe(pipe, info) {
+			return nil, ErrNotify
+		}
+	}
+	if !pipeWriteOnly(fd) {
 		return nil, ErrNotify
 	}
-	info, err := out.Stat()
-	if err != nil || info.Mode().Type() != os.ModeNamedPipe {
+	out, err := reopenSupervisorPipe("/proc/self/fd/3", "owned service capability pipe", pipe)
+	if err != nil {
+		return nil, err
+	}
+	// Only close the validated fd 3 this command was handed. Keeping the
+	// original writer open would prevent EOF on the supervisor's reader.
+	// The new writer has separate status flags, even on startup refusal.
+	var current syscall.Stat_t
+	if syscall.Fstat(fd, &current) != nil || !samePipe(pipe, current) || syscall.Close(fd) != nil {
 		_ = out.Close()
 		return nil, ErrNotify
 	}
 	return out, nil
 }
 
-func notifyCapability(f *os.File, secret []byte) error {
-	if len(secret) != 65 || secret[64] != '\n' || f.SetWriteDeadline(time.Now().Add(time.Second)) != nil {
+// Reopen only the caller's vetted stdout pipe as a distinct open file
+// description. O_NONBLOCK then cannot change stdout or the supervisor's
+// writer flags. We never wrap/close the caller's fd 1 or fd 2.
+func readyPipe(writer io.Writer) (*os.File, error) {
+	const path = "/proc/self/fd/1"
+	file, ok := writer.(*os.File)
+	var before, stderr syscall.Stat_t
+	uid, gid := uint32(os.Geteuid()), uint32(os.Getegid())
+	if !ok || file == nil || file != os.Stdout || !anonymousPipe(path) ||
+		syscall.Fstat(1, &before) != nil || !privatePipeMetadata(before, uid, gid) || !pipeWriteOnly(1) ||
+		syscall.Fstat(2, &stderr) != nil || samePipe(before, stderr) {
+		return nil, ErrNotify
+	}
+	return reopenSupervisorPipe(path, "owned service readiness pipe", before)
+}
+
+func reopenSupervisorPipe(path, name string, before syscall.Stat_t) (*os.File, error) {
+	fd, err := syscall.Open(path, syscall.O_WRONLY|syscall.O_NONBLOCK|syscall.O_CLOEXEC, 0)
+	if err != nil {
+		return nil, ErrNotify
+	}
+	var after syscall.Stat_t
+	if syscall.Fstat(fd, &after) != nil || !privatePipeMetadata(after, before.Uid, before.Gid) || !samePipe(before, after) {
+		_ = syscall.Close(fd)
+		return nil, ErrNotify
+	}
+	owned := os.NewFile(uintptr(fd), name)
+	if owned == nil {
+		_ = syscall.Close(fd)
+		return nil, ErrNotify
+	}
+	return owned, nil
+}
+
+// Both frames are small enough to write atomically to Linux pipes. A full
+// pipe never delays receipt or shutdown beyond the caller's deadline.
+func writeSupervisor(ctx context.Context, f *os.File, frame []byte) error {
+	if ctx == nil || f == nil || len(frame) == 0 || len(frame) > 512 {
 		return ErrNotify
 	}
-	n, err := f.Write(secret)
-	closeErr := f.Close()
-	if err != nil || closeErr != nil || n != len(secret) {
+	deadline, ok := ctx.Deadline()
+	if !ok || ctx.Err() != nil || f.SetWriteDeadline(deadline) != nil {
+		return ErrNotify
+	}
+	stop := context.AfterFunc(ctx, func() { _ = f.Close() })
+	defer stop()
+	if n, err := f.Write(frame); err != nil || n != len(frame) || ctx.Err() != nil {
 		return ErrNotify
 	}
 	return nil
+}
+
+func notifyCapability(ctx context.Context, f *os.File, secret []byte) error {
+	if f == nil {
+		return ErrNotify
+	}
+	defer f.Close()
+	if len(secret) != 65 || secret[64] != '\n' {
+		return ErrNotify
+	}
+	return writeSupervisor(ctx, f, secret)
 }
 
 func probe(ctx context.Context, c net.Conn, p *staticserve.Preview, endpoint netip.AddrPort,

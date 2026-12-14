@@ -7,6 +7,8 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os"
+	"syscall"
 	"testing"
 	"time"
 
@@ -114,5 +116,70 @@ func TestServiceRefusesMissingInputs(t *testing.T) {
 	cancel()
 	if err := Run(ctx, staticserve.Approval{}, 3, io.Discard); err != ErrStartup {
 		t.Fatal("canceled activation accepted")
+	}
+}
+
+func TestServiceCapabilityMetadata(t *testing.T) {
+	const uid, gid = 24001, 24002
+	good := syscall.Stat_t{Mode: syscall.S_IFIFO | 0600, Uid: uid, Gid: gid, Dev: 47, Ino: 42}
+	if !privatePipeMetadata(good, uid, gid) {
+		t.Fatal("private owned pipe metadata refused")
+	}
+	for _, bad := range []syscall.Stat_t{
+		{Mode: syscall.S_IFIFO | 0640, Uid: uid, Gid: gid},
+		{Mode: syscall.S_IFIFO | 0400, Uid: uid, Gid: gid},
+		{Mode: syscall.S_IFIFO | syscall.S_ISUID | 0600, Uid: uid, Gid: gid},
+		{Mode: syscall.S_IFREG | 0600, Uid: uid, Gid: gid},
+		{Mode: syscall.S_IFIFO | 0600, Uid: uid + 1, Gid: gid},
+		{Mode: syscall.S_IFIFO | 0600, Uid: uid, Gid: gid + 1},
+	} {
+		if privatePipeMetadata(bad, uid, gid) {
+			t.Fatal("unsafe metadata accepted")
+		}
+	}
+	if !samePipe(good, syscall.Stat_t{Dev: 47, Ino: 42}) ||
+		samePipe(good, syscall.Stat_t{Dev: 48, Ino: 42}) ||
+		samePipe(good, syscall.Stat_t{Dev: 47, Ino: 43}) {
+		t.Fatal("descriptor identity must compare both device and inode")
+	}
+	if notifyCapability(context.Background(), nil, make([]byte, 65)) != ErrNotify {
+		t.Fatal("missing output pipe accepted")
+	}
+}
+
+func TestServiceReceiptDeadline(t *testing.T) {
+	fd := make([]int, 2)
+	if err := syscall.Pipe2(fd, syscall.O_CLOEXEC|syscall.O_NONBLOCK); err != nil {
+		t.Fatal(err)
+	}
+	r := os.NewFile(uintptr(fd[0]), "filled receipt pipe reader")
+	w := os.NewFile(uintptr(fd[1]), "filled receipt pipe writer")
+	defer r.Close()
+	defer w.Close()
+	var written int
+	var block [4096]byte
+	for written < 1<<20 {
+		n, err := syscall.Write(fd[1], block[:])
+		if err == syscall.EAGAIN {
+			break
+		}
+		if err != nil || n <= 0 {
+			t.Fatal("could not fill private fixture pipe")
+		}
+		written += n
+	}
+	if written == 0 || written >= 1<<20 {
+		t.Fatal("unexpected private pipe capacity")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	started := time.Now()
+	if writeSupervisor(ctx, w, []byte("ready\n")) != ErrNotify || time.Since(started) < 50*time.Millisecond {
+		t.Fatal("would wait on a full readiness pipe past the deadline")
+	}
+	_ = w.Close()
+	got, err := io.ReadAll(io.LimitReader(r, int64(written)+1))
+	if err != nil || len(got) != written {
+		t.Fatal("deadline wrote a spurious receipt")
 	}
 }

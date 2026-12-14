@@ -17,10 +17,17 @@ workspace format is not supported here.
 
 Use an ordinary Linux user on a disposable root and a trusted local
 filesystem. Start the pinned native executable directly, not via a
-shell. Pass exactly the **write end of a new anonymous pipe** as file
-descriptor 3, retaining only the read end in the supervisor. Missing,
-non-pipe or read-only descriptors are refused. Never pass a regular
-file, a terminal or stdout as the capability destination.
+shell. Pass exactly the **write end of a new 0600 anonymous pipe** as file
+descriptor 3, owned by the service's effective UID and GID. Stdout and
+stderr must be open and neither can refer to the capability pipe, even
+through a duplicated descriptor. Stdout must itself be a separate owned
+0600 anonymous pipe (not also stderr) that the supervisor drains; the
+service does not alter the inherited status flags on either pipe. Drain stderr separately or send
+it to a working sink for ordinary error diagnostics. Missing, wrong-mode, non-pipe, and read-only
+capability descriptors are refused. The supervisor must retain only
+the intended read end and prevent other copies. The service cannot
+prove who can read an inherited pipe or whether another reader exists.
+Never use a regular file, terminal or logging pipe for the capability.
 
 ```text
 noust-go release serve-local --root ROOT --current ID --sha256 TREE
@@ -35,8 +42,10 @@ noust-go release serve-local --root ROOT --current ID --sha256 TREE
 - Stdout emits one JSON receipt with `status: "ready"`, `local_only: true`,
   `endpoint`, `current`, `sha256`, `index_sha256`, and `index_bytes`.
   It is emitted only after a private authenticated HTTP GET on **that same
-  listener** has rehashed the approved bytes. It is a startup result, not
-  an ongoing liveness guarantee. On failure there is no ready line.
+  listener** has rehashed the approved bytes. The capability and readiness
+  writes are bounded by the startup deadline and cancel on shutdown; if
+  readiness is absent, discard any private capability already received.
+  This receipt is a startup result, not an ongoing liveness guarantee.
 - Send only direct HTTP/1.1 GET or HEAD for `/` or `/index.html` to that
   endpoint with `Authorization: Bearer <capability>`. Do not proxy,
   redirect, trace or use browser state. The handler returns inert
@@ -81,8 +90,10 @@ Check for PASS, not SKIP. The fixture launches fresh processes with an
 empty PATH, verifies authenticated GET and HEAD, sends a real SIGTERM,
 observes the listener close, restarts against the same pinned selection
 and confirms the former capability no longer works. Unknown pins,
-missing capability pipe, a pending-switch marker and modified bytes
-produce no readiness. The fixture stays unchanged across service runs.
+a missing, nonprivate, or stdio-aliased capability pipe, a pending-switch
+marker and modified bytes produce no readiness or credential. A full supervisor stdout also does not
+prevent SIGTERM during startup or change shared output flags. The fixture
+stays unchanged across service runs.
 Separate controlled in-flight handlers prove bounded drain and timeout
 behavior without a timing-dependent application workload. A verified,
 installed copy of the same native executable also works as the test input.
