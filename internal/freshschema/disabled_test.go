@@ -19,4 +19,8 @@ func TestUnavailableWithoutSQLite(t *testing.T) {
 	if got, err := CheckedTrial(context.Background(), req); err != ErrCheck || got != (Trial{}) {
 		t.Fatal("reported successful trial without SQLite")
 	}
+	req.Domain = "shop.example.test"
+	if got, err := CheckedMoveTrial(context.Background(), req); err != ErrCheck || got != (MoveTrial{}) {
+		t.Fatal("reported a successful move without SQLite")
+	}
 }

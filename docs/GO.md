@@ -50,6 +50,18 @@ and its primary domain. The command verifies the joined rows and discards
 the entire database before returning. It needs no project files, account
 or data directory, and it does not deploy or serve the app.
 
+## Move a sample app and undo the change
+
+```sh
+"$bin" snapshot move-trial shop.example.test --team default --project default --env production
+```
+
+[See which rows follow the app](go-app-move-trial.md) from the shop
+project to another project on the same team. The trial commits the move
+and then reverses it in a fresh memory store. It verifies the direct
+preview, sites, databases and scheduled-backup records without touching
+an installation, running jobs or changing permissions.
+
 ## Try projects without a database import
 
 [Create and undo a synthetic project](go-project-rehearsal.md) with
