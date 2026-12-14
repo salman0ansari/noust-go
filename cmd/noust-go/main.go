@@ -35,7 +35,7 @@ import (
 
 const usage = `noust-go · unprivileged Noust 4.3 snapshot tools
 
-` + cli.Usage + "\n" + recipeUsage + "\n" + manifestUsage + "\n" + edit.Usage + "\n" + release.Usage + "\n" + backupgo.Usage + "\n" + siteUsage + "\n" + databaseUsage + "\n" + variablesUsage + `
+` + cli.Usage + "\n" + recipeUsage + "\n" + workspaceUsage + "\n" + manifestUsage + "\n" + edit.Usage + "\n" + release.Usage + "\n" + backupgo.Usage + "\n" + siteUsage + "\n" + databaseUsage + "\n" + variablesUsage + `
   noust-go web token --new                      output a new, dedicated viewer token
   noust-go web start --token-file PATH          read-only console, 127.0.0.1:8080
                     [--host 127.0.0.1|::1] [--port PORT]
@@ -60,6 +60,10 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	if len(args) == 1 && (args[0] == "--version" || args[0] == "version") {
 		fmt.Fprintf(out, "noust-go %s (%s %s/%s; SQLite %s; schema %d)\n", gate.Version, runtime.Version(), runtime.GOOS, runtime.GOARCH, state.SQLiteVersion(), state.SchemaVersion)
 		return 0
+	}
+	// Workspace impact reads descriptors only, never snapshot state.
+	if args[0] == "workspace" {
+		return runWorkspace(ctx, args[1:], out, stderr)
 	}
 	// The embedded catalogue is independent of the snapshot and the host.
 	if args[0] == "recipe" {
