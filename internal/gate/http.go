@@ -187,6 +187,10 @@ func (g *gate) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, fields{"success": true, "message": "Logged out successfully"})
 		return
 	}
+	if prefix, others, handled := revocationRoute(r.Method, p); handled {
+		g.revokeSessions(w, r, principal, prefix, others)
+		return
+	}
 	if r.Method != "GET" {
 		refuse(w, 405, "validation_error", "This snapshot is read-only")
 		return
@@ -334,5 +338,9 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 }
 
 func refuse(w http.ResponseWriter, status int, code, detail string) {
-	writeJSON(w, status, fields{"error": code, "detail": detail, "hint": nil, "fields": nil, "output": nil, "coded": nil, "notes_coded": []any{}})
+	refuseWithHint(w, status, code, detail, nil)
+}
+
+func refuseWithHint(w http.ResponseWriter, status int, code, detail string, hint any) {
+	writeJSON(w, status, fields{"error": code, "detail": detail, "hint": hint, "fields": nil, "output": nil, "coded": nil, "notes_coded": []any{}})
 }
