@@ -11,9 +11,9 @@ import (
 	"github.com/mattn/go-sqlite3"
 )
 
-// The two pins identify reviewed synthetic rollback-mode copies at v16 and
-// v17. A caller-supplied digest alone is not a provenance check.
+// These pins identify the only reviewed synthetic rollback-mode copies. A caller-supplied digest alone is not a provenance check.
 const (
+	CopyFixtureV15SHA256 = "d0be571eeea6a644709ae929266582926f140ae42e6412e63cf60dd76d999a59"
 	CopyFixtureV16SHA256 = "e942a2f83a0321d23df8f571f0bf0bb2660a57efd9c6af15af8144b1bff75166"
 	CopyFixtureSHA256    = "488c2a0f93985cb95d4456957aa695b487d0939cc00fba4c6fd61e39cc28c6e0"
 	CopyFixtureDomain    = "migrating.example.test"
@@ -23,6 +23,8 @@ const (
 // or zero for any other pin. On-disk verification must still match both.
 func CopyFixtureVersion(pin string) int {
 	switch pin {
+	case CopyFixtureV15SHA256:
+		return 15
 	case CopyFixtureV16SHA256:
 		return 16
 	case CopyFixtureSHA256:
@@ -32,7 +34,7 @@ func CopyFixtureVersion(pin string) int {
 	}
 }
 
-// MakeFixtureCopy advances only the two reviewed fixtures and returns the
+// MakeFixtureCopy advances only the three reviewed fixtures and returns the
 // final standalone v18 image. It does not export an intermediate file,
 // open paths, install, repair, or migrate other inputs.
 func MakeFixtureCopy(ctx context.Context, input []byte) ([]byte, error) {
@@ -58,10 +60,17 @@ func makeFixtureCopy(ctx context.Context, input []byte, afterV17 func() error) (
 		if err := load(ctx, db, input); err != nil {
 			return err
 		}
-		if from == 16 {
+		switch from {
+		case 15:
+			if err := applyCopyV16(ctx, db); err != nil {
+				return err
+			}
+		case 16:
 			if err := checkCopyV16(ctx, db); err != nil {
 				return err
 			}
+		}
+		if from <= 16 {
 			step, err := apply(ctx, db, ladder[0])
 			if err != nil || !step.Advance || step.Version != 17 {
 				return ErrMigration
@@ -69,10 +78,14 @@ func makeFixtureCopy(ctx context.Context, input []byte, afterV17 func() error) (
 		}
 		// Verify the complete v17 checkpoint again after its private
 		// transaction commits, before starting the v18 transaction.
-		if err := checkCopyV17(ctx, db); err != nil {
+		if from == 15 {
+			if !checkCopyV15Stage(ctx, db, 17) {
+				return ErrSchema
+			}
+		} else if err := checkCopyV17(ctx, db); err != nil {
 			return err
 		}
-		if from == 16 && afterV17 != nil {
+		if from <= 16 && afterV17 != nil {
 			if err := afterV17(); err != nil {
 				return err
 			}
@@ -81,10 +94,11 @@ func makeFixtureCopy(ctx context.Context, input []byte, afterV17 func() error) (
 		if err != nil || !step.Advance || step.Version != TargetVersion {
 			return ErrMigration
 		}
-		if err := verify(ctx, db); err != nil {
-			return err
-		}
-		if err := copyLedger(ctx, db, TargetVersion); err != nil {
+		if from == 15 {
+			if !checkCopyV15Stage(ctx, db, TargetVersion) {
+				return ErrSchema
+			}
+		} else if err := verifyExistingFixtureCopy(ctx, db); err != nil {
 			return err
 		}
 		// Bound the size before serializing, not only after driver allocation.
@@ -185,6 +199,28 @@ func absentCopyV18(ctx context.Context, db *sql.Conn) error {
 // canonical v18 catalogue, migration ledger, SQLite and foreign-key checks.
 // The caller must independently match these bytes to its complete staged image.
 func VerifyFixtureCopy(ctx context.Context, image []byte) error {
+	return verifyClosedFixtureCopy(ctx, image, verifyExistingFixtureCopy)
+}
+
+// VerifyV15FixtureCopy checks the independent zero-app v15-derived profile
+// by rereading all closed v18 bytes. The v16/v17 profile stays separate.
+func VerifyV15FixtureCopy(ctx context.Context, image []byte) error {
+	return verifyClosedFixtureCopy(ctx, image, func(ctx context.Context, db *sql.Conn) error {
+		if !checkCopyV15Stage(ctx, db, TargetVersion) {
+			return ErrSchema
+		}
+		return nil
+	})
+}
+
+func verifyExistingFixtureCopy(ctx context.Context, db *sql.Conn) error {
+	if err := verify(ctx, db); err != nil {
+		return err
+	}
+	return copyLedger(ctx, db, TargetVersion)
+}
+
+func verifyClosedFixtureCopy(ctx context.Context, image []byte, check func(context.Context, *sql.Conn) error) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -195,10 +231,7 @@ func VerifyFixtureCopy(ctx context.Context, image []byte) error {
 		if err := load(ctx, db, image); err != nil {
 			return err
 		}
-		if err := verify(ctx, db); err != nil {
-			return err
-		}
-		return copyLedger(ctx, db, TargetVersion)
+		return check(ctx, db)
 	})
 	if ctx.Err() != nil {
 		return ctx.Err()

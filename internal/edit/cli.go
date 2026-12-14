@@ -33,8 +33,8 @@ the move. Neither saves data. demo uses fictional teams on disk.
 Other commands use a closed, disposable copy only.
 rehearse checks a pinned standalone schema 16–18 copy in memory and
 discards the result. It never creates a workspace or installs an upgrade.
-upgrade-copy creates a sealed v18 SQLite copy from either pinned v16 or
-v17 synthetic fixture. It never migrates a real database or installs an upgrade.
+upgrade-copy creates a sealed v18 SQLite copy from one pinned v15, v16
+or v17 synthetic fixture. It never migrates a real database or installs an upgrade.
 Use a private 0700 directory, a 0400 or 0600 snapshot.db, no sidecars,
 no journal in WAL mode, and at most 32 MiB. Imports require v18.
 ROOT must be an absolute new path in an owner-private directory.
