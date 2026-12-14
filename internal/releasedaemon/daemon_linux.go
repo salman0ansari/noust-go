@@ -1,0 +1,205 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Package releasedaemon starts one pinned, private Go static release in the
+// foreground. It neither selects releases nor runs anything from them.
+package releasedaemon
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"log"
+	"net"
+	"net/http"
+	"net/netip"
+	"os"
+	"time"
+
+	"github.com/salman0ansari/noust-go/internal/staticserve"
+)
+
+const (
+	probeLimit = 8 * time.Second
+	drainLimit = 5 * time.Second
+	maxHeader  = 4096
+	maxIndex   = 16 << 20
+)
+
+var (
+	ErrStartup = errors.New("could not start and verify the private static service")
+	ErrNotify  = errors.New("could not notify the private service supervisor")
+	ErrStop    = errors.New("static service did not stop gracefully")
+)
+
+type ready struct {
+	Status     string `json:"status"`
+	LocalOnly  bool   `json:"local_only"`
+	Endpoint   string `json:"endpoint"`
+	Current    string `json:"current"`
+	Tree       string `json:"sha256"`
+	Index      string `json:"index_sha256"`
+	IndexBytes int64  `json:"index_bytes"`
+}
+
+// Run owns the inherited capability pipe. It publishes a secret only on
+// that pipe and a nonsecret READY line only after verifying actual bytes.
+// The supplied signal context stops admission but not in-flight requests.
+func Run(ctx context.Context, approval staticserve.Approval, capFD int, out io.Writer) error {
+	if ctx == nil || ctx.Err() != nil || out == nil ||
+		os.Getuid() == 0 || os.Getuid() != os.Geteuid() || os.Getgid() == 0 || os.Getgid() != os.Getegid() {
+		return ErrStartup
+	}
+	capability, err := capabilityPipe(capFD)
+	if err != nil {
+		return err
+	}
+	defer capability.Close()
+
+	startup, cancel := context.WithTimeout(ctx, probeLimit)
+	defer cancel()
+	listener, client, peer, e := connect(startup)
+	if e != nil {
+		return ErrStartup
+	}
+	defer listener.Close()
+	defer client.Close()
+	defer peer.Close()
+	bound := listener.Addr().(*net.TCPAddr).AddrPort()
+	address := netip.AddrPortFrom(bound.Addr().Unmap(), bound.Port())
+	preview, e := staticserve.New(startup, approval, address)
+	if e != nil {
+		return ErrStartup
+	}
+	defer preview.Close()
+
+	endpoint := address.String()
+	srv := newServer(preview)
+	ln := newBoundedListener(listener, peer)
+	done := make(chan error, 1)
+	go func(result chan<- error) { result <- srv.Serve(ln) }(done)
+	defer func() {
+		if done != nil {
+			_ = srv.Close()
+			<-done
+		}
+	}()
+	secret, size, e := probe(startup, client, preview, address, approval)
+	defer clear(secret)
+	if e != nil || startup.Err() != nil || client.Close() != nil {
+		return ErrStartup
+	}
+	select {
+	case <-done:
+		done = nil
+		return ErrStartup
+	default:
+	}
+	if err := notifyCapability(capability, secret); err != nil {
+		return err
+	}
+	clear(secret)
+	if startup.Err() != nil {
+		return ErrStartup
+	}
+	cancel()
+
+	receipt := ready{
+		Status: "ready", LocalOnly: true, Endpoint: endpoint,
+		Current: approval.Current, Tree: approval.SHA256,
+		Index: approval.IndexSHA256, IndexBytes: size,
+	}
+	line, err := json.Marshal(receipt)
+	if err != nil {
+		return ErrNotify
+	}
+	line = append(line, '\n')
+	if n, err := out.Write(line); err != nil || n != len(line) {
+		return ErrNotify
+	}
+	select {
+	case <-done:
+		// Unexpected Serve return is not a successful stop.
+		done = nil
+		return ErrStop
+	case <-ctx.Done():
+		err := drain(srv, drainLimit)
+		serveErr := <-done
+		done = nil
+		if err != nil || !errors.Is(serveErr, http.ErrServerClosed) {
+			return ErrStop
+		}
+		return nil
+	}
+}
+
+func newServer(handler http.Handler) *http.Server {
+	s := &http.Server{
+		Handler: handler, ReadHeaderTimeout: 2 * time.Second, ReadTimeout: 3 * time.Second,
+		WriteTimeout: 10 * time.Second, IdleTimeout: 2 * time.Second, MaxHeaderBytes: maxHeader,
+		DisableGeneralOptionsHandler: true,
+		ErrorLog:                     log.New(io.Discard, "", 0),
+	}
+	s.SetKeepAlivesEnabled(false)
+	return s
+}
+
+func drain(server *http.Server, within time.Duration) error {
+	ctx, cancel := context.WithTimeout(context.Background(), within)
+	defer cancel()
+	if err := server.Shutdown(ctx); err != nil {
+		_ = server.Close()
+		return ErrStop
+	}
+	return nil
+}
+
+// connect pre-pairs the readiness exchange before sending authorization.
+// It uses the listener that will keep serving; never dial a port that might
+// have already been returned to the OS and reused by an unrelated service.
+func connect(ctx context.Context) (*net.TCPListener, net.Conn, *net.TCPConn, error) {
+	l, err := net.ListenTCP("tcp4", &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	if err != nil {
+		return nil, nil, nil, ErrStartup
+	}
+	ok := false
+	defer func() {
+		if !ok {
+			_ = l.Close()
+		}
+	}()
+	local := l.Addr().(*net.TCPAddr)
+	addr := local.AddrPort()
+	deadline, hasDeadline := ctx.Deadline()
+	if !hasDeadline || addr.Port() < 1024 || addr.Addr().Unmap() != netip.MustParseAddr("127.0.0.1") ||
+		l.SetDeadline(deadline) != nil {
+		return nil, nil, nil, ErrStartup
+	}
+	stop := context.AfterFunc(ctx, func() { _ = l.Close() })
+	defer stop()
+	d := net.Dialer{}
+	client, err := d.DialContext(ctx, "tcp4", local.String())
+	if err != nil {
+		return nil, nil, nil, ErrStartup
+	}
+	defer func() {
+		if !ok {
+			_ = client.Close()
+		}
+	}()
+	peer, err := l.AcceptTCP()
+	if err != nil {
+		return nil, nil, nil, ErrStartup
+	}
+	defer func() {
+		if !ok {
+			_ = peer.Close()
+		}
+	}()
+	if peer.LocalAddr().String() != local.String() || client.RemoteAddr().String() != local.String() ||
+		peer.RemoteAddr().String() != client.LocalAddr().String() || l.SetDeadline(time.Time{}) != nil {
+		return nil, nil, nil, ErrStartup
+	}
+	ok = true
+	return l, client, peer, nil
+}
