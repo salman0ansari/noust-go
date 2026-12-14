@@ -22,7 +22,16 @@ const (
 
 // Run starts stopped after validating the initial private root. It holds no
 // release lock across pipe I/O, process creation, signal, wait or receipt.
-func Run(ctx context.Context, approved Approval, out io.Writer) (result error) {
+func Run(ctx context.Context, approved Approval, out io.Writer) error {
+	return run(ctx, approved, out, false)
+}
+
+// RunWithFailureRecovery opts into a fixed lifetime retry budget.
+func RunWithFailureRecovery(ctx context.Context, approved Approval, out io.Writer) error {
+	return run(ctx, approved, out, true)
+}
+
+func run(ctx context.Context, approved Approval, out io.Writer, recoverFailures bool) (result error) {
 	if ctx == nil || ctx.Err() != nil || os.Getuid() == 0 || os.Getuid() != os.Geteuid() ||
 		os.Getgid() == 0 || os.Getgid() != os.Getegid() ||
 		!release.ValidCheckPins(approved.Current, approved.Tree, approved.Index) {
@@ -69,6 +78,10 @@ func Run(ctx context.Context, approved Approval, out io.Writer) (result error) {
 			result = ErrStop
 		}
 	}()
+	if recoverFailures {
+		a.recovery = newFailurePolicy(time.Now)
+		return a.runRecovering(ctx, in, reply)
+	}
 	reader := bufio.NewReaderSize(in, commandSize)
 	for {
 		q, err := readCommand(reader, in)
@@ -106,6 +119,7 @@ type actor struct {
 	start         func(context.Context, int64) (worker, error)
 	child         worker
 	seq, instance uint64
+	recovery      *failurePolicy
 
 	// No replacement or acknowledgement may follow an unconfirmed reap.
 	unconfirmed bool
@@ -119,6 +133,17 @@ func (a *actor) refresh() error {
 	if !reaped {
 		return ErrStop
 	}
+	if a.recovery != nil {
+		watched, ok := a.child.(exitWitness)
+		if !ok {
+			return ErrStop
+		}
+		confirmed, failed := watched.waitedExit()
+		if !confirmed {
+			return ErrStop
+		}
+		a.recovery.observeExit(failed)
+	}
 	a.child = nil
 	return nil
 }
@@ -127,7 +152,18 @@ func (a *actor) closeWorker() (bool, error) {
 	if a.child == nil {
 		return true, nil
 	}
+	if a.recovery != nil {
+		a.recovery.cancelPending()
+	}
 	clean, reaped := a.child.stop()
+	if reaped && a.recovery != nil {
+		watched, ok := a.child.(exitWitness)
+		if ok {
+			reaped, _ = watched.waitedExit()
+		} else {
+			reaped = false
+		}
+	}
 	if !reaped {
 		a.unconfirmed = true
 		return false, ErrStop
@@ -165,15 +201,23 @@ func (a *actor) step(ctx context.Context, q command) (receipt, bool, error) {
 	if a.unconfirmed {
 		return receipt{}, false, ErrStop
 	}
+	expected := a.seq != maxSequence && q.Seq == a.seq+1
+	if expected && a.recovery != nil && (q.Op == "stop" || q.Op == "quit") {
+		// An in-order operator stop wins over a concurrently observed exit.
+		a.recovery.cancelPending()
+	}
 	if err := a.refresh(); err != nil {
 		return receipt{}, false, err
 	}
-	if a.seq == maxSequence || q.Seq != a.seq+1 {
+	if !expected {
 		return a.receipt(q, "refused", "sequence"), false, nil
 	}
 	// Once a recognised command has the expected sequence its disposition
 	// is final, including semantic refusals and failures.
 	a.seq = q.Seq
+	if a.recovery != nil && a.recovery.phase == recoveryScheduled && (q.Op == "start" || q.Op == "restart") {
+		a.recovery.cancelPending()
+	}
 	result, reason := "", ""
 	quit := false
 	switch q.Op {
@@ -243,6 +287,21 @@ func (a *actor) transition(ctx context.Context, op string) (string, string, erro
 			return "failed", "stale-pin", nil
 		}
 	}
+	if ready, reason, err := a.startVerified(ctx, expected, nil); err != nil {
+		return "", "", err
+	} else if !ready {
+		return "failed", reason, nil
+	}
+	if running {
+		return "restarted", "", nil
+	}
+	return "started", "", nil
+}
+
+func (a *actor) startVerified(ctx context.Context, expected int64, beforeLaunch func() bool) (bool, string, error) {
+	if ctx.Err() != nil || (beforeLaunch != nil && !beforeLaunch()) {
+		return false, "startup", nil
+	}
 	provisional, err := a.start(ctx, expected)
 	a.child = provisional
 	reason := "startup"
@@ -256,14 +315,11 @@ func (a *actor) transition(ctx context.Context, op string) (string, string, erro
 			reason = "stale-pin"
 		case ctx.Err() == nil && a.child.alive():
 			a.instance++
-			if running {
-				return "restarted", "", nil
-			}
-			return "started", "", nil
+			return true, "", nil
 		}
 	}
 	if _, err := a.closeWorker(); err != nil {
-		return "", "", err
+		return false, "", err
 	}
-	return "failed", reason, nil
+	return false, reason, nil
 }

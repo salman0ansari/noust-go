@@ -70,3 +70,35 @@ The ephemeral endpoint is diagnostic, not a usable access grant. This is
 not a production supervisor or an availability guarantee. If a child
 cannot be reaped, the command does not claim it stopped, and does not
 start a second child.
+
+## Optional recovery from a child failure
+
+Append the literal `--recover-on-failure` after the four pin options to opt
+in. The controller still starts stopped. Every acknowledgement in this
+mode includes `"recovery":{"state":"idle","used":0,"max":2}` when first
+started; the extra object is absent in default mode. Read each receipt
+before sending the next command. No event or capability is emitted
+spontaneously, including when an automatic attempt runs.
+
+Only a previously verified READY child that the controller actually reaps
+after a nonzero exit or fatal signal is eligible. Zero exit, uncertain wait,
+failed startup, prior explicit stop, closed command input and controller
+termination never trigger an automatic launch. An in-order stop, quit or
+explicit start/restart takes precedence over a pending timer when dequeued;
+stale commands and status cannot spend or cancel it.
+
+The first automatic attempt waits 1 second after confirmed exit; the second
+waits 2 seconds. Both require the original root and exact release pins
+before launching the same binary, and again after that child proves READY.
+Only attempts actually entered spend the lifetime budget of two. An
+automatic attempt that fails to start or verify, a mismatched root/pin, or
+exhaustion stops further automatic recovery for the session. Successful
+manual starts can arm the remaining budget while the policy is not
+terminal; they never replenish it.
+
+The policy states are `idle`, `armed`, `scheduled`, `blocked`, `failed`,
+and `exhausted`. A successful second attempt can be `running` and
+`exhausted` at the same time. A provisional process that has not proved
+READY never appears in a receipt. There is no retry after an uncertain
+reap, process adoption, restart policy on a public port, host service,
+or disk-persisted process manager.

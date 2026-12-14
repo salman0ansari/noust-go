@@ -41,8 +41,10 @@ type ownedChild struct {
 	process *os.Process
 	pidfd   int
 	done    chan struct{}
-	exitErr error // written before done closes; read only after receiving done
-	ready   readiness
+	// Wait result fields are written before done closes.
+	exitErr                   error
+	confirmedExit, failedExit bool
+	ready                     readiness
 }
 
 func childArgs(a Approval) []string {
@@ -89,12 +91,21 @@ func launch(ctx context.Context, a Approval, indexBytes int64) (worker, error) {
 
 	within, cancel := context.WithTimeout(ctx, startupLimit)
 	defer cancel()
+	if within.Err() != nil {
+		return nil, errStartup
+	}
 	if err := cmd.Start(); err != nil {
 		return nil, errStartup
 	}
 	child := &ownedChild{process: cmd.Process, pidfd: pidfd, done: make(chan struct{})}
 	go func() {
 		child.exitErr = cmd.Wait() // the only waiter for this child
+		if state := cmd.ProcessState; state != nil {
+			if result, ok := state.Sys().(syscall.WaitStatus); ok {
+				child.confirmedExit = result.Exited() || result.Signaled()
+				child.failedExit = result.Signaled() || result.Exited() && result.ExitStatus() > 0
+			}
+		}
 		close(child.done)
 	}()
 	_ = capWrite.Close()
@@ -138,6 +149,17 @@ func consumeCapability(in *os.File, deadline time.Time) bool {
 		}
 	}
 	return true
+}
+
+func (p *ownedChild) exitDone() <-chan struct{} { return p.done }
+
+func (p *ownedChild) waitedExit() (confirmed, failed bool) {
+	select {
+	case <-p.done:
+		return p.confirmedExit, p.failedExit
+	default:
+		return false, false
+	}
 }
 
 func (p *ownedChild) status() childStatus {
