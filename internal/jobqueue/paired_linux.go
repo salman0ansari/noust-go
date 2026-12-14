@@ -176,6 +176,11 @@ func (q *Queue) readAttempt(ctx context.Context, tx *sql.Tx) (PairedAttempt, boo
 		(j.Status == Running) != j.Activating || j.CancelRequested {
 		return PairedAttempt{}, false, ErrLab
 	}
+	var otherActivating bool
+	if tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM static_jobs WHERE activating=1 AND id!=?)",
+		a.Request.ID).Scan(&otherActivating) != nil || otherActivating {
+		return PairedAttempt{}, false, ErrLab
+	}
 	a.Tag = q.pairTag(raw)
 	return a, true, nil
 }

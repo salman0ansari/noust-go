@@ -213,14 +213,17 @@ func (s *Session) activatePaired(ctx context.Context, t attempt) (Outcome, error
 		TargetTree: p.TargetTree, TargetIndex: p.TargetIndex, TargetServed: p.TargetServed,
 	})
 	if err != nil {
-		// Only a known pre-barrier cancel may use the unbound finish path.
-		// An error from an uncertain barrier commit is not a verdict.
-		if errors.Is(err, jobqueue.ErrTransition) {
+		// transact signals context cancellation before Commit only. Other
+		// commit errors do not prove a missing slot. Recheck the exact
+		// unactivated row and absence of any attempt before settling a
+		// known pre-barrier cancellation with the original context.
+		if errors.Is(err, jobqueue.ErrTransition) || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 			done, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 			defer cancel()
-			if j, e := s.Get(done, t.request.ID); e == nil && j.Status == jobqueue.Running && j.CancelRequested && !j.Activating {
+			if j, e := s.Get(done, t.request.ID); e == nil && j.Request == t.request &&
+				j.Status == jobqueue.Running && !j.Activating && (j.CancelRequested || ctx.Err() != nil) {
 				if _, active, e := s.queue.Attempt(done); e == nil && !active {
-					return s.finish(done, t, release.Proof{}, err)
+					return s.finish(ctx, t, release.Proof{}, err)
 				}
 			}
 		}
