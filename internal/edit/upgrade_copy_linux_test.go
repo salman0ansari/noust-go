@@ -179,3 +179,98 @@ func TestUpgradeCopyPublicationBoundaries(t *testing.T) {
 		})
 	}
 }
+
+func TestUpgradeCopyNeverPublishesOrDeletesSubstitutedStageFile(t *testing.T) {
+	if os.Geteuid() == 0 || os.Getegid() == 0 {
+		t.Skip("upgrade-copy requires an ordinary account")
+	}
+	fixture := upgradeFixtureBytes(t)
+	for _, which := range []string{"same-byte-database", "unowned-marker-directory"} {
+		t.Run(which, func(t *testing.T) {
+			lab := t.TempDir()
+			source, target := filepath.Join(lab, "snapshot.db"), filepath.Join(lab, "v18")
+			if err := os.WriteFile(source, fixture, 0400); err != nil {
+				t.Fatal(err)
+			}
+			displaced := filepath.Join(lab, "displaced-verified-file")
+			var changed string
+			var substituted, former os.FileInfo
+			var originalBytes []byte
+			result, err := upgradeCopy(context.Background(), target, source, upgrade.CopyFixtureSHA256, func(phase string) error {
+				if phase != "prepared" {
+					t.Fatal("substituted output reached publication")
+				}
+				files, err := os.ReadDir(lab)
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, f := range files {
+					if f.IsDir() && strings.HasPrefix(f.Name(), upgradeStagePrefix) {
+						changed = filepath.Join(lab, f.Name(), upgradeCopyMarker)
+						if which == "same-byte-database" {
+							changed = filepath.Join(lab, f.Name(), "state", "noust.db")
+						}
+						break
+					}
+				}
+				if changed == "" {
+					t.Fatal("missing hidden prepared copy")
+				}
+				former, err = os.Stat(changed)
+				if err != nil {
+					t.Fatal(err)
+				}
+				originalBytes, err = os.ReadFile(changed)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := os.Rename(changed, displaced); err != nil {
+					t.Fatal(err)
+				}
+				if which == "same-byte-database" {
+					err = os.WriteFile(changed, originalBytes, 0400)
+				} else {
+					err = os.Mkdir(changed, 0700)
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				substituted, err = os.Lstat(changed)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return nil
+			})
+			if err != errCopyVerify || result != (upgradeCopyReport{}) {
+				t.Fatalf("expected sealed-file identity refusal, got %v", err)
+			}
+			if _, err = os.Lstat(target); !errors.Is(err, os.ErrNotExist) {
+				t.Fatal("refusal advertised a substituted root")
+			}
+			found, err := os.Lstat(changed)
+			if err != nil || !os.SameFile(found, substituted) || found.Mode() != substituted.Mode() {
+				t.Fatal("cleanup touched an entry this operation did not create")
+			}
+			old, err := os.Lstat(displaced)
+			if err != nil || !os.SameFile(old, former) || old.Mode() != former.Mode() {
+				t.Fatal("cleanup touched the displaced verified file")
+			}
+			got, err := os.ReadFile(displaced)
+			if err != nil || !bytes.Equal(got, originalBytes) {
+				t.Fatal("displaced bytes changed")
+			}
+			if which == "same-byte-database" {
+				got, err = os.ReadFile(changed)
+				if err != nil || !bytes.Equal(got, originalBytes) {
+					t.Fatal("substituted candidate bytes changed")
+				}
+			} else if !only(changed) {
+				t.Fatal("the foreign empty marker directory was altered")
+			}
+			got, err = os.ReadFile(source)
+			if err != nil || !bytes.Equal(got, fixture) {
+				t.Fatal("source changed after substituted-stage refusal")
+			}
+		})
+	}
+}

@@ -110,23 +110,27 @@ func upgradeCopy(ctx context.Context, root, source, pin string, observe func(str
 	stagedName := filepath.Base(pending)
 	staged, err := openCopyChildDir(parent, stagedName)
 	if err != nil {
-		_ = os.Remove(pending)
+		// The name no longer identifies an owned directory we can prove.
+		// Do not remove or look inside an unproven staging entry.
 		return empty, errPath
 	}
 	defer staged.Close()
-	var outputDir *os.File
+	var outputDir, markerFile, outputFile *os.File
 	defer func() {
 		if stagedName != "" && copyDirectoryIs(parent, stagedName, staged) {
-			// Never recurse into or remove unknown names.
+			// Remove only this invocation's proven inodes and only with
+			// the expected file/directory operation. Never recurse.
 			if outputDir != nil && copyDirectoryIs(staged, "state", outputDir) {
-				_ = os.Remove(copyAt(outputDir, "noust.db"))
-				_ = os.Remove(copyAt(staged, "state"))
+				discardCopyFile(outputDir, "noust.db", outputFile)
+				_ = syscall.Rmdir(copyAt(staged, "state"))
 			}
-			_ = os.Remove(copyAt(staged, upgradeCopyMarker))
-			_ = os.Remove(copyAt(parent, stagedName))
+			discardCopyFile(staged, upgradeCopyMarker, markerFile)
+			_ = syscall.Rmdir(copyAt(parent, stagedName))
 		}
-		if outputDir != nil {
-			_ = outputDir.Close()
+		for _, f := range []*os.File{outputFile, markerFile, outputDir} {
+			if f != nil {
+				_ = f.Close()
+			}
 		}
 	}()
 
@@ -137,17 +141,19 @@ func upgradeCopy(ctx context.Context, root, source, pin string, observe func(str
 	if err != nil {
 		return empty, err
 	}
-	if err := writeSealedCopyFile(outputDir, "noust.db", upgraded); err != nil {
+	outputFile, err = writeSealedCopyFile(outputDir, "noust.db", upgraded)
+	if err != nil {
 		return empty, err
 	}
 	seal, err := copySeal(parent, staged, outputDir, root, pin, sha)
 	if err != nil {
 		return empty, err
 	}
-	if err := writeSealedCopyFile(staged, upgradeCopyMarker, seal); err != nil {
+	markerFile, err = writeSealedCopyFile(staged, upgradeCopyMarker, seal)
+	if err != nil {
 		return empty, err
 	}
-	if err := verifyPreparedCopy(ctx, staged, outputDir, seal, sha, func(b []byte) error {
+	if err := verifyPreparedCopy(ctx, staged, outputDir, markerFile, outputFile, seal, sha, func(b []byte) error {
 		return upgrade.VerifyFixtureCopy(ctx, b)
 	}); err != nil {
 		return empty, copyError(ctx, err)
@@ -156,7 +162,7 @@ func upgradeCopy(ctx context.Context, root, source, pin string, observe func(str
 		return empty, errPath
 	}
 	visibleDB := filepath.Join(filepath.Dir(root), stagedName, "state", "noust.db")
-	if !copyFileIs(outputDir, "noust.db", visibleDB) {
+	if !copyVisibleFileIs(outputDir, "noust.db", visibleDB, outputFile) {
 		return empty, errPath
 	}
 	store, err := state.Open(visibleDB)
@@ -165,7 +171,7 @@ func upgradeCopy(ctx context.Context, root, source, pin string, observe func(str
 	}
 	_, appErr := store.GetApp(ctx, upgrade.CopyFixtureDomain)
 	closeErr := store.Close()
-	if appErr != nil || closeErr != nil || !copyFileIs(outputDir, "noust.db", visibleDB) {
+	if appErr != nil || closeErr != nil || !copyVisibleFileIs(outputDir, "noust.db", visibleDB, outputFile) {
 		return empty, copyError(ctx, errCopyVerify)
 	}
 	if outputDir.Sync() != nil || staged.Sync() != nil || parent.Sync() != nil {
@@ -188,8 +194,16 @@ func upgradeCopy(ctx context.Context, root, source, pin string, observe func(str
 		!copyParentIs(parent, root) || !copyDirectoryIs(parent, stagedName, staged) || !copyDirectoryIs(staged, "state", outputDir) {
 		return empty, errPath
 	}
-	if err := verifyPreparedCopy(ctx, staged, outputDir, seal, sha, nil); err != nil {
+	if err := verifyPreparedCopy(ctx, staged, outputDir, markerFile, outputFile, seal, sha, nil); err != nil {
 		return empty, copyError(ctx, err)
+	}
+	if outputFile.Sync() != nil || markerFile.Sync() != nil || outputDir.Sync() != nil || staged.Sync() != nil {
+		return empty, errPublish
+	}
+	if !copyParentIs(parent, root) || !copyDirectoryIs(parent, stagedName, staged) ||
+		!copyDirectoryIs(staged, "state", outputDir) || !sameSealedCopyFile(staged, upgradeCopyMarker, markerFile) ||
+		!sameSealedCopyFile(outputDir, "noust.db", outputFile) {
+		return empty, errPath
 	}
 	if err := ctx.Err(); err != nil {
 		return empty, err
@@ -317,10 +331,38 @@ func copyParentIs(held *os.File, root string) bool {
 	return err == nil && err2 == nil && os.SameFile(a, b)
 }
 
-func copyFileIs(parent *os.File, name, visible string) bool {
-	a, err := privateFile(copyAt(parent, name), 0400)
-	b, err2 := privateFile(visible, 0400)
-	return err == nil && err2 == nil && same(a, b)
+func knownCopyFile(dir *os.File, name string, held *os.File) (os.FileInfo, bool) {
+	if held == nil {
+		return nil, false
+	}
+	before, err := held.Stat()
+	after, err2 := os.Lstat(copyAt(dir, name))
+	p, err3 := dir.Stat()
+	valid := func(fi os.FileInfo) bool {
+		return fi.Mode().IsRegular() && info(fi).Uid == uint32(os.Geteuid()) &&
+			info(fi).Dev == info(p).Dev && info(fi).Nlink == 1
+	}
+	if err != nil || err2 != nil || err3 != nil || !valid(before) || !valid(after) || !same(before, after) {
+		return nil, false
+	}
+	return after, true
+}
+
+func sameSealedCopyFile(dir *os.File, name string, held *os.File) bool {
+	fi, ok := knownCopyFile(dir, name, held)
+	return ok && fi.Mode() == 0400
+}
+
+func copyVisibleFileIs(dir *os.File, name, visible string, held *os.File) bool {
+	a, ok := knownCopyFile(dir, name, held)
+	b, err := privateFile(visible, 0400)
+	return ok && a.Mode() == 0400 && err == nil && same(a, b)
+}
+
+func discardCopyFile(dir *os.File, name string, held *os.File) {
+	if _, ok := knownCopyFile(dir, name, held); ok {
+		_ = syscall.Unlink(copyAt(dir, name))
+	}
 }
 
 func readCopySource(ctx context.Context, parent *os.File, pin string, to io.Writer) (os.FileInfo, error) {
@@ -345,20 +387,36 @@ func readCopySource(ctx context.Context, parent *os.File, pin string, to io.Writ
 	return b, nil
 }
 
-func writeSealedCopyFile(dir *os.File, name string, data []byte) error {
-	w, err := os.OpenFile(copyAt(dir, name), os.O_WRONLY|os.O_CREATE|os.O_EXCL|syscall.O_NOFOLLOW, 0600)
+// On failure, a nonnil handle is still an ownership witness for cleanup.
+// On success the write handle is closed and only a read descriptor is held.
+func writeSealedCopyFile(dir *os.File, name string, data []byte) (*os.File, error) {
+	path := copyAt(dir, name)
+	w, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL|syscall.O_NOFOLLOW, 0600)
 	if err != nil {
-		return errPublish
+		return nil, errPublish
+	}
+	if _, ok := knownCopyFile(dir, name, w); !ok {
+		_ = w.Close()
+		return nil, errPath
 	}
 	n, err := w.Write(data)
 	if err != nil || n != len(data) || w.Chmod(0400) != nil || w.Sync() != nil {
-		w.Close()
-		return errPublish
+		return w, errPublish
+	}
+	held, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+	if err != nil {
+		return w, errPublish
+	}
+	before, ok := knownCopyFile(dir, name, w)
+	after, err := held.Stat()
+	if !ok || err != nil || after.Mode() != 0400 || !same(before, after) {
+		_ = held.Close()
+		return w, errPath
 	}
 	if w.Close() != nil {
-		return errPublish
+		return held, errPublish
 	}
-	return nil
+	return held, nil
 }
 
 func copySeal(parent, root, dir *os.File, dest, sourceSHA, outSHA string) ([]byte, error) {
@@ -376,14 +434,15 @@ func copySeal(parent, root, dir *os.File, dest, sourceSHA, outSHA string) ([]byt
 	return b.Bytes(), nil
 }
 
-func verifyPreparedCopy(ctx context.Context, root, state *os.File, seal []byte, sha string, verify func([]byte) error) error {
+func verifyPreparedCopy(ctx context.Context, root, state, markerFile, outputFile *os.File, seal []byte, sha string, verify func([]byte) error) error {
 	if !only(copyAt(root, "."), upgradeCopyMarker, "state") || !only(copyAt(state, "."), "noust.db") ||
-		!copyDirectoryIs(root, "state", state) {
+		!copyDirectoryIs(root, "state", state) || !sameSealedCopyFile(root, upgradeCopyMarker, markerFile) ||
+		!sameSealedCopyFile(state, "noust.db", outputFile) {
 		return errCopyVerify
 	}
 	var markerBytes bytes.Buffer
-	markerFile, err := privateFile(copyAt(root, upgradeCopyMarker), 0400)
-	if err != nil || markerFile.Size() != int64(len(seal)) {
+	markerInfo, err := markerFile.Stat()
+	if err != nil || markerInfo.Size() != int64(len(seal)) {
 		return errCopyVerify
 	}
 	if _, err := stream(ctx, copyAt(root, upgradeCopyMarker), 0400, &markerBytes); err != nil ||
@@ -397,7 +456,8 @@ func verifyPreparedCopy(ctx context.Context, root, state *os.File, seal []byte, 
 		defer func() { clear(image.Bytes()) }()
 	}
 	got, err := stream(ctx, copyAt(state, "noust.db"), 0400, to)
-	if err != nil || got != sha || verify != nil && verify(image.Bytes()) != nil {
+	if err != nil || got != sha || verify != nil && verify(image.Bytes()) != nil ||
+		!sameSealedCopyFile(root, upgradeCopyMarker, markerFile) || !sameSealedCopyFile(state, "noust.db", outputFile) {
 		return errCopyVerify
 	}
 	return nil
