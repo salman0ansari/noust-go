@@ -1,8 +1,10 @@
 # Fixed zero-account v15 snapshot copy feasibility
 
-This test seed is not a new input accepted by the Noust Go CLI. It is exactly
-one synthetic plain-role fixture whose original v15 bytes and expected
-logical result are independently reproducible. No account, binding, app,
+This note records the independent pre-port feasibility proof for one
+synthetic plain-role fixture. The Noust Go CLI now accepts these exact raw
+v15 bytes and their pinned digest through `snapshot upgrade-copy`; no other
+v15 input is accepted. The original v15 bytes and expected logical result
+are independently reproducible. No account, binding, app,
 custom role, real host policy, key, token or login data is used. Nothing
 runs from the fixture.
 
@@ -44,14 +46,12 @@ timestamps are checked for validity, not a predetermined value. Two
 separate authenticated-source replays produced byte-identical raw inputs,
 gzip and semantic JSON.
 
-**Porting decision.** The value of a future Go test is crossing the real
-offline publication boundary from a closed v15 input, since the in-memory
-plain role migration is already tested. The existing inode/descriptor,
-no-sidecar, pin-first and atomic-seal envelope can remain unchanged. The
-current v17-specific prepublication app lookup cannot be reused as-is:
-the authentic v15 fixture has no app to look up. A distinct, exact-pinned
-v15 selector would need a branch-specific zero-app native read-back and a
-strict verifier for the real v15 catalogue, the six plain role definitions,
-empty accounts/bindings, exact historical ledger and complete v18 output.
-Do not insert placeholder apps, allow other v15 pins, consult host policy
-or characterize this as arbitrary or production migration support.
+**From feasibility to sealed copy.** The Go command crosses the offline
+publication boundary only for this closed v15 fixture. It retains the
+existing inode/descriptor, no-sidecar, pin-first and atomic-seal envelope.
+The authentic v15 fixture has no app to look up, so the v15 branch uses
+zero-app native inventory and checks the real v15 catalogue, six plain
+role definitions, empty accounts/bindings, exact historical ledger and
+complete v18 output. It does not add placeholder apps, allow other v15
+pins or consult host policy. This is not arbitrary or production migration
+support.
