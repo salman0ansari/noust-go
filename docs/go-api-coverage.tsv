@@ -363,8 +363,8 @@ path	method	go_mode	limitations
 /api/auth/session	GET	viewer	Viewer capabilities only; no production sign-in configuration.
 /api/auth/sessions	GET	viewer	Inspect this viewer's ephemeral credential or sessions only.
 /api/auth/sessions/revoke-all	POST	unsupported	Not ported
-/api/auth/sessions/revoke-others	POST	unsupported	Not ported
-/api/auth/sessions/{sid_prefix}	DELETE	unsupported	Not ported
+/api/auth/sessions/revoke-others	POST	viewer	Sign out other live sessions of this local viewer without ending the caller. Requires an issued session and CSRF; no production account or token changes.
+/api/auth/sessions/{sid_prefix}	DELETE	viewer	Sign out one other live session of this local viewer by its displayed 12-lowercase-hex prefix. Requires an issued session and CSRF; no production account or token changes.
 /api/auth/sign-in/appearance	DELETE	unsupported	Not ported
 /api/auth/sign-in/appearance	GET	viewer	Viewer capabilities only; no production sign-in configuration.
 /api/auth/sign-in/appearance	PUT	unsupported	Not ported

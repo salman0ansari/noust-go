@@ -151,6 +151,14 @@ never prints this token. Ctrl+C stops the process.
   Viewer credentials never inherit account or tenant privileges. Login
   sessions live only in memory (12 hours absolute, 30 minutes idle).
   Browser and bearer sessions must echo the CSRF value to log out.
+  Account → Sign-in security can sign out one other viewer session or
+  all other live sessions from the same viewer credential. Both controls
+  require an issued session and its CSRF value, not the raw viewer token.
+  The current session stays signed in; use the normal Sign out for it.
+  The single-target selector is exactly the 12 lowercase hex characters
+  shown in the list. There is no sign-out-everywhere operation. These
+  changes affect only future authentication in this viewer process; they
+  do not change the snapshot, rotate a token or sign out Python accounts.
   No account passwords, MFA, persisted sessions, privilege escalation,
   break-glass behavior, production access controls or compliance guarantees.
 * The UI is the unchanged bundled console. The application list, tags,
@@ -402,9 +410,9 @@ is **supposed to fail** until the production parity requirements are met.
 The [operation ledger](go-api-coverage.tsv) classifies all **1,257**
 method/path pairs in the current [4.3 contract](../panel/openapi.json).
 The older compatibility floor is not a count of current operations.
-This build exposes **35** restricted operations: 21 snapshot projections,
-7 viewer session/bootstrap operations, 4 local reference reads, the
-narrowed OpenAPI and 2 opt-in projections. **1,222 are unsupported.**
+This build exposes **37** restricted operations: 21 snapshot projections,
+9 viewer session/bootstrap operations, 4 local reference reads, the
+narrowed OpenAPI and 2 opt-in projections. **1,220 are unsupported.**
 None is declared at full production parity. These are mapped surfaces,
 not a claim of behavioral parity. Both `/api` and `/api/v1` reach the same
 handler. Authenticated `GET /api/openapi.json` describes only this build;

@@ -203,14 +203,24 @@ func checkPublishedOperations(t *testing.T, send func(string, string, bool, int)
 	if spec.Info["version"] != "1" || spec.Info["x-noust-version"] != gate.Version {
 		t.Fatal("incorrect API version")
 	}
-	replacements := strings.NewReplacer("{domain}", "app.example.test", "{team}", "demo", "{project}", "shop", "{deployment_id}", "2", "{job_id}", "deadcafe")
+	replacements := strings.NewReplacer("{domain}", "app.example.test", "{team}", "demo", "{project}", "shop", "{deployment_id}", "2", "{job_id}", "deadcafe", "{sid_prefix}", "012345abcdef")
 	checked := 0
 	for templated, methods := range spec.Paths {
 		for verb, op := range methods {
 			method := strings.ToUpper(verb)
-			_, public := op["security"]
+			security, explicit := op["security"].([]any)
+			public := explicit && len(security) == 0
+			issuedOnly := templated == "/api/auth/sessions/{sid_prefix}" && method == "DELETE" ||
+				templated == "/api/auth/sessions/revoke-others" && method == "POST"
 			for _, prefix := range []string{"/api", "/api/v1"} {
 				path := prefix + strings.TrimPrefix(replacements.Replace(templated), "/api")
+				if issuedOnly {
+					// Positive cases need real issued sessions and CSRF, not
+					// this metadata harness's raw viewer credential.
+					send(method, path, false, 401)
+					send(method, path, true, 400)
+					continue
+				}
 				if op["x-noust-go-mode"] == "snapshot-opt-in" {
 					send(method, path, false, 401)
 					send(method, path, true, 404)
@@ -233,8 +243,8 @@ func checkPublishedOperations(t *testing.T, send func(string, string, bool, int)
 			checked++
 		}
 	}
-	if checked != 35 {
-		t.Fatalf("expected 35 declared operations, got %d", checked)
+	if checked != 37 {
+		t.Fatalf("expected 37 declared operations, got %d", checked)
 	}
 	checkOperatorHistory(t, send)
 	// The restricted domain report is CLI-only, even with recorded rows.

@@ -53,6 +53,8 @@ func coverage() map[string]entry {
 	add("POST", "viewer", true, "Issue a memory-only browser session using the separate viewer token. No account or MFA sign-in.", "auth/login")
 	add("GET", "viewer", false, "Inspect this viewer's ephemeral credential or sessions only.", "auth/verify", "auth/sessions")
 	add("POST", "viewer", false, "Revoke the current viewer session. Cookie and bearer sessions require X-Noust-CSRF.", "auth/logout")
+	add("DELETE", "viewer", false, "Sign out one other live session of this local viewer by its displayed 12-lowercase-hex prefix. Requires an issued session and CSRF; no production account or token changes.", "auth/sessions/{sid_prefix}")
+	add("POST", "viewer", false, "Sign out other live sessions of this local viewer without ending the caller. Requires an issued session and CSRF; no production account or token changes.", "auth/sessions/revoke-others")
 	add("GET", "discovery", false, "This restricted interface. Original upstream operations are not all available.", "openapi.json")
 	return routes
 }
@@ -79,6 +81,10 @@ func narrowSchemas(doc object) {
 		}, "required": []string{"token"}, "additionalProperties": false,
 	}
 	schemas["SessionInfo"].(object)["properties"].(object)["csrf_cookie"].(object)["default"] = "noust_go_csrf"
+	schemas["RevokedResponse"] = object{
+		"type": "object", "required": []string{"success", "revoked"}, "additionalProperties": false,
+		"properties": object{"success": object{"type": "boolean"}, "revoked": sessionPrefixSchema()},
+	}
 	selected := object{}
 	var visit func(any)
 	visit = func(value any) {
@@ -109,11 +115,35 @@ func narrowSchemas(doc object) {
 	doc["components"] = object{
 		"schemas": selected,
 		"securitySchemes": object{
-			"viewerToken":   object{"type": "http", "scheme": "bearer"},
-			"viewerSession": object{"type": "apiKey", "in": "cookie", "name": "noust_go_session"},
+			"viewerToken":         object{"type": "http", "scheme": "bearer"},
+			"viewerSession":       object{"type": "apiKey", "in": "cookie", "name": "noust_go_session"},
+			"viewerSessionBearer": object{"type": "http", "scheme": "bearer", "description": "A token issued by viewer sign-in, not the raw viewer credential."},
 		},
 	}
 	doc["security"] = []object{{"viewerToken": []string{}}, {"viewerSession": []string{}}}
+}
+
+func sessionPrefixSchema() object {
+	return object{"type": "string", "minLength": 12, "maxLength": 12, "pattern": "^[0-9a-f]{12}$"}
+}
+
+func viewerRevocation(path string, op object) {
+	if path != "/api/auth/sessions/{sid_prefix}" && path != "/api/auth/sessions/revoke-others" {
+		return
+	}
+	op["security"] = []object{{"viewerSession": []string{}}, {"viewerSessionBearer": []string{}}}
+	params := []object{{
+		"in": "header", "name": "X-Noust-CSRF", "required": true,
+		"description": "Required for the issued session, including one presented as Bearer.",
+		"schema":      object{"type": "string"},
+	}}
+	if path == "/api/auth/sessions/{sid_prefix}" {
+		params = append(params, object{
+			"in": "path", "name": "sid_prefix", "required": true,
+			"description": "The exact prefix displayed for another active session.", "schema": sessionPrefixSchema(),
+		})
+	}
+	op["parameters"] = params
 }
 
 func render(data []byte) (schema, ledger []byte) {
@@ -156,6 +186,7 @@ func render(data []byte) (schema, ledger []byte) {
 			historyOperation(path, op)
 			triggerOperation(path, op)
 			appRunsOperation(path, op)
+			viewerRevocation(path, op)
 			if path == "/api/auth/logout" {
 				op["parameters"] = []object{{"in": "header", "name": "X-Noust-CSRF", "description": "Required for a session, including one presented as Bearer.", "schema": object{"type": "string"}}}
 			}

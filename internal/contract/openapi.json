@@ -2751,6 +2751,25 @@
         "title": "ReleaseNotesOut",
         "type": "object"
       },
+      "RevokedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "revoked": {
+            "maxLength": 12,
+            "minLength": 12,
+            "pattern": "^[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success",
+          "revoked"
+        ],
+        "type": "object"
+      },
       "SecondFactorStep": {
         "properties": {
           "challenge": {
@@ -3751,6 +3770,11 @@
         "name": "noust_go_session",
         "type": "apiKey"
       },
+      "viewerSessionBearer": {
+        "description": "A token issued by viewer sign-in, not the raw viewer credential.",
+        "scheme": "bearer",
+        "type": "http"
+      },
       "viewerToken": {
         "scheme": "bearer",
         "type": "http"
@@ -4549,6 +4573,124 @@
           }
         },
         "summary": "Get Sessions",
+        "tags": [
+          "Authentication"
+        ],
+        "x-noust-go-mode": "viewer",
+        "x-noust-permission": "self"
+      }
+    },
+    "/api/auth/sessions/revoke-others": {
+      "post": {
+        "description": "Sign out other live sessions of this local viewer without ending the caller. Requires an issued session and CSRF; no production account or token changes.",
+        "operationId": "revoke_other_sessions_api_auth_sessions_revoke_others_post",
+        "parameters": [
+          {
+            "description": "Required for the issued session, including one presented as Bearer.",
+            "in": "header",
+            "name": "X-Noust-CSRF",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "security": [
+          {
+            "viewerSession": []
+          },
+          {
+            "viewerSessionBearer": []
+          }
+        ],
+        "summary": "Revoke Other Sessions",
+        "tags": [
+          "Authentication"
+        ],
+        "x-noust-go-mode": "viewer",
+        "x-noust-permission": "self"
+      }
+    },
+    "/api/auth/sessions/{sid_prefix}": {
+      "delete": {
+        "description": "Sign out one other live session of this local viewer by its displayed 12-lowercase-hex prefix. Requires an issued session and CSRF; no production account or token changes.",
+        "operationId": "revoke_one_session_api_auth_sessions__sid_prefix__delete",
+        "parameters": [
+          {
+            "description": "Required for the issued session, including one presented as Bearer.",
+            "in": "header",
+            "name": "X-Noust-CSRF",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The exact prefix displayed for another active session.",
+            "in": "path",
+            "name": "sid_prefix",
+            "required": true,
+            "schema": {
+              "maxLength": 12,
+              "minLength": 12,
+              "pattern": "^[0-9a-f]{12}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request refused"
+          }
+        },
+        "security": [
+          {
+            "viewerSession": []
+          },
+          {
+            "viewerSessionBearer": []
+          }
+        ],
+        "summary": "Revoke One Session",
         "tags": [
           "Authentication"
         ],
