@@ -10,3 +10,5 @@ import (
 )
 
 func serveLocalRelease(context.Context, releaseCheckRequest, io.Writer) bool { return false }
+
+func serveReloadLocalRelease(context.Context, releaseCheckRequest, io.Writer) bool { return false }

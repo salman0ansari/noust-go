@@ -18,3 +18,11 @@ func serveLocalRelease(ctx context.Context, q releaseCheckRequest, out io.Writer
 	}
 	return releasedaemon.Run(ctx, approval, 3, out) == nil
 }
+
+func serveReloadLocalRelease(ctx context.Context, q releaseCheckRequest, out io.Writer) bool {
+	approval := staticserve.Approval{
+		Workspace: release.PrivateWorkspace{Root: q.root},
+		Current:   q.current, SHA256: q.tree, IndexSHA256: q.index,
+	}
+	return releasedaemon.RunReload(ctx, approval, out) == nil
+}
