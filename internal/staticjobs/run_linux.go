@@ -68,6 +68,9 @@ func (s *Session) Run(ctx context.Context, a Approval) (Outcome, error) {
 	if err != nil {
 		return Outcome{}, err
 	}
+	if s.paired != nil {
+		return s.activatePaired(ctx, t)
+	}
 	return s.activate(ctx, t)
 }
 

@@ -66,14 +66,16 @@ type review struct {
 // Session exclusively owns the queue. Do not copy it. At most one
 // unclaimed review is retained; a new process cannot reconstruct it.
 type Session struct {
-	mu        sync.Mutex // serialize submit, run and close; Cancel and Get remain available
-	fixture   Fixture
-	root      os.FileInfo
-	queue     *jobqueue.Queue
-	pending   *review
-	seen      map[string]bool
-	succeeded map[string]release.Proof
-	stopped   error
+	mu            sync.Mutex // serialize submit, run and close; Cancel and Get remain available
+	fixture       Fixture
+	root          os.FileInfo
+	queue         *jobqueue.Queue
+	pending       *review
+	seen          map[string]bool
+	succeeded     map[string]release.Proof
+	stopped       error
+	paired        *release.Pair
+	observePaired func(string) // per-session same-package test observer only
 }
 
 var testDomain = regexp.MustCompile(`^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+test$`)
@@ -214,6 +216,16 @@ func (s *Session) SubmitRollback(ctx context.Context, id, expectedCurrent, targe
 }
 
 func (s *Session) verify(ctx context.Context, r review) error {
+	if s.paired != nil {
+		l, err := s.pairedLease(ctx)
+		if err != nil {
+			return err
+		}
+		defer l.Close()
+		_, err = s.verifyPairedReview(ctx, l, r)
+		return err
+	}
+
 	root, err := os.Lstat(s.fixture.Workspace.Root)
 	if err != nil || !os.SameFile(root, s.root) {
 		return ErrFixture

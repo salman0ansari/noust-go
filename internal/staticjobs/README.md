@@ -74,3 +74,39 @@ automatically replayed. Job IDs remain unique in the ledger; the additional
 guard against reusing a cancelled stage is session-local. The tests model
 manager interruption and failed reporting, not power-loss durability,
 malicious same-UID changes or cross-store crash recovery.
+
+## Paired crash-recovery fixture (opt in)
+
+`InitPaired` creates a new branded ledger and a new branded sibling release
+root under one owned 0700 parent. It never uses an existing lab or upgrades
+a v1 root. `OpenPaired` is the only manager entry point for the pair.
+Use the returned session's `Plan`, `StageReviewed`, `Inspect` and
+`VerifiedIndex` methods; the standalone release CLI and v1 queue cannot
+adopt either root. A partial initialization requires a different disposable
+fixture, not editing a brand file.
+
+A paired attempt stores one fresh nonce and the verified job sequence,
+request, previous ID, original target receipt state and tree/index pins
+in the same SQLite transaction that closes cancellation. The release
+journal authenticates that attempt's tag. Historical served receipts alone
+cannot reconcile a newer attempt. The manager always takes the queue
+lease before the release lease and keeps both through the following order:
+
+1. Revalidate the reviewed release and the immutable job before switching.
+2. If a prepared attempt was interrupted, restore the pinned old selection
+   (or no selection on first activation). If an accepted attempt was
+   interrupted, reverify its selected target and sync the receipt. An
+   untouched selection without a frame can prove only non-completion.
+3. Persist the exact terminal verdict and keep the journal until that
+   commit is known. Acknowledge and sync the journal removal, then retire
+   the SQLite slot. Either cleanup can be repeated without changing the
+   stored terminal outcome or running another switch.
+
+An ambiguous or conflicting attempt does not authorize any replay,
+selection guess or replacement terminal status. Fresh opens forget
+original approvals and rollback reviews. A late error can return
+`ErrReconcile`; do not use a fresh approval to guess what it did.
+This is not atomic storage between SQLite and the filesystem. It covers
+the declared process restart boundaries, not arbitrary power loss,
+hot SQLite journals, torn initial drafts, same-user tampering, mixed
+workflows or restored snapshots. Keep both roots private and disposable.
