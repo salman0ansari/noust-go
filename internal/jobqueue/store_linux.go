@@ -59,6 +59,8 @@ type Queue struct {
 	limits  Limits
 	now     func() time.Time
 	pair    *PairIdentity
+	freeze  bool   // explicit NJQ4 profile; never inferred by opening another format
+	root    string // named path even when the directory was acquired via a held parent
 }
 
 func (q *Queue) connect(ctx context.Context, path string) error {
@@ -78,6 +80,19 @@ func (q *Queue) connect(ctx context.Context, path string) error {
 		return ErrStore
 	}
 	var mode string
+	if q.freeze {
+		if _, err = q.db.ExecContext(ctx, "PRAGMA foreign_keys=ON"); err != nil {
+			return ErrStore
+		}
+		var foreignKeys int
+		if q.db.QueryRowContext(ctx, "PRAGMA foreign_keys").Scan(&foreignKeys) != nil || foreignKeys != 1 {
+			return ErrLab
+		}
+		var syncMode int
+		if q.db.QueryRowContext(ctx, "PRAGMA synchronous").Scan(&syncMode) != nil || syncMode != 2 {
+			return ErrLab
+		}
+	}
 	if q.db.QueryRowContext(ctx, "PRAGMA journal_mode").Scan(&mode) != nil || mode != "delete" {
 		return ErrLab
 	}
@@ -116,7 +131,8 @@ func safe(ctx context.Context, err error) error {
 		return ctx.Err()
 	}
 	switch err {
-	case ErrLab, ErrLocked, ErrClosed, ErrInvalid, ErrDuplicate, ErrFull, ErrIdle, ErrUnknown, ErrTransition:
+	case ErrLab, ErrLocked, ErrClosed, ErrInvalid, ErrDuplicate, ErrFull, ErrIdle, ErrUnknown, ErrTransition,
+		ErrPolicyFrozen, ErrPolicyBusy, ErrPolicyStale, ErrPolicyConflict, ErrPolicyExhausted:
 		return err
 	}
 	return ErrStore
@@ -183,6 +199,11 @@ func (q *Queue) initialize(ctx context.Context) error {
 			return err
 		}
 	}
+	if q.freeze {
+		if _, err := tx.ExecContext(ctx, "INSERT INTO protected_policy VALUES(1,1,0,'')"); err != nil {
+			return err
+		}
+	}
 	return tx.Commit()
 }
 
@@ -233,6 +254,9 @@ func (q *Queue) verify(ctx context.Context, tx *sql.Tx) error {
 	if rows.Err() != nil || count > MaxRecords || queued > q.limits.QueueLimit ||
 		running > q.limits.MaxConcurrentBuilds || (exclusive && running > 1) {
 		return ErrLab
+	}
+	if q.freeze {
+		return q.verifyFreeze(ctx, tx)
 	}
 	return nil
 }

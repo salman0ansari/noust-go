@@ -29,7 +29,11 @@ func (s *store) pairDigest(p Pair, role string) (string, error) {
 	}
 	st := fi.Sys().(*syscall.Stat_t)
 	m := hmac.New(sha256.New, s.key)
-	fmt.Fprintf(m, "noust/release-pair/v2\x00%s\x00%d:%d:%d\x00%s\x00%s", role, st.Uid, st.Dev, st.Ino, p.Generation, p.Scope)
+	profile := "noust/release-pair/v2"
+	if s.freeze != nil {
+		profile = "noust/release-pair/v4/freeze"
+	}
+	fmt.Fprintf(m, "%s\x00%s\x00%d:%d:%d\x00%s\x00%s", profile, role, st.Uid, st.Dev, st.Ino, p.Generation, p.Scope)
 	if role == "binding" {
 		if !digestRE.MatchString(p.Workspace) || !digestRE.MatchString(p.Ledger) {
 			return "", ErrWorkspace
@@ -208,7 +212,7 @@ func (s *store) pairArtifacts(ctx context.Context, p PairSwitch) bool {
 // lease that will perform the switch. Unreviewed/no-op selections fail.
 func (l *PairLease) CheckSwitch(ctx context.Context, p PairSwitch) error {
 	s := l.s
-	if !p.valid(false) || s.load(false) != nil || !s.selectionIs(p.Before) ||
+	if s.freeze != nil && p.TargetServed || !p.valid(false) || s.load(false) != nil || !s.selectionIs(p.Before) ||
 		s.lookup(p.Target).Served != p.TargetServed || !s.pairArtifacts(ctx, p) ||
 		p.TargetServed && (p.Before == "" || !older(p.Target, p.Before)) {
 		return ErrSelection
@@ -294,7 +298,7 @@ func (s *store) pairedProof(ctx context.Context, p PairSwitch) (Proof, error) {
 // A terminal expectation is checked before recovery mutates either store.
 func (l *PairLease) Reconcile(ctx context.Context, p PairSwitch, terminal string) (outcome string, proof Proof, err error) {
 	s := l.s
-	if !p.valid(true) || (terminal != "" && terminal != "completed" && terminal != "failed") ||
+	if s.freeze != nil && p.TargetServed || !p.valid(true) || (terminal != "" && terminal != "completed" && terminal != "failed") ||
 		s.load(true) != nil || !s.pairArtifacts(ctx, p) {
 		return "", Proof{}, ErrSwitch
 	}

@@ -84,10 +84,24 @@ func (q *Queue) List(ctx context.Context, f Filter) ([]Job, error) {
 // Enqueue reserves one immutable identity. Reusing a job ID never updates
 // an existing request, including a completed one.
 func (q *Queue) Enqueue(ctx context.Context, r Request) (Job, error) {
+	if q.freeze {
+		return Job{}, ErrTransition
+	}
+	return q.enqueue(ctx, r, 0)
+}
+func (q *Queue) enqueue(ctx context.Context, r Request, epoch int64) (Job, error) {
 	if !r.valid() || q.pair != nil && r.Domain != q.pair.Domain {
 		return Job{}, ErrInvalid
 	}
 	return transact(ctx, q, func(tx *sql.Tx) (Job, error) {
+		if q.freeze {
+			if err := q.checkEpoch(ctx, tx, "", epoch); err != nil {
+				return Job{}, err
+			}
+			if err := q.requireNoSlot(ctx, tx); err != nil {
+				return Job{}, err
+			}
+		}
 		var duplicate bool
 		var waiting, last int
 		if err := tx.QueryRowContext(ctx, `SELECT
@@ -112,6 +126,12 @@ func (q *Queue) Enqueue(ctx context.Context, r Request) (Job, error) {
 		if err != nil {
 			return Job{}, err
 		}
+		if q.freeze {
+			// The SQLite connection and rowid both belong to this transaction.
+			if _, err := tx.ExecContext(ctx, `INSERT INTO job_revisions(seq,revision) VALUES(last_insert_rowid(),?)`, epoch); err != nil {
+				return Job{}, err
+			}
+		}
 		return q.get(ctx, tx, r.ID)
 	})
 }
@@ -128,7 +148,21 @@ type Claim struct {
 // may be skipped, but an exclusive rollback blocks everything behind it.
 // ErrIdle also covers waiting on a slot, domain or rollback barrier.
 func (q *Queue) Claim(ctx context.Context) (Claim, error) {
+	if q != nil && q.freeze {
+		return Claim{}, ErrTransition
+	}
+	return q.claim(ctx, 0)
+}
+func (q *Queue) claim(ctx context.Context, epoch int64) (Claim, error) {
 	return transact(ctx, q, func(tx *sql.Tx) (Claim, error) {
+		if q.freeze {
+			if err := q.checkEpoch(ctx, tx, "", epoch); err != nil {
+				return Claim{}, err
+			}
+			if err := q.requireNoSlot(ctx, tx); err != nil {
+				return Claim{}, err
+			}
+		}
 		var running, exclusive int
 		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*),COUNT(*) FILTER (WHERE kind='rollback')
             FROM static_jobs WHERE status='running'`).Scan(&running, &exclusive); err != nil {
@@ -148,6 +182,14 @@ func (q *Queue) Claim(ctx context.Context) (Claim, error) {
 		}
 		if err != nil {
 			return Claim{}, err
+		}
+		if q.freeze {
+			if kind == Rollback {
+				return Claim{}, ErrTransition
+			}
+			if err := q.checkEpoch(ctx, tx, id, epoch); err != nil {
+				return Claim{}, err
+			}
 		}
 		j, err := q.change(ctx, tx, id, Pending, `status='running', started=max(?,created)`, q.now().UnixMicro())
 		if err != nil {
@@ -226,6 +268,11 @@ func (q *Queue) Finish(ctx context.Context, c Claim, outcome Status) (Job, error
 		j, err := q.get(ctx, tx, c.id)
 		if err != nil {
 			return Job{}, err
+		}
+		// Do not race a last-minute freeze with the coordinator's earlier
+		// observation. Only paired settlement can record a protected success.
+		if q.freeze && j.CancelRequested && !j.Activating {
+			outcome = Cancelled
 		}
 		if j.Status != Running || q.pair != nil && j.Activating || (outcome == Completed && !j.Activating) || (outcome == Cancelled && !j.CancelRequested) {
 			return Job{}, ErrTransition
