@@ -36,6 +36,9 @@ type PairIdentity struct {
 }
 
 func (q *Queue) format() string {
+	if q.timed() {
+		return "NJQ5"
+	}
 	if q.freeze {
 		return "NJQ4"
 	}
@@ -51,6 +54,9 @@ func (q *Queue) markerName() string {
 	return marker
 }
 func (q *Queue) formatVersion() uint32 {
+	if q.timed() {
+		return 5
+	}
 	if q.freeze {
 		return 4
 	}
@@ -67,6 +73,9 @@ func (q *Queue) schema() []string {
 	}
 	if q.freeze {
 		ddl = append(ddl, policyOnlyDDL, epochDDL)
+	}
+	if q.timed() {
+		ddl = append(ddl, timedDDL)
 	}
 	return ddl
 }
@@ -123,7 +132,9 @@ func (q *Queue) Pair() (PairIdentity, string) {
 }
 func (q *Queue) pairTag(label string) string {
 	profile := "noust/job-pair/v2"
-	if q.freeze {
+	if q.timed() {
+		profile = "noust/job-pair/v5"
+	} else if q.freeze {
 		profile = "noust/job-pair/v4"
 	}
 	return fmt.Sprintf("%x", sha256.Sum256([]byte(profile+"\x00"+q.binding+"\x00"+
@@ -231,7 +242,7 @@ func (q *Queue) beginPaired(ctx context.Context, c Claim, expect Request, pins S
 	if _, err := rand.Read(nonce[:]); err != nil {
 		return PairedAttempt{}, ErrStore
 	}
-	return transact(ctx, q, func(tx *sql.Tx) (PairedAttempt, error) {
+	return guardTransaction(ctx, q, func(tx *sql.Tx) (PairedAttempt, error) {
 		if q.freeze {
 			if err := q.checkEpoch(ctx, tx, c.id, epoch); err != nil {
 				return PairedAttempt{}, err
@@ -247,6 +258,13 @@ func (q *Queue) beginPaired(ctx context.Context, c Claim, expect Request, pins S
 		a := Attempt{Epoch: epoch, Nonce: hex.EncodeToString(nonce[:]), Started: j.StartedAt.UnixMicro(), Request: expect, Pins: pins}
 		if err := tx.QueryRowContext(ctx, "SELECT seq FROM static_jobs WHERE id=?", c.id).Scan(&a.Sequence); err != nil || !a.valid() {
 			return PairedAttempt{}, ErrTransition
+		}
+		// Check the latched request, never the caller's Claim.Job copy. This
+		// runs only for a new reservation, not for recovery or settlement.
+		if q.timed() {
+			if _, err := q.checkTimed(ctx, tx, j.CreatedAt.UnixMicro(), &j); err != nil {
+				return PairedAttempt{}, err
+			}
 		}
 		raw, _ := json.Marshal(a)
 		if _, err := tx.ExecContext(ctx, "INSERT INTO switch_attempt VALUES(1,?,'running')", string(raw)); err != nil {

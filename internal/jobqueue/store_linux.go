@@ -50,17 +50,19 @@ const (
 // Queue is one locked owner scope. Share the pointer across goroutines;
 // never copy it. Close it when the lab session ends.
 type Queue struct {
-	dir     *os.File
-	pool    *sql.DB
-	db      *sql.Conn
-	gate    chan struct{}
-	binding string
-	owner   Owner
-	limits  Limits
-	now     func() time.Time
-	pair    *PairIdentity
-	freeze  bool   // explicit NJQ4 profile; never inferred by opening another format
-	root    string // named path even when the directory was acquired via a held parent
+	dir          *os.File
+	pool         *sql.DB
+	db           *sql.Conn
+	gate         chan struct{}
+	binding      string
+	owner        Owner
+	limits       Limits
+	now          func() time.Time
+	pair         *PairIdentity
+	freeze       bool             // protected manual hold on NJQ4 and NJQ5 only
+	timedClock   func() time.Time // NJQ5 guard clock, never a settlement timestamp
+	recoveryOnly bool             // latched for the lifetime of an interrupted NJQ5 handle
+	root         string           // named path even when the directory was acquired via a held parent
 }
 
 func (q *Queue) connect(ctx context.Context, path string) error {
@@ -180,7 +182,7 @@ func transact[T any](ctx context.Context, q *Queue, fn func(*sql.Tx) (T, error))
 	return result, nil
 }
 
-func (q *Queue) initialize(ctx context.Context) error {
+func (q *Queue) initialize(ctx context.Context, timed *timedProfile) error {
 	tx, err := q.db.BeginTx(ctx, nil)
 	if err != nil {
 		return ErrStore
@@ -201,6 +203,11 @@ func (q *Queue) initialize(ctx context.Context) error {
 	}
 	if q.freeze {
 		if _, err := tx.ExecContext(ctx, "INSERT INTO protected_policy VALUES(1,1,0,'')"); err != nil {
+			return err
+		}
+	}
+	if timed != nil {
+		if err := q.seedTimed(ctx, tx, timed.seed); err != nil {
 			return err
 		}
 	}
@@ -254,6 +261,11 @@ func (q *Queue) verify(ctx context.Context, tx *sql.Tx) error {
 	if rows.Err() != nil || count > MaxRecords || queued > q.limits.QueueLimit ||
 		running > q.limits.MaxConcurrentBuilds || (exclusive && running > 1) {
 		return ErrLab
+	}
+	if q.timed() {
+		if _, err := q.readTimed(ctx, tx); err != nil {
+			return err
+		}
 	}
 	if q.freeze {
 		return q.verifyFreeze(ctx, tx)

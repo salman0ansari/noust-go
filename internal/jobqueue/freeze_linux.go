@@ -120,7 +120,7 @@ func (q *Queue) ChangeFreeze(ctx context.Context, change PolicyChange) (PolicyRe
 
 // beforeCommit is only used by offline, in-package rollback tests.
 func (q *Queue) changeFreeze(ctx context.Context, change PolicyChange, beforeCommit func()) (PolicyResult, error) {
-	if !q.freeze {
+	if !q.freeze || q.recoveryOnly {
 		return PolicyResult{}, ErrTransition
 	}
 	if !change.valid() {
@@ -176,10 +176,10 @@ func (q *Queue) changeFreeze(ctx context.Context, change PolicyChange, beforeCom
 // EnqueueReviewed is restricted to fresh synthetic deploy and update reviews.
 // Explicit rollback is not implemented on this profile, not subject to a hold.
 func (q *Queue) EnqueueReviewed(ctx context.Context, r Request, epoch int64) (Job, error) {
-	if !q.freeze || r.Type == Rollback {
+	if !q.freeze || q.timed() || r.Type == Rollback {
 		return Job{}, ErrTransition
 	}
-	return q.enqueue(ctx, r, epoch)
+	return q.enqueue(ctx, r, epoch, 0)
 }
 
 func (q *Queue) ClaimReviewed(ctx context.Context, epoch int64) (Claim, error) {

@@ -187,6 +187,10 @@ func open(ctx context.Context, root string, owner Owner, limits Limits, create b
 }
 
 func openProfile(ctx context.Context, root string, owner Owner, limits Limits, create bool, pair *PairIdentity, freeze bool) (*Queue, error) {
+	return openLedger(ctx, root, owner, limits, create, pair, freeze, nil)
+}
+
+func openLedger(ctx context.Context, root string, owner Owner, limits Limits, create bool, pair *PairIdentity, freeze bool, timed *timedProfile) (*Queue, error) {
 	if ctx == nil || freeze && pair == nil {
 		return nil, ErrInvalid
 	}
@@ -231,6 +235,9 @@ func openProfile(ctx context.Context, root string, owner Owner, limits Limits, c
 		return nil, ErrLab
 	}
 	q := &Queue{dir: dir, root: root, freeze: freeze, gate: make(chan struct{}, 1), owner: owner, limits: limits, now: time.Now, pair: pair}
+	if timed != nil {
+		q.timedClock = timed.clock
+	}
 	ready := false
 	defer func() {
 		if !ready {
@@ -260,7 +267,7 @@ func openProfile(ctx context.Context, root string, owner Owner, limits Limits, c
 		return nil, safe(ctx, err)
 	}
 	if create {
-		if err := q.initialize(ctx); err != nil {
+		if err := q.initialize(ctx, timed); err != nil {
 			return nil, safe(ctx, err)
 		}
 		if newFile(mark, 0400, q.binding) != nil || dir.Sync() != nil || parent != nil && parent.Sync() != nil {

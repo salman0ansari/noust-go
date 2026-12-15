@@ -87,13 +87,13 @@ func (q *Queue) Enqueue(ctx context.Context, r Request) (Job, error) {
 	if q.freeze {
 		return Job{}, ErrTransition
 	}
-	return q.enqueue(ctx, r, 0)
+	return q.enqueue(ctx, r, 0, 0)
 }
-func (q *Queue) enqueue(ctx context.Context, r Request, epoch int64) (Job, error) {
+func (q *Queue) enqueue(ctx context.Context, r Request, epoch, reviewedAt int64) (Job, error) {
 	if !r.valid() || q.pair != nil && r.Domain != q.pair.Domain {
 		return Job{}, ErrInvalid
 	}
-	return transact(ctx, q, func(tx *sql.Tx) (Job, error) {
+	return guardTransaction(ctx, q, func(tx *sql.Tx) (Job, error) {
 		if q.freeze {
 			if err := q.checkEpoch(ctx, tx, "", epoch); err != nil {
 				return Job{}, err
@@ -121,8 +121,21 @@ func (q *Queue) enqueue(ctx context.Context, r Request, epoch int64) (Job, error
 		if last >= MaxRecords || r.Type != Rollback && waiting >= q.limits.QueueLimit {
 			return Job{}, ErrFull
 		}
+		var created int64
+		if q.timed() {
+			if reviewedAt <= 0 {
+				return Job{}, ErrTransition
+			}
+			tick, err := q.checkTimed(ctx, tx, reviewedAt, nil)
+			if err != nil {
+				return Job{}, err
+			}
+			created = tick
+		} else {
+			created = q.now().UnixMicro()
+		}
 		_, err := tx.ExecContext(ctx, `INSERT INTO static_jobs(id,kind,domain,release_id,status,created)
-            VALUES(?,?,?,?,'pending',?)`, r.ID, r.Type, r.Domain, r.ReleaseID, q.now().UnixMicro())
+            VALUES(?,?,?,?,'pending',?)`, r.ID, r.Type, r.Domain, r.ReleaseID, created)
 		if err != nil {
 			return Job{}, err
 		}
@@ -154,7 +167,7 @@ func (q *Queue) Claim(ctx context.Context) (Claim, error) {
 	return q.claim(ctx, 0)
 }
 func (q *Queue) claim(ctx context.Context, epoch int64) (Claim, error) {
-	return transact(ctx, q, func(tx *sql.Tx) (Claim, error) {
+	return guardTransaction(ctx, q, func(tx *sql.Tx) (Claim, error) {
 		if q.freeze {
 			if err := q.checkEpoch(ctx, tx, "", epoch); err != nil {
 				return Claim{}, err
@@ -191,7 +204,21 @@ func (q *Queue) claim(ctx context.Context, epoch int64) (Claim, error) {
 				return Claim{}, err
 			}
 		}
-		j, err := q.change(ctx, tx, id, Pending, `status='running', started=max(?,created)`, q.now().UnixMicro())
+		var started int64
+		if q.timed() {
+			waiting, err := q.get(ctx, tx, id)
+			if err != nil {
+				return Claim{}, err
+			}
+			tick, err := q.checkTimed(ctx, tx, waiting.CreatedAt.UnixMicro(), &waiting)
+			if err != nil {
+				return Claim{}, err
+			}
+			started = tick
+		} else {
+			started = q.now().UnixMicro()
+		}
+		j, err := q.change(ctx, tx, id, Pending, `status='running', started=max(?,created)`, started)
 		if err != nil {
 			return Claim{}, err
 		}
@@ -215,6 +242,9 @@ func (q *Queue) change(ctx context.Context, tx *sql.Tx, id string, expected Stat
 // Cancel removes a waiting job immediately. A running build needs an
 // acknowledgement from its claimant. A running rollback cannot be stopped.
 func (q *Queue) Cancel(ctx context.Context, id string) (Job, error) {
+	if q != nil && q.recoveryOnly {
+		return Job{}, ErrTransition
+	}
 	if !idPattern.MatchString(id) {
 		return Job{}, ErrInvalid
 	}
