@@ -1,0 +1,706 @@
+[
+  {
+    "name": "no-config",
+    "config": {
+      "source": "none",
+      "base_directory": null,
+      "install": null,
+      "build": null,
+      "start": null,
+      "publish_directory": null,
+      "runtime": null,
+      "cache": null,
+      "timeout": null
+    },
+    "declared": [],
+    "install": null,
+    "build": null,
+    "start": null,
+    "output": "."
+  },
+  {
+    "name": "empty-repository",
+    "repo": "build: {}\n",
+    "config": {
+      "source": "none",
+      "base_directory": null,
+      "install": null,
+      "build": null,
+      "start": null,
+      "publish_directory": null,
+      "runtime": null,
+      "cache": null,
+      "timeout": null
+    },
+    "declared": [],
+    "install": null,
+    "build": null,
+    "start": null,
+    "output": "."
+  },
+  {
+    "name": "null-repository",
+    "repo": "build: null\n",
+    "dotted": true,
+    "config": {
+      "source": "none",
+      "base_directory": null,
+      "install": null,
+      "build": null,
+      "start": null,
+      "publish_directory": null,
+      "runtime": null,
+      "cache": null,
+      "timeout": null
+    },
+    "declared": [],
+    "install": null,
+    "build": null,
+    "start": null,
+    "output": "."
+  },
+  {
+    "name": "operator-empty-replaces-entirely",
+    "repo": "build: {base_directory: nested, build: compiler}\n",
+    "operator": "",
+    "config": {
+      "source": "operator",
+      "base_directory": null,
+      "install": null,
+      "build": null,
+      "start": null,
+      "publish_directory": null,
+      "runtime": null,
+      "cache": null,
+      "timeout": null
+    },
+    "declared": [],
+    "install": null,
+    "build": null,
+    "start": null,
+    "output": "."
+  },
+  {
+    "name": "operator-ignores-invalid-dual-names",
+    "repo": "build: [bad\n",
+    "dual": true,
+    "operator": "build: {cache: false}\n",
+    "config": {
+      "source": "operator",
+      "base_directory": null,
+      "install": null,
+      "build": null,
+      "start": null,
+      "publish_directory": null,
+      "runtime": null,
+      "cache": false,
+      "timeout": null
+    },
+    "declared": [
+      "cache"
+    ],
+    "install": null,
+    "build": null,
+    "start": null,
+    "output": "."
+  },
+  {
+    "name": "refuse-dual-repo-names",
+    "repo": "build: {}\n",
+    "dual": true,
+    "error": "noust.yaml"
+  },
+  {
+    "name": "whole-operator",
+    "repo": "build: {base_directory: nested, build: compiler, cache: true}\n",
+    "operator": "build: {timeout: 60}\n",
+    "config": {
+      "source": "operator",
+      "base_directory": null,
+      "install": null,
+      "build": null,
+      "start": null,
+      "publish_directory": null,
+      "runtime": null,
+      "cache": null,
+      "timeout": 60
+    },
+    "declared": [
+      "timeout"
+    ],
+    "install": null,
+    "build": null,
+    "start": null,
+    "output": "."
+  },
+  {
+    "name": "operator-directives-unsupported",
+    "operator": "hooks: {}\nbuild: {}\n",
+    "error": "hooks"
+  },
+  {
+    "name": "detached-argv",
+    "repo": "build:\n  install: [builder, '', 'two words', '$literal']\n  build: >-\n    compiler 'two words' \"quote\\\"inside\" literal\\ word '#literal'\n  runtime: ' NODEJS @ LTS '\n  cache: off\n  timeout: 86400\n",
+    "select": false,
+    "config": {
+      "source": "repo",
+      "base_directory": null,
+      "install": "builder '' 'two words' $literal",
+      "build": "compiler 'two words' 'quote\"inside' 'literal word' #literal",
+      "start": null,
+      "publish_directory": null,
+      "runtime": "node@lts",
+      "cache": false,
+      "timeout": 86400
+    },
+    "declared": [
+      "install",
+      "build",
+      "runtime",
+      "cache",
+      "timeout"
+    ],
+    "install": [
+      "builder",
+      "",
+      "two words",
+      "$literal"
+    ],
+    "build": [
+      "compiler",
+      "two words",
+      "quote\"inside",
+      "literal word",
+      "#literal"
+    ],
+    "start": null
+  },
+  {
+    "name": "joined-argv-apostrophe",
+    "repo": "build:\n  build: [\"render\", \"word's\", \"\\path\", '']\n",
+    "select": false,
+    "error": "noust.yaml"
+  },
+  {
+    "name": "publish-normalized",
+    "repo": "build: {base_directory: './apps//web/', publish_directory: './assets/output/'}\n",
+    "dirs": [
+      "apps/web"
+    ],
+    "indexes": [
+      "apps/web/public",
+      "apps/web/assets/output"
+    ],
+    "config": {
+      "source": "repo",
+      "base_directory": "apps/web",
+      "install": null,
+      "build": null,
+      "start": null,
+      "publish_directory": "assets/output",
+      "runtime": null,
+      "cache": null,
+      "timeout": null
+    },
+    "declared": [
+      "base_directory",
+      "publish_directory"
+    ],
+    "install": null,
+    "build": null,
+    "start": null,
+    "output": "apps/web/assets/output"
+  },
+  {
+    "name": "root-alias",
+    "repo": "build: {base_directory: './', publish_directory: ' . '}\n",
+    "indexes": [
+      "public",
+      "dist",
+      "build",
+      "www",
+      "html",
+      "."
+    ],
+    "config": {
+      "source": "none",
+      "base_directory": null,
+      "install": null,
+      "build": null,
+      "start": null,
+      "publish_directory": null,
+      "runtime": null,
+      "cache": null,
+      "timeout": null
+    },
+    "declared": [],
+    "install": null,
+    "build": null,
+    "start": null,
+    "output": "public"
+  },
+  {
+    "name": "dist-over-root",
+    "repo": "build: {}\n",
+    "indexes": [
+      "dist",
+      "."
+    ],
+    "config": {
+      "source": "none",
+      "base_directory": null,
+      "install": null,
+      "build": null,
+      "start": null,
+      "publish_directory": null,
+      "runtime": null,
+      "cache": null,
+      "timeout": null
+    },
+    "declared": [],
+    "install": null,
+    "build": null,
+    "start": null,
+    "output": "dist"
+  },
+  {
+    "name": "default-www",
+    "indexes": [
+      "html",
+      "www"
+    ],
+    "config": {
+      "source": "none",
+      "base_directory": null,
+      "install": null,
+      "build": null,
+      "start": null,
+      "publish_directory": null,
+      "runtime": null,
+      "cache": null,
+      "timeout": null
+    },
+    "declared": [],
+    "install": null,
+    "build": null,
+    "start": null,
+    "output": "www"
+  },
+  {
+    "name": "base-first",
+    "repo": "build: {base_directory: apps/web}\n",
+    "indexes": [
+      "public",
+      "apps/web/dist"
+    ],
+    "config": {
+      "source": "repo",
+      "base_directory": "apps/web",
+      "install": null,
+      "build": null,
+      "start": null,
+      "publish_directory": null,
+      "runtime": null,
+      "cache": null,
+      "timeout": null
+    },
+    "declared": [
+      "base_directory"
+    ],
+    "install": null,
+    "build": null,
+    "start": null,
+    "output": "apps/web/dist"
+  },
+  {
+    "name": "explicit-not-overrideable",
+    "repo": "build: {publish_directory: dist}\n",
+    "dirs": [
+      "dist"
+    ],
+    "indexes": [
+      "public"
+    ],
+    "config": {
+      "source": "repo",
+      "base_directory": null,
+      "install": null,
+      "build": null,
+      "start": null,
+      "publish_directory": "dist",
+      "runtime": null,
+      "cache": null,
+      "timeout": null
+    },
+    "declared": [
+      "publish_directory"
+    ],
+    "install": null,
+    "build": null,
+    "start": null,
+    "output": "no-index"
+  },
+  {
+    "name": "no-index",
+    "indexes": [],
+    "config": {
+      "source": "none",
+      "base_directory": null,
+      "install": null,
+      "build": null,
+      "start": null,
+      "publish_directory": null,
+      "runtime": null,
+      "cache": null,
+      "timeout": null
+    },
+    "declared": [],
+    "install": null,
+    "build": null,
+    "start": null,
+    "output": "no-index"
+  },
+  {
+    "name": "choose-build-directory",
+    "indexes": [
+      "build",
+      "www"
+    ],
+    "config": {
+      "source": "none",
+      "base_directory": null,
+      "install": null,
+      "build": null,
+      "start": null,
+      "publish_directory": null,
+      "runtime": null,
+      "cache": null,
+      "timeout": null
+    },
+    "declared": [],
+    "install": null,
+    "build": null,
+    "start": null,
+    "output": "build"
+  },
+  {
+    "name": "choose-html-directory",
+    "indexes": [
+      "html",
+      "."
+    ],
+    "config": {
+      "source": "none",
+      "base_directory": null,
+      "install": null,
+      "build": null,
+      "start": null,
+      "publish_directory": null,
+      "runtime": null,
+      "cache": null,
+      "timeout": null
+    },
+    "declared": [],
+    "install": null,
+    "build": null,
+    "start": null,
+    "output": "html"
+  },
+  {
+    "name": "missing-base",
+    "repo": "build: {base_directory: apps/web}\n",
+    "indexes": [
+      "public"
+    ],
+    "config": {
+      "source": "repo",
+      "base_directory": "apps/web",
+      "install": null,
+      "build": null,
+      "start": null,
+      "publish_directory": null,
+      "runtime": null,
+      "cache": null,
+      "timeout": null
+    },
+    "declared": [
+      "base_directory"
+    ],
+    "install": null,
+    "build": null,
+    "start": null,
+    "static_error": "build.base_directory"
+  },
+  {
+    "name": "base-link",
+    "repo": "build: {base_directory: loop/web}\n",
+    "symlink": "loop",
+    "indexes": [
+      "."
+    ],
+    "config": {
+      "source": "repo",
+      "base_directory": "loop/web",
+      "install": null,
+      "build": null,
+      "start": null,
+      "publish_directory": null,
+      "runtime": null,
+      "cache": null,
+      "timeout": null
+    },
+    "declared": [
+      "base_directory"
+    ],
+    "install": null,
+    "build": null,
+    "start": null,
+    "static_error": "build.base_directory"
+  },
+  {
+    "name": "publish-link",
+    "repo": "build: {publish_directory: loop}\n",
+    "symlink": "loop",
+    "config": {
+      "source": "repo",
+      "base_directory": null,
+      "install": null,
+      "build": null,
+      "start": null,
+      "publish_directory": "loop",
+      "runtime": null,
+      "cache": null,
+      "timeout": null
+    },
+    "declared": [
+      "publish_directory"
+    ],
+    "install": null,
+    "build": null,
+    "start": null,
+    "static_error": "build.publish_directory"
+  },
+  {
+    "name": "unknown-key",
+    "operator": "build: {unknown: 1}\n",
+    "select": false,
+    "error": "build.unknown"
+  },
+  {
+    "name": "wrong-map",
+    "operator": "build: [nope]\n",
+    "select": false,
+    "error": "build"
+  },
+  {
+    "name": "base-climb",
+    "operator": "build: {base_directory: app/../private}\n",
+    "select": false,
+    "error": "build.base_directory"
+  },
+  {
+    "name": "base-abs",
+    "operator": "build: {base_directory: /tmp}\n",
+    "select": false,
+    "error": "build.base_directory"
+  },
+  {
+    "name": "base-space",
+    "operator": "build: {base_directory: 'a b'}\n",
+    "select": false,
+    "error": "build.base_directory"
+  },
+  {
+    "name": "base-backslash",
+    "operator": "build: {base_directory: 'a\\b'}\n",
+    "select": false,
+    "error": "build.base_directory"
+  },
+  {
+    "name": "base-not-string",
+    "operator": "build: {base_directory: 42}\n",
+    "select": false,
+    "error": "build.base_directory"
+  },
+  {
+    "name": "override-tilde",
+    "operator": "build: {publish_directory: '~/x'}\n",
+    "select": false,
+    "error": "build.publish_directory"
+  },
+  {
+    "name": "static-start",
+    "operator": "build: {start: 'script --flag', publish_directory: dist}\n",
+    "select": false,
+    "config": {
+      "source": "operator",
+      "base_directory": null,
+      "install": null,
+      "build": null,
+      "start": "script --flag",
+      "publish_directory": "dist",
+      "runtime": null,
+      "cache": null,
+      "timeout": null
+    },
+    "declared": [
+      "start",
+      "publish_directory"
+    ],
+    "install": null,
+    "build": null,
+    "start": [
+      "script",
+      "--flag"
+    ],
+    "static_error": "build.start"
+  },
+  {
+    "name": "wrong-runtime-for-static",
+    "operator": "build: {runtime: php@8.3}\n",
+    "select": false,
+    "config": {
+      "source": "operator",
+      "base_directory": null,
+      "install": null,
+      "build": null,
+      "start": null,
+      "publish_directory": null,
+      "runtime": "php@8.3",
+      "cache": null,
+      "timeout": null
+    },
+    "declared": [
+      "runtime"
+    ],
+    "install": null,
+    "build": null,
+    "start": null,
+    "static_error": "build.runtime"
+  },
+  {
+    "name": "invalid-runtime",
+    "operator": "build: {runtime: node@>=18}\n",
+    "select": false,
+    "error": "build.runtime"
+  },
+  {
+    "name": "empty-program",
+    "operator": "build: {build: ['', 'arg']}\n",
+    "select": false,
+    "error": "build.build"
+  },
+  {
+    "name": "unterminated-quote",
+    "operator": "build: {build: \"render 'incomplete\"}\n",
+    "select": false,
+    "error": "build.build"
+  },
+  {
+    "name": "climb-program",
+    "operator": "build: {build: 'bin/../render'}\n",
+    "select": false,
+    "error": "build.build"
+  },
+  {
+    "name": "argv-nonstring",
+    "operator": "build: {build: [render, 12]}\n",
+    "select": false,
+    "error": "build.build"
+  },
+  {
+    "name": "yaml-unclosed",
+    "operator": "build: [\n",
+    "select": false,
+    "error": "build"
+  },
+  {
+    "name": "cache-quoted",
+    "operator": "build: {cache: 'off'}\n",
+    "select": false,
+    "error": "build.cache"
+  },
+  {
+    "name": "cache-number",
+    "operator": "build: {cache: 1}\n",
+    "select": false,
+    "error": "build.cache"
+  },
+  {
+    "name": "timeout-bool",
+    "operator": "build: {timeout: true}\n",
+    "select": false,
+    "error": "build.timeout"
+  },
+  {
+    "name": "timeout-too-low",
+    "operator": "build: {timeout: 59}\n",
+    "select": false,
+    "error": "build.timeout"
+  },
+  {
+    "name": "timeout-too-high",
+    "operator": "build: {timeout: 86401}\n",
+    "select": false,
+    "error": "build.timeout"
+  },
+  {
+    "name": "timeout-too-fractional",
+    "operator": "build: {timeout: 60.0}\n",
+    "select": false,
+    "error": "build.timeout"
+  },
+  {
+    "name": "python-pin",
+    "operator": "build: {runtime: 'Python @ 3.12.1', timeout: 60, cache: YES}\n",
+    "select": false,
+    "config": {
+      "source": "operator",
+      "base_directory": null,
+      "install": null,
+      "build": null,
+      "start": null,
+      "publish_directory": null,
+      "runtime": "python@3.12.1",
+      "cache": true,
+      "timeout": 60
+    },
+    "declared": [
+      "runtime",
+      "cache",
+      "timeout"
+    ],
+    "install": null,
+    "build": null,
+    "start": null
+  },
+  {
+    "name": "escape-double",
+    "operator": "build:\n  build: 'render \"a\\$b\" \"a\\\\b\" \"b\\\"c\" \\| #literal'\n",
+    "select": false,
+    "config": {
+      "source": "operator",
+      "base_directory": null,
+      "install": null,
+      "build": "render 'a\\$b' 'a\\b' 'b\"c' | #literal",
+      "start": null,
+      "publish_directory": null,
+      "runtime": null,
+      "cache": null,
+      "timeout": null
+    },
+    "declared": [
+      "build"
+    ],
+    "install": null,
+    "build": [
+      "render",
+      "a\\$b",
+      "a\\b",
+      "b\"c",
+      "|",
+      "#literal"
+    ],
+    "start": null
+  }
+]
