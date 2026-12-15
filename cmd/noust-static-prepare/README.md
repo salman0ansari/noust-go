@@ -94,6 +94,87 @@ whole-block precedence, and directory/health decisions. The reference
 oracle invokes named Python definitions in private short-lived fixtures;
 it uses local PyYAML only in tests. See the internal package's README for
 regeneration. Runtime selection/installation, sandboxed package builds,
-dependency reuse, Git fetch/export, live artifact publication, tenant
+actual dependency-cache reuse, Git fetch/export, live artifact publication, tenant
 authorization, deployment, migrations and rollback still need separately
 verified Go implementations. The sample is not a complete Go backend.
+
+## Inspect incremental reuse and stage a verified copy
+
+This second workflow is intentionally a synthetic, disconnected build
+profile. Use one owned `0700` temporary parent, a new
+`noust-static-reuse-NAME` directory, and separate artifact and stage roots.
+The reuse fixture contains `candidate/`, optional `active/` and a
+`runtime.json` of explicit **fixture observations** (not host measurements).
+The package lockfiles and dependency directory markers in both trees are
+relative to the same effective build base. For example, after building the
+Go command offline:
+
+```sh
+lab=$(mktemp -d /tmp/noust-reuse-demo.XXXXXXXX)
+r=$lab/noust-static-reuse-demo
+a=$lab/noust-static-artifact-demo
+s=$lab/noust-static-stage-demo
+mkdir -m 700 "$r" "$r/candidate"
+cp -R cmd/noust-static-prepare/testdata/repo/. "$r/candidate/"
+cat > "$r/candidate/noust.yaml" <<'YAML'
+build:
+  base_directory: apps/web
+  publish_directory: dist
+  cache: true
+YAML
+mkdir -p -m 700 "$r/active/apps/web/node_modules"
+chmod 700 "$r/active"
+printf 'synthetic lockfile\n' > "$r/candidate/apps/web/pnpm-lock.yaml"
+cp "$r/candidate/apps/web/pnpm-lock.yaml" "$r/active/apps/web/pnpm-lock.yaml"
+(umask 077; printf '{"node":"v22.7.0","pnpm":"9.9.1"}\n' > "$r/runtime.json")
+cp "$r/runtime.json" "$r/active/apps/web/node_modules/.noust-runtime.json"
+
+noust-static-prepare plan --root "$r/candidate"
+# Review that plan and set BUILD to its review_sha256, then:
+noust-static-prepare prepare --root "$r/candidate" --expect "$BUILD" --output "$a"
+noust-static-prepare reuse-plan --root "$r" --bundle "$a" --build-expect "$BUILD"
+# Only a stageable result is usable. Set REUSE to its separate reuse_review_sha256.
+noust-static-prepare reuse-stage --root "$r" --bundle "$a" --build-expect "$BUILD" --expect "$REUSE" --output "$s"
+noust-static-prepare verify-stage --root "$s" --expect "$REUSE"
+```
+
+`reuse-plan` without a bundle can identify the evidence or a rebuild but
+cannot stage. `--no-cache` or an effective `build.cache: false` forces a
+clean result before reading the old tree. No source tree or cache is
+cleared. Input changes that leave the dependency decision eligible still
+invalidate the old exact review when their bound evidence changes. A new
+build/installation/runtime request, an unsafe dependency input, or an
+unverified old bundle cannot silently fall back to old output.
+
+Dependency eligibility is **not** authorization to copy dependencies or a
+claim they made those output bytes. The Go stage only copies the publicly
+selected subset of the independently compared prepared static bundle,
+under a different, inaccessible-to-legacy release profile. It excludes
+candidate-root output and recognized install/build manifests. It never sets
+`current`, publishes a served receipt, or schedules an activation. The
+private canonical handoff receipt is written last and binds the separate
+reuse review, build review, artifact tree/index, and fresh root. An I/O
+failure can leave an incomplete unserved root; it is not adopted, selected,
+or automatically retried. Readback can verify without the original source,
+depends on private local ownership, and does not certify a Git commit or
+an untrusted producer.
+
+## Remaining work before a like-for-like benchmark
+
+An installed native build still needs exact Git/submodule/LFS and archive
+source export, trusted runtime discovery and pinned identity, isolated
+install/build/hooks with secret/env isolation and cancellation, full
+dependency ownership/integrity and cache lifecycle (including clean
+invalidation), durable runtime provenance, service/health gates and
+selection/recovery. None of those are claimed here. A plan/refusal
+fixture only tests the narrow decision and ready static bytes.
+
+Only compare CPU and memory after equivalent Python and Go lifecycle
+behavior is proven with the same fixtures, auth and job semantics. Run
+paired repetitions on the same machine with the same CPU quota, dependency
+and cache state, source, concurrency, health gates and latency accounting.
+Measure idle, cold install, warm reuse, build, failure/recovery and ready
+under equal traffic separately; include child processes and resource
+limits (peak and steady process cgroup RSS/memory, total CPU time and
+latency distribution, throughput and errors). The earlier snapshot-viewer
+benchmark cannot establish the savings of a full replacement.

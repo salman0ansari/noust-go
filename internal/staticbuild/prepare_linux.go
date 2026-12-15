@@ -39,9 +39,17 @@ func inspect(ctx context.Context, source string, operator []byte) (Plan, capture
 		return Plan{}, capture{}, err
 	}
 	defer root.Close()
-	doc, raw, err := effectiveDocument(root, operator)
+	cfg, doc, raw, err := buildInputs(root, operator)
 	if err != nil {
 		return Plan{}, capture{}, err
+	}
+	return inspectProject(ctx, root, cfg, doc, raw)
+}
+
+func buildInputs(root *os.File, operator []byte) (Config, string, []byte, error) {
+	doc, raw, err := effectiveDocument(root, operator)
+	if err != nil {
+		return Config{}, "", nil, err
 	}
 	var cfg Config
 	if operator != nil {
@@ -49,17 +57,24 @@ func inspect(ctx context.Context, source string, operator []byte) (Plan, capture
 	} else {
 		cfg, err = Resolve(raw, nil)
 	}
-	if err != nil {
-		return Plan{}, capture{}, err
+	if err == nil {
+		err = cfg.ValidateStatic()
 	}
-	if err := cfg.ValidateStatic(); err != nil {
-		return Plan{}, capture{}, err
-	}
+	return cfg, doc, raw, err
+}
+
+func inspectProject(ctx context.Context, root *os.File, cfg Config, doc string, raw []byte) (Plan, capture, error) {
 	proj, err := dirWithin(root, cfg.Base)
 	if err != nil {
 		return Plan{}, capture{}, invalid("build.base_directory")
 	}
 	defer proj.Close()
+	return inspectAt(ctx, proj, cfg, doc, raw)
+}
+
+// inspectAt uses the already-held project when dependency evidence and the
+// output need to be observed without reopening a relative base by name.
+func inspectAt(ctx context.Context, proj *os.File, cfg Config, doc string, raw []byte) (Plan, capture, error) {
 	normal, _ := json.Marshal(cfg)
 	p := Plan{
 		Schema: Version, Source: cfg.Source, BuildSHA256: digest(normal), Document: doc,
@@ -243,43 +258,53 @@ func Prepare(ctx context.Context, source string, operator []byte, expected, targ
 // both fingerprints from the bounded, private artifact. A provided hash
 // is a comparison value, not signing, deployment approval or authority.
 func Verify(ctx context.Context, target, expected string) (Plan, error) {
+	p, payload, err := openVerified(ctx, target, expected)
+	if payload != nil {
+		payload.Close()
+	}
+	return p, err
+}
+
+// openVerified returns the exact opened payload on success. Staging uses
+// this descriptor and independently checks its copy against the same pins.
+func openVerified(ctx context.Context, target, expected string) (Plan, *os.File, error) {
 	if ctx == nil || !ValidDigest(expected) || !outputPath(target) {
-		return Plan{}, ErrReview
+		return Plan{}, nil, ErrReview
 	}
 	if err := ctx.Err(); err != nil {
-		return Plan{}, err
+		return Plan{}, nil, err
 	}
 	root, err := rootDirectory(target)
 	if err != nil {
-		return Plan{}, ErrRoot
+		return Plan{}, nil, ErrRoot
 	}
 	defer root.Close()
 	ls, err := names(root, 2)
 	if err != nil || len(ls) != 2 {
-		return Plan{}, ErrReview
+		return Plan{}, nil, ErrReview
 	}
 	raw, err := readBound(root, provenance, 16<<10, true)
 	if err != nil {
-		return Plan{}, ErrReview
+		return Plan{}, nil, ErrReview
 	}
 	var p Plan
 	if json.Unmarshal(raw, &p) != nil || !readyPlan(p) || p.ReviewSHA256 != expected || planDigest(p) != expected {
-		return Plan{}, ErrReview
+		return Plan{}, nil, ErrReview
 	}
 	encoded, _ := json.Marshal(p)
 	if !bytes.Equal(append(encoded, '\n'), raw) {
-		return Plan{}, ErrReview
+		return Plan{}, nil, ErrReview
 	}
 	d, err := leaf(root, "payload", true, true)
 	if err != nil {
-		return Plan{}, ErrReview
+		return Plan{}, nil, ErrReview
 	}
-	defer d.Close()
 	sample, err := take(ctx, d, false)
 	if err != nil || sample.artifact != *p.Artifact {
-		return Plan{}, ErrReview
+		d.Close()
+		return Plan{}, nil, ErrReview
 	}
-	return p, nil
+	return p, d, nil
 }
 
 // The receipt's shapes are checked as well as its exact approved digest.

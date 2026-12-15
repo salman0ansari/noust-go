@@ -90,17 +90,24 @@ func checkSource(root string) (*os.File, error) {
 	if err != nil {
 		return nil, ErrRoot
 	}
+	if !unmanaged(d) {
+		d.Close()
+		return nil, ErrRoot
+	}
+	return d, nil
+}
+
+func unmanaged(d *os.File) bool {
 	for _, reserved := range []string{
 		".git", ".noust-deploy-fixture-v1", ".noust-go-static-v1", ".noust-go-static-pair-v2",
 		".noust-static-job-lab-v1", ".noust-static-job-lab-v2", ".noust-snapshot-v1", ".noust-upgrade-copy-v1",
 		".noust-go-install-v1",
 	} {
-		if _, err := os.Lstat(child(d, reserved)); err == nil || !errors.Is(err, os.ErrNotExist) {
-			d.Close()
-			return nil, ErrRoot
+		if _, err := os.Lstat(child(d, reserved)); !errors.Is(err, os.ErrNotExist) {
+			return false
 		}
 	}
-	return d, nil
+	return true
 }
 
 func descend(root *os.File, rel string) (*os.File, error) {
