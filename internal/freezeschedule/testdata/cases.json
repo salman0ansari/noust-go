@@ -1,0 +1,834 @@
+[
+  {
+    "name": "empty",
+    "now": "2026-12-15T12:00:00+00:00",
+    "domain": "a.example",
+    "rows": [],
+    "states": [],
+    "visible_ids": [],
+    "all_ids": [],
+    "active_id": null
+  },
+  {
+    "name": "one-microsecond-before-start",
+    "now": "2026-12-15T11:59:59.999999+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 3,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T12:00:00+00:00",
+        "ends_at": "2026-12-15T13:00:00+00:00",
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "scheduled"
+    ],
+    "visible_ids": [
+      3
+    ],
+    "all_ids": [
+      3
+    ],
+    "active_id": null
+  },
+  {
+    "name": "start-inclusive",
+    "now": "2026-12-15T12:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 3,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T12:00:00+00:00",
+        "ends_at": "2026-12-15T13:00:00+00:00",
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "active"
+    ],
+    "visible_ids": [
+      3
+    ],
+    "all_ids": [
+      3
+    ],
+    "active_id": 3
+  },
+  {
+    "name": "one-microsecond-before-end",
+    "now": "2026-12-15T12:59:59.999999+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 3,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T12:00:00+00:00",
+        "ends_at": "2026-12-15T13:00:00+00:00",
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "active"
+    ],
+    "visible_ids": [
+      3
+    ],
+    "all_ids": [
+      3
+    ],
+    "active_id": 3
+  },
+  {
+    "name": "end-exclusive",
+    "now": "2026-12-15T13:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 3,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T12:00:00+00:00",
+        "ends_at": "2026-12-15T13:00:00+00:00",
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "ended"
+    ],
+    "visible_ids": [],
+    "all_ids": [
+      3
+    ],
+    "active_id": null
+  },
+  {
+    "name": "indefinite-server",
+    "now": "2026-12-15T14:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 11,
+        "domain": null,
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": null,
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "active"
+    ],
+    "visible_ids": [
+      11
+    ],
+    "all_ids": [
+      11
+    ],
+    "active_id": 11
+  },
+  {
+    "name": "finite-server-outlasts-app",
+    "now": "2026-12-15T12:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 9,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T13:00:00+00:00",
+        "lifted_at": null
+      },
+      {
+        "id": 2,
+        "domain": null,
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T14:00:00+00:00",
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "active",
+      "active"
+    ],
+    "visible_ids": [
+      9,
+      2
+    ],
+    "all_ids": [
+      9,
+      2
+    ],
+    "active_id": 2
+  },
+  {
+    "name": "finite-app-outlasts-server",
+    "now": "2026-12-15T12:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T14:00:00+00:00",
+        "lifted_at": null
+      },
+      {
+        "id": 8,
+        "domain": null,
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T13:00:00+00:00",
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "active",
+      "active"
+    ],
+    "visible_ids": [
+      8,
+      1
+    ],
+    "all_ids": [
+      8,
+      1
+    ],
+    "active_id": 1
+  },
+  {
+    "name": "server-no-end-outlasts-app",
+    "now": "2026-12-15T12:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 12,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T13:00:00+00:00",
+        "lifted_at": null
+      },
+      {
+        "id": 3,
+        "domain": null,
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": null,
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "active",
+      "active"
+    ],
+    "visible_ids": [
+      12,
+      3
+    ],
+    "all_ids": [
+      12,
+      3
+    ],
+    "active_id": 3
+  },
+  {
+    "name": "finite-tie-prefers-app",
+    "now": "2026-12-15T12:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 80,
+        "domain": null,
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T13:00:00+00:00",
+        "lifted_at": null
+      },
+      {
+        "id": 1,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T13:00:00+00:00",
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "active",
+      "active"
+    ],
+    "visible_ids": [
+      80,
+      1
+    ],
+    "all_ids": [
+      80,
+      1
+    ],
+    "active_id": 1
+  },
+  {
+    "name": "indefinite-tie-prefers-app",
+    "now": "2026-12-15T12:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 2,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": null,
+        "lifted_at": null
+      },
+      {
+        "id": 9,
+        "domain": null,
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": null,
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "active",
+      "active"
+    ],
+    "visible_ids": [
+      9,
+      2
+    ],
+    "all_ids": [
+      9,
+      2
+    ],
+    "active_id": 2
+  },
+  {
+    "name": "server-tie-prefers-highest-id",
+    "now": "2026-12-15T12:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 2,
+        "domain": null,
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": null,
+        "lifted_at": null
+      },
+      {
+        "id": 11,
+        "domain": null,
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": null,
+        "lifted_at": null
+      },
+      {
+        "id": 3,
+        "domain": null,
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": null,
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "active",
+      "active",
+      "active"
+    ],
+    "visible_ids": [
+      11,
+      3,
+      2
+    ],
+    "all_ids": [
+      11,
+      3,
+      2
+    ],
+    "active_id": 11
+  },
+  {
+    "name": "app-tie-prefers-highest-id",
+    "now": "2026-12-15T12:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 5,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T13:00:00+00:00",
+        "lifted_at": null
+      },
+      {
+        "id": 23,
+        "domain": null,
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T13:00:00+00:00",
+        "lifted_at": null
+      },
+      {
+        "id": 4,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T13:00:00+00:00",
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "active",
+      "active",
+      "active"
+    ],
+    "visible_ids": [
+      23,
+      5,
+      4
+    ],
+    "all_ids": [
+      23,
+      5,
+      4
+    ],
+    "active_id": 5
+  },
+  {
+    "name": "other-app-is-still-visible",
+    "now": "2026-12-15T12:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 11,
+        "domain": "b.example",
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": null,
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "active"
+    ],
+    "visible_ids": [
+      11
+    ],
+    "all_ids": [
+      11
+    ],
+    "active_id": null
+  },
+  {
+    "name": "scope-is-exact",
+    "now": "2026-12-15T12:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 12,
+        "domain": "A.EXAMPLE",
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": null,
+        "lifted_at": null
+      },
+      {
+        "id": 2,
+        "domain": null,
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T13:00:00+00:00",
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "active",
+      "active"
+    ],
+    "visible_ids": [
+      12,
+      2
+    ],
+    "all_ids": [
+      12,
+      2
+    ],
+    "active_id": 2
+  },
+  {
+    "name": "lifted-before-scheduled",
+    "now": "2026-12-15T12:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 4,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T13:00:00+00:00",
+        "ends_at": null,
+        "lifted_at": "2026-12-15T11:00:00+00:00"
+      }
+    ],
+    "states": [
+      "lifted"
+    ],
+    "visible_ids": [],
+    "all_ids": [
+      4
+    ],
+    "active_id": null
+  },
+  {
+    "name": "lifted-before-ended",
+    "now": "2026-12-15T13:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 3,
+        "domain": null,
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T12:00:00+00:00",
+        "lifted_at": "2026-12-15T11:00:00+00:00"
+      }
+    ],
+    "states": [
+      "lifted"
+    ],
+    "visible_ids": [],
+    "all_ids": [
+      3
+    ],
+    "active_id": null
+  },
+  {
+    "name": "future-lift-still-wins",
+    "now": "2026-12-15T12:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 8,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": null,
+        "lifted_at": "2026-12-15T13:00:00+00:00"
+      },
+      {
+        "id": 3,
+        "domain": null,
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T14:00:00+00:00",
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "lifted",
+      "active"
+    ],
+    "visible_ids": [
+      3
+    ],
+    "all_ids": [
+      8,
+      3
+    ],
+    "active_id": 3
+  },
+  {
+    "name": "mixed-history",
+    "now": "2026-12-15T12:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 12,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T14:00:00+00:00",
+        "ends_at": null,
+        "lifted_at": null
+      },
+      {
+        "id": 1,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T12:00:00+00:00",
+        "lifted_at": null
+      },
+      {
+        "id": 5,
+        "domain": "b.example",
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": null,
+        "lifted_at": null
+      },
+      {
+        "id": 10,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": null,
+        "lifted_at": "2026-12-15T12:00:00+00:00"
+      },
+      {
+        "id": 4,
+        "domain": null,
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T13:00:00+00:00",
+        "lifted_at": null
+      },
+      {
+        "id": 6,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T13:00:00+00:00",
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "scheduled",
+      "ended",
+      "active",
+      "lifted",
+      "active",
+      "active"
+    ],
+    "visible_ids": [
+      12,
+      6,
+      5,
+      4
+    ],
+    "all_ids": [
+      12,
+      10,
+      6,
+      5,
+      4,
+      1
+    ],
+    "active_id": 6
+  },
+  {
+    "name": "clock-and-start-same-instant",
+    "now": "2026-12-15T04:00:00-08:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T17:30:00+05:30",
+        "ends_at": "2026-12-15T13:00:00+00:00",
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "active"
+    ],
+    "visible_ids": [
+      1
+    ],
+    "all_ids": [
+      1
+    ],
+    "active_id": 1
+  },
+  {
+    "name": "equivalent-end-offsets",
+    "now": "2026-12-15T12:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 60,
+        "domain": null,
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T13:00:00+00:00",
+        "lifted_at": null
+      },
+      {
+        "id": 2,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T05:00:00-08:00",
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "active",
+      "active"
+    ],
+    "visible_ids": [
+      60,
+      2
+    ],
+    "all_ids": [
+      60,
+      2
+    ],
+    "active_id": 2
+  },
+  {
+    "name": "end-order-is-not-lexical",
+    "now": "2026-12-15T12:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 5,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T18:30:00+05:30",
+        "lifted_at": null
+      },
+      {
+        "id": 1,
+        "domain": null,
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T06:00:00-08:00",
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "active",
+      "active"
+    ],
+    "visible_ids": [
+      5,
+      1
+    ],
+    "all_ids": [
+      5,
+      1
+    ],
+    "active_id": 1
+  },
+  {
+    "name": "subsecond-end-difference",
+    "now": "2026-12-15T12:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 30,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T13:00:00+00:00",
+        "lifted_at": null
+      },
+      {
+        "id": 2,
+        "domain": null,
+        "starts_at": "2026-12-15T11:00:00+00:00",
+        "ends_at": "2026-12-15T13:00:00.000001+00:00",
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "active",
+      "active"
+    ],
+    "visible_ids": [
+      30,
+      2
+    ],
+    "all_ids": [
+      30,
+      2
+    ],
+    "active_id": 2
+  },
+  {
+    "name": "equal-bounds-before",
+    "now": "2026-12-15T11:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 18,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T12:00:00+00:00",
+        "ends_at": "2026-12-15T12:00:00+00:00",
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "scheduled"
+    ],
+    "visible_ids": [
+      18
+    ],
+    "all_ids": [
+      18
+    ],
+    "active_id": null
+  },
+  {
+    "name": "equal-bounds-at",
+    "now": "2026-12-15T12:00:00+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 18,
+        "domain": "a.example",
+        "starts_at": "2026-12-15T12:00:00+00:00",
+        "ends_at": "2026-12-15T12:00:00+00:00",
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "ended"
+    ],
+    "visible_ids": [],
+    "all_ids": [
+      18
+    ],
+    "active_id": null
+  },
+  {
+    "name": "max-finite-ties-indefinite",
+    "now": "9999-12-31T23:59:59+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 8,
+        "domain": null,
+        "starts_at": "9999-12-31T23:59:59+00:00",
+        "ends_at": null,
+        "lifted_at": null
+      },
+      {
+        "id": 2,
+        "domain": "a.example",
+        "starts_at": "9999-12-31T23:59:59+00:00",
+        "ends_at": "9999-12-31T23:59:59.999999+00:00",
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "active",
+      "active"
+    ],
+    "visible_ids": [
+      8,
+      2
+    ],
+    "all_ids": [
+      8,
+      2
+    ],
+    "active_id": 2
+  },
+  {
+    "name": "max-end-exclusive-indefinite-remains",
+    "now": "9999-12-31T23:59:59.999999+00:00",
+    "domain": "a.example",
+    "rows": [
+      {
+        "id": 8,
+        "domain": null,
+        "starts_at": "9999-12-31T23:59:59+00:00",
+        "ends_at": null,
+        "lifted_at": null
+      },
+      {
+        "id": 2,
+        "domain": "a.example",
+        "starts_at": "9999-12-31T23:59:59+00:00",
+        "ends_at": "9999-12-31T23:59:59.999999+00:00",
+        "lifted_at": null
+      }
+    ],
+    "states": [
+      "active",
+      "ended"
+    ],
+    "visible_ids": [
+      8
+    ],
+    "all_ids": [
+      8,
+      2
+    ],
+    "active_id": 8
+  }
+]

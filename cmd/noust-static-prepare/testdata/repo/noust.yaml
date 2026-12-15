@@ -1,0 +1,5 @@
+build:
+  base_directory: ./apps//web/
+  publish_directory: ./dist
+  cache: false
+  timeout: 60

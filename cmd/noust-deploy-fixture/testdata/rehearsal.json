@@ -1,0 +1,20 @@
+{
+  "schema": "noust-deploy-fixture/v1",
+  "start": "2026-12-15T12:00:00Z",
+  "rollout": "enabled",
+  "windows": [
+    {"id": 2, "scope": "server", "starts_at": "2026-12-15T12:02:00Z", "ends_at": "2026-12-15T12:05:00Z"},
+    {"id": 7, "scope": "app", "starts_at": "2026-12-15T12:02:00Z", "ends_at": "2026-12-15T12:05:00Z"},
+    {"id": 6, "scope": "app", "starts_at": "2026-12-15T12:02:00Z", "ends_at": "2026-12-15T12:05:00Z"},
+    {"id": 3, "scope": "app", "starts_at": "2026-12-15T12:10:00Z", "ends_at": "2026-12-15T12:11:00Z"},
+    {"id": 9, "scope": "app", "starts_at": "2026-12-15T12:13:00Z", "ends_at": "2026-12-15T12:14:00Z"}
+  ],
+  "steps": [
+    {"artifact": "alpha", "review_at": "2026-12-15T12:00:00Z", "submit_at": "2026-12-15T12:00:00Z", "run_at": "2026-12-15T12:00:00Z"},
+    {"artifact": "beta", "review_at": "2026-12-15T12:02:00Z", "submit_at": "2026-12-15T12:02:00Z", "run_at": "2026-12-15T12:02:00Z"},
+    {"artifact": "beta", "review_at": "2026-12-15T12:05:00Z", "submit_at": "2026-12-15T12:05:00Z", "run_at": "2026-12-15T12:05:00Z"},
+    {"artifact": "alpha", "review_at": "2026-12-15T12:09:00Z", "submit_at": "2026-12-15T12:12:00Z", "run_at": "2026-12-15T12:12:00Z"},
+    {"artifact": "alpha", "review_at": "2026-12-15T12:12:00Z", "submit_at": "2026-12-15T12:12:00Z", "run_at": "2026-12-15T12:13:00Z"},
+    {"artifact": "alpha", "review_at": "2026-12-15T12:14:00Z", "submit_at": "2026-12-15T12:15:00Z", "run_at": "2026-12-15T12:15:00Z"}
+  ]
+}

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	_ "github.com/mattn/go-sqlite3"
+	"github.com/salman0ansari/noust-go/internal/protectedpath"
 )
 
 // This is deliberately not the Python jobs table or a new Noust schema.
@@ -50,15 +51,21 @@ const (
 // Queue is one locked owner scope. Share the pointer across goroutines;
 // never copy it. Close it when the lab session ends.
 type Queue struct {
-	dir     *os.File
-	pool    *sql.DB
-	db      *sql.Conn
-	gate    chan struct{}
-	binding string
-	owner   Owner
-	limits  Limits
-	now     func() time.Time
-	pair    *PairIdentity
+	dir          *os.File
+	pool         *sql.DB
+	db           *sql.Conn
+	gate         chan struct{}
+	binding      string
+	owner        Owner
+	limits       Limits
+	now          func() time.Time
+	pair         *PairIdentity
+	freeze       bool             // protected policy ledger; manual hold is NJQ4/NJQ5 only
+	timedClock   func() time.Time // NJQ5/6 guard clock, never a settlement timestamp
+	managed      bool             // NJQ6, queue-only fixture; no workspace or activation
+	recoveryOnly bool             // latched for the lifetime of an interrupted timed handle
+	root         string           // named path even when the directory was acquired via a held parent
+	timedParent  protectedpath.ParentPin
 }
 
 func (q *Queue) connect(ctx context.Context, path string) error {
@@ -78,6 +85,19 @@ func (q *Queue) connect(ctx context.Context, path string) error {
 		return ErrStore
 	}
 	var mode string
+	if q.freeze {
+		if _, err = q.db.ExecContext(ctx, "PRAGMA foreign_keys=ON"); err != nil {
+			return ErrStore
+		}
+		var foreignKeys int
+		if q.db.QueryRowContext(ctx, "PRAGMA foreign_keys").Scan(&foreignKeys) != nil || foreignKeys != 1 {
+			return ErrLab
+		}
+		var syncMode int
+		if q.db.QueryRowContext(ctx, "PRAGMA synchronous").Scan(&syncMode) != nil || syncMode != 2 {
+			return ErrLab
+		}
+	}
 	if q.db.QueryRowContext(ctx, "PRAGMA journal_mode").Scan(&mode) != nil || mode != "delete" {
 		return ErrLab
 	}
@@ -116,7 +136,8 @@ func safe(ctx context.Context, err error) error {
 		return ctx.Err()
 	}
 	switch err {
-	case ErrLab, ErrLocked, ErrClosed, ErrInvalid, ErrDuplicate, ErrFull, ErrIdle, ErrUnknown, ErrTransition:
+	case ErrLab, ErrLocked, ErrClosed, ErrInvalid, ErrDuplicate, ErrFull, ErrIdle, ErrUnknown, ErrTransition,
+		ErrPolicyFrozen, ErrPolicyBusy, ErrPolicyStale, ErrPolicyConflict, ErrPolicyExhausted:
 		return err
 	}
 	return ErrStore
@@ -164,7 +185,7 @@ func transact[T any](ctx context.Context, q *Queue, fn func(*sql.Tx) (T, error))
 	return result, nil
 }
 
-func (q *Queue) initialize(ctx context.Context) error {
+func (q *Queue) initialize(ctx context.Context, timed *timedProfile) error {
 	tx, err := q.db.BeginTx(ctx, nil)
 	if err != nil {
 		return ErrStore
@@ -180,6 +201,16 @@ func (q *Queue) initialize(ctx context.Context) error {
 	}
 	if q.pair != nil {
 		if _, err := tx.ExecContext(ctx, "INSERT INTO paired_identity VALUES(1,?,?,?)", q.pair.Generation, q.pair.Workspace, q.pair.Domain); err != nil {
+			return err
+		}
+	}
+	if q.freeze {
+		if _, err := tx.ExecContext(ctx, "INSERT INTO protected_policy VALUES(1,1,0,'')"); err != nil {
+			return err
+		}
+	}
+	if timed != nil {
+		if err := q.seedTimed(ctx, tx, timed.seed); err != nil {
 			return err
 		}
 	}
@@ -233,6 +264,14 @@ func (q *Queue) verify(ctx context.Context, tx *sql.Tx) error {
 	if rows.Err() != nil || count > MaxRecords || queued > q.limits.QueueLimit ||
 		running > q.limits.MaxConcurrentBuilds || (exclusive && running > 1) {
 		return ErrLab
+	}
+	if q.timed() {
+		if _, err := q.readTimed(ctx, tx); err != nil {
+			return err
+		}
+	}
+	if q.freeze {
+		return q.verifyFreeze(ctx, tx)
 	}
 	return nil
 }

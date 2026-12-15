@@ -110,3 +110,21 @@ This is not atomic storage between SQLite and the filesystem. It covers
 the declared process restart boundaries, not arbitrary power loss,
 hot SQLite journals, torn initial drafts, same-user tampering, mixed
 workflows or restored snapshots. Keep both roots private and disposable.
+
+### Protected identity fixture (inert, internal only)
+
+The protected-format rehearsal creates an entirely new empty pair under an
+owner-private parent in `/tmp`. It has no CLI selector, job/attempt table,
+mutable queue, release lease, activation or recovery. Validation is read-only
+and returns only the initial open revision 1 for the matching synthetic
+`.test` owner, ledger and release workspace. It refuses stray entries,
+unfinished initialization and incompatible peers without repairing them.
+
+The old reserved marker **names** still fence nested fixtures in older builds.
+Their **contents** are intentionally incompatible: an NJQ3 identity-only queue
+marker, SQLite application ID NJQ3/user version 3 and strict dormant catalogue;
+an NRP3 identity-only workspace marker and separate paired seal. These are
+trusted owner-local synthetic roots, not a sandbox against direct owner edits
+or a database format to migrate, adopt or run. A future executable profile
+must use its own format and cannot adopt these identity-only roots. Previous
+v1/v2 wire, markers and release selection behavior are unchanged.

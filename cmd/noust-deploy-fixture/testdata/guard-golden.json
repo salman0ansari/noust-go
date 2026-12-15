@@ -1,0 +1,125 @@
+{
+  "rehearsal": [
+    {
+      "review": {
+        "kind": "open",
+        "freeze_id": null,
+        "freeze_domain": null
+      },
+      "submit": {
+        "kind": "open",
+        "freeze_id": null,
+        "freeze_domain": null
+      },
+      "run": {
+        "kind": "open",
+        "freeze_id": null,
+        "freeze_domain": null
+      }
+    },
+    {
+      "review": {
+        "kind": "frozen",
+        "freeze_id": 7,
+        "freeze_domain": "deployment.fixture.test"
+      },
+      "submit": {
+        "kind": "frozen",
+        "freeze_id": 7,
+        "freeze_domain": "deployment.fixture.test"
+      },
+      "run": {
+        "kind": "frozen",
+        "freeze_id": 7,
+        "freeze_domain": "deployment.fixture.test"
+      }
+    },
+    {
+      "review": {
+        "kind": "open",
+        "freeze_id": null,
+        "freeze_domain": null
+      },
+      "submit": {
+        "kind": "open",
+        "freeze_id": null,
+        "freeze_domain": null
+      },
+      "run": {
+        "kind": "open",
+        "freeze_id": null,
+        "freeze_domain": null
+      }
+    },
+    {
+      "review": {
+        "kind": "open",
+        "freeze_id": null,
+        "freeze_domain": null
+      },
+      "submit": {
+        "kind": "open",
+        "freeze_id": null,
+        "freeze_domain": null
+      },
+      "run": {
+        "kind": "open",
+        "freeze_id": null,
+        "freeze_domain": null
+      }
+    },
+    {
+      "review": {
+        "kind": "open",
+        "freeze_id": null,
+        "freeze_domain": null
+      },
+      "submit": {
+        "kind": "open",
+        "freeze_id": null,
+        "freeze_domain": null
+      },
+      "run": {
+        "kind": "frozen",
+        "freeze_id": 9,
+        "freeze_domain": "deployment.fixture.test"
+      }
+    },
+    {
+      "review": {
+        "kind": "open",
+        "freeze_id": null,
+        "freeze_domain": null
+      },
+      "submit": {
+        "kind": "open",
+        "freeze_id": null,
+        "freeze_domain": null
+      },
+      "run": {
+        "kind": "open",
+        "freeze_id": null,
+        "freeze_domain": null
+      }
+    }
+  ],
+  "paused": [
+    {
+      "review": {
+        "kind": "paused",
+        "freeze_id": null,
+        "freeze_domain": null
+      },
+      "submit": {
+        "kind": "paused",
+        "freeze_id": null,
+        "freeze_domain": null
+      },
+      "run": {
+        "kind": "paused",
+        "freeze_id": null,
+        "freeze_domain": null
+      }
+    }
+  ]
+}

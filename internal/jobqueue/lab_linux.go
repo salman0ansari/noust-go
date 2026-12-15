@@ -14,6 +14,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/salman0ansari/noust-go/internal/protectedpath"
 )
 
 const (
@@ -108,7 +110,19 @@ func brandFor(root string, owner Owner, l Limits, profile string) string {
 }
 
 func (q *Queue) pinned() bool {
-	root := q.dir.Name()
+	root := q.root
+	if q.freeze {
+		parent, err := protectedpath.OpenPinnedParent(root, q.timedParent)
+		if err != nil {
+			return false
+		}
+		defer parent.Close()
+		held, e1 := q.dir.Stat()
+		named, e2 := os.Lstat(protectedChild(parent, filepath.Base(root)))
+		if e1 != nil || e2 != nil || !os.SameFile(held, named) || q.limits != (Limits{1, 1}) {
+			return false
+		}
+	}
 	if !private(root) || !private(filepath.Dir(root)) {
 		return false
 	}
@@ -131,7 +145,7 @@ func (q *Queue) pinned() bool {
 }
 
 func (q *Queue) readMarker() bool {
-	root := q.dir.Name()
+	root := q.root
 	p := filepath.Join(root, q.markerName())
 	info, ok := regular(p, 0400)
 	if !ok || info.Size() < 1 || info.Size() > 256 {
@@ -169,6 +183,17 @@ func newFile(path string, mode os.FileMode, data string) error {
 }
 
 func open(ctx context.Context, root string, owner Owner, limits Limits, create bool, pair *PairIdentity) (*Queue, error) {
+	return openProfile(ctx, root, owner, limits, create, pair, false)
+}
+
+func openProfile(ctx context.Context, root string, owner Owner, limits Limits, create bool, pair *PairIdentity, freeze bool) (*Queue, error) {
+	return openLedger(ctx, root, owner, limits, create, pair, freeze, nil)
+}
+
+func openLedger(ctx context.Context, root string, owner Owner, limits Limits, create bool, pair *PairIdentity, freeze bool, timed *timedProfile) (*Queue, error) {
+	if ctx == nil || freeze && pair == nil {
+		return nil, ErrInvalid
+	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -186,17 +211,37 @@ func open(ctx context.Context, root string, owner Owner, limits Limits, create b
 			return nil, ErrLab
 		}
 	}
-	if create && os.Mkdir(root, 0700) != nil {
+	name := root
+	var expected protectedpath.ParentPin
+	if timed != nil {
+		expected = timed.parent
+	}
+	var parent *os.File
+	if freeze {
+		// Fence every ancestor in both marker families before the first
+		// mutation, then use the descriptor we actually checked for mkdir.
+		var err error
+		parent, err = protectedpath.OpenPinnedParent(root, expected)
+		if err != nil {
+			return nil, ErrLab
+		}
+		defer parent.Close()
+		name = protectedChild(parent, filepath.Base(root))
+	}
+	if create && os.Mkdir(name, 0700) != nil {
 		return nil, ErrLab
 	}
 	if !private(root) {
 		return nil, ErrLab
 	}
-	dir, err := os.OpenFile(root, os.O_RDONLY|syscall.O_DIRECTORY|syscall.O_NOFOLLOW, 0)
+	dir, err := os.OpenFile(name, os.O_RDONLY|syscall.O_DIRECTORY|syscall.O_NOFOLLOW, 0)
 	if err != nil {
 		return nil, ErrLab
 	}
-	q := &Queue{dir: dir, gate: make(chan struct{}, 1), owner: owner, limits: limits, now: time.Now, pair: pair}
+	q := &Queue{dir: dir, root: root, freeze: freeze, gate: make(chan struct{}, 1), owner: owner, limits: limits, now: time.Now, pair: pair, timedParent: expected}
+	if timed != nil {
+		q.timedClock, q.managed = timed.clock, timed.managed
+	}
 	ready := false
 	defer func() {
 		if !ready {
@@ -207,6 +252,10 @@ func open(ctx context.Context, root string, owner Owner, limits Limits, create b
 		return nil, ErrLocked
 	}
 	path := filepath.Join(root, dbName)
+	mark := filepath.Join(root, q.markerName())
+	if freeze {
+		path, mark = protectedChild(dir, dbName), protectedChild(dir, q.markerName())
+	}
 	if create {
 		if newFile(path, 0600, "") != nil {
 			return nil, ErrLab
@@ -222,10 +271,10 @@ func open(ctx context.Context, root string, owner Owner, limits Limits, create b
 		return nil, safe(ctx, err)
 	}
 	if create {
-		if err := q.initialize(ctx); err != nil {
+		if err := q.initialize(ctx, timed); err != nil {
 			return nil, safe(ctx, err)
 		}
-		if newFile(filepath.Join(root, q.markerName()), 0400, q.binding) != nil || dir.Sync() != nil {
+		if newFile(mark, 0400, q.binding) != nil || dir.Sync() != nil || parent != nil && parent.Sync() != nil {
 			return nil, ErrLab
 		}
 	}

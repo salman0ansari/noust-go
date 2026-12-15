@@ -42,18 +42,24 @@ type store struct {
 	root, releases, served *os.File
 	key                    []byte
 	paired                 bool
-	observeSwitch          func(string) // Per-store, only set by in-package tests.
+	protected              *protectedPairIdentity // NRP4/NRP5; never inferred from disk.
+	observeSwitch          func(string)           // Per-store, only set by in-package tests.
 }
 
 func initRoot(path string) error { return initRootKind(path, marker) }
 
-func initRootKind(path, identity string) error {
+func initRootKind(path, identity string) error { return initRootFenced(path, identity, "") }
+
+func initRootFenced(path, identity, keyPrefix string) error {
 	parent, err := walk(filepath.Dir(path), false)
 	if err != nil {
 		return err
 	}
 	defer parent.Close()
-	name := filepath.Base(path)
+	return initRootAt(parent, filepath.Base(path), identity, keyPrefix)
+}
+
+func initRootAt(parent *os.File, name, identity, keyPrefix string) error {
 	if err := os.Mkdir(child(parent, name), 0700); err != nil {
 		return errors.New("init requires a new directory under an existing, writable parent")
 	}
@@ -72,7 +78,7 @@ func initRootKind(path, identity string) error {
 		return err
 	}
 	// Publish the root marker last. A partial init cannot be reused.
-	if err := put(root, identity, hex.EncodeToString(key[:])+"\n"); err != nil {
+	if err := put(root, identity, keyPrefix+hex.EncodeToString(key[:])+"\n"); err != nil {
 		return err
 	}
 	if err := root.Sync(); err != nil {
@@ -100,6 +106,12 @@ func openStoreHandlesKind(path string, paired bool) (*store, error) {
 	if err != nil {
 		return nil, err
 	}
+	return openStoreRoot(root, paired, "")
+}
+
+// openStoreRoot takes ownership of a pinned descriptor. The caller must name
+// the expected profile; in particular legacy readers always require a bare key.
+func openStoreRoot(root *os.File, paired bool, keyPrefix string) (*store, error) {
 	s := &store{root: root, paired: paired}
 	ok := false
 	defer func() {
@@ -121,7 +133,8 @@ func openStoreHandlesKind(path string, paired bool) (*store, error) {
 		identity = pairedRootMarker
 	}
 	raw, err := readSmall(root, identity)
-	if err != nil || len(raw) != 65 || raw[64] != '\n' || !digestRE.MatchString(raw[:64]) {
+	raw, found := strings.CutPrefix(raw, keyPrefix)
+	if err != nil || !found || len(raw) != 65 || raw[64] != '\n' || !digestRE.MatchString(raw[:64]) {
 		return nil, errors.New("not a private noust-go static fixture; use release init on a new path")
 	}
 	s.key, _ = hex.DecodeString(raw[:64])
@@ -198,6 +211,9 @@ func (s *store) current() (string, error) {
 }
 
 func (s *store) load(recovering bool) error {
+	if s.protected != nil && !s.protectedPairMatches() {
+		return ErrWorkspace
+	}
 	entries, err := storeNames(s.root, 10)
 	if err != nil {
 		return err

@@ -29,7 +29,11 @@ func (s *store) pairDigest(p Pair, role string) (string, error) {
 	}
 	st := fi.Sys().(*syscall.Stat_t)
 	m := hmac.New(sha256.New, s.key)
-	fmt.Fprintf(m, "noust/release-pair/v2\x00%s\x00%d:%d:%d\x00%s\x00%s", role, st.Uid, st.Dev, st.Ino, p.Generation, p.Scope)
+	profile := "noust/release-pair/v2"
+	if s.protected != nil {
+		_, profile = s.protected.profile.namespaces()
+	}
+	fmt.Fprintf(m, "%s\x00%s\x00%d:%d:%d\x00%s\x00%s", profile, role, st.Uid, st.Dev, st.Ino, p.Generation, p.Scope)
 	if role == "binding" {
 		if !digestRE.MatchString(p.Workspace) || !digestRE.MatchString(p.Ledger) {
 			return "", ErrWorkspace
@@ -101,8 +105,9 @@ func (w PrivateWorkspace) SealPair(ctx context.Context, p Pair) error {
 // PairLease is always acquired after the dedicated queue lease. It never
 // leaves the in-process coordinator or gains authority over another root.
 type PairLease struct {
-	w PrivateWorkspace
-	s *store
+	w             PrivateWorkspace
+	s             *store
+	reconcileOnly bool // NRP5 recovery can settle, never stage or switch.
 }
 
 func (w PrivateWorkspace) OpenPair(ctx context.Context, p Pair, pending bool) (*PairLease, error) {
@@ -119,24 +124,24 @@ func (w PrivateWorkspace) OpenPair(ctx context.Context, p Pair, pending bool) (*
 		s.close()
 		return nil, ErrWorkspace
 	}
-	return &PairLease{w, s}, nil
+	return &PairLease{w: w, s: s}, nil
 }
 func (l *PairLease) Close() { l.s.close() }
 
 func (l *PairLease) Plan(ctx context.Context, src Source) (Pin, error) {
-	if err := l.s.load(false); err != nil {
+	if l.reconcileOnly || l.s.load(false) != nil {
 		return Pin{}, ErrWorkspace
 	}
 	return l.s.planWorkspace(ctx, l.w, src)
 }
 func (l *PairLease) StageReviewed(ctx context.Context, src Source, pin Pin) (StageReceipt, error) {
-	if err := l.s.load(false); err != nil {
+	if l.reconcileOnly || l.s.load(false) != nil {
 		return StageReceipt{}, ErrWorkspace
 	}
 	return l.s.stageWorkspace(ctx, l.w, src, pin)
 }
 func (l *PairLease) VerifyStage(ctx context.Context, r StageReceipt) error {
-	if err := l.s.load(false); err != nil {
+	if l.reconcileOnly || l.s.load(false) != nil {
 		return ErrWorkspace
 	}
 	return l.s.checkQueuedStage(ctx, l.w, r)
@@ -208,7 +213,7 @@ func (s *store) pairArtifacts(ctx context.Context, p PairSwitch) bool {
 // lease that will perform the switch. Unreviewed/no-op selections fail.
 func (l *PairLease) CheckSwitch(ctx context.Context, p PairSwitch) error {
 	s := l.s
-	if !p.valid(false) || s.load(false) != nil || !s.selectionIs(p.Before) ||
+	if l.reconcileOnly || s.protected != nil && p.TargetServed || !p.valid(false) || s.load(false) != nil || !s.selectionIs(p.Before) ||
 		s.lookup(p.Target).Served != p.TargetServed || !s.pairArtifacts(ctx, p) ||
 		p.TargetServed && (p.Before == "" || !older(p.Target, p.Before)) {
 		return ErrSelection
@@ -294,7 +299,7 @@ func (s *store) pairedProof(ctx context.Context, p PairSwitch) (Proof, error) {
 // A terminal expectation is checked before recovery mutates either store.
 func (l *PairLease) Reconcile(ctx context.Context, p PairSwitch, terminal string) (outcome string, proof Proof, err error) {
 	s := l.s
-	if !p.valid(true) || (terminal != "" && terminal != "completed" && terminal != "failed") ||
+	if s.protected != nil && p.TargetServed || !p.valid(true) || (terminal != "" && terminal != "completed" && terminal != "failed") ||
 		s.load(true) != nil || !s.pairArtifacts(ctx, p) {
 		return "", Proof{}, ErrSwitch
 	}

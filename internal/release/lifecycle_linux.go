@@ -57,6 +57,12 @@ func (s *store) prepare(ctx context.Context, q request) (result, error) {
 		return result{}, err
 	}
 	defer src.Close()
+	return s.prepareFrom(ctx, q, src)
+}
+
+// prepareFrom consumes one held source directory. Path callers keep their
+// existing validation above; the offline build handoff supplies its own pin.
+func (s *store) prepareFrom(ctx context.Context, q request, src *os.File) (result, error) {
 	fi, err := src.Stat()
 	if err != nil || !safe(fi, false) {
 		return result{}, errUnsafe

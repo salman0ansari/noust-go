@@ -1,0 +1,4743 @@
+{
+  "app": "app.example.test",
+  "apps": [
+    "app.example.test",
+    "peer.example.test",
+    "App.example.test"
+  ],
+  "sequences": [
+    {
+      "name": "scopes-and-history",
+      "steps": [
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "  \u001cincident 412\u001f  ",
+              "by": "first manager"
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 1,
+            "domain": null,
+            "reason": "incident 412",
+            "starts_at": "2026-12-15T12:00:00Z",
+            "ends_at": null,
+            "created_by": "first manager",
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 1,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "incident 412",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "first manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active"
+            ],
+            "visible_ids": [
+              1
+            ],
+            "all_ids": [
+              1
+            ],
+            "active_id": 1
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "app finite",
+              "domain": "app.example.test",
+              "ends_at": "2026-12-15T13:00:00Z"
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 2,
+            "domain": "app.example.test",
+            "reason": "app finite",
+            "starts_at": "2026-12-15T12:00:00Z",
+            "ends_at": "2026-12-15T13:00:00Z",
+            "created_by": null,
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 2,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "incident 412",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "first manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app finite",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "active"
+            ],
+            "visible_ids": [
+              2,
+              1
+            ],
+            "all_ids": [
+              2,
+              1
+            ],
+            "active_id": 1
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "app scheduled",
+              "domain": "app.example.test",
+              "starts_at": "2026-12-16T12:00:00Z"
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 3,
+            "domain": "app.example.test",
+            "reason": "app scheduled",
+            "starts_at": "2026-12-16T12:00:00Z",
+            "ends_at": null,
+            "created_by": null,
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 3,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "incident 412",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "first manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app finite",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": "app.example.test",
+                "reason": "app scheduled",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "active",
+              "scheduled"
+            ],
+            "visible_ids": [
+              3,
+              2,
+              1
+            ],
+            "all_ids": [
+              3,
+              2,
+              1
+            ],
+            "active_id": 1
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "app no end",
+              "domain": "app.example.test",
+              "by": "another manager"
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 4,
+            "domain": "app.example.test",
+            "reason": "app no end",
+            "starts_at": "2026-12-15T12:00:00Z",
+            "ends_at": null,
+            "created_by": "another manager",
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 4,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "incident 412",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "first manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app finite",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": "app.example.test",
+                "reason": "app scheduled",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 4,
+                "domain": "app.example.test",
+                "reason": "app no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "another manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "active",
+              "scheduled",
+              "active"
+            ],
+            "visible_ids": [
+              4,
+              3,
+              2,
+              1
+            ],
+            "all_ids": [
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": 4
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "app higher id",
+              "domain": "app.example.test"
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 5,
+            "domain": "app.example.test",
+            "reason": "app higher id",
+            "starts_at": "2026-12-15T12:00:00Z",
+            "ends_at": null,
+            "created_by": null,
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 5,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "incident 412",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "first manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app finite",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": "app.example.test",
+                "reason": "app scheduled",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 4,
+                "domain": "app.example.test",
+                "reason": "app no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "another manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 5,
+                "domain": "app.example.test",
+                "reason": "app higher id",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "active",
+              "scheduled",
+              "active",
+              "active"
+            ],
+            "visible_ids": [
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "all_ids": [
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": 5
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "peer no end",
+              "domain": "peer.example.test"
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 6,
+            "domain": "peer.example.test",
+            "reason": "peer no end",
+            "starts_at": "2026-12-15T12:00:00Z",
+            "ends_at": null,
+            "created_by": null,
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 6,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "incident 412",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "first manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app finite",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": "app.example.test",
+                "reason": "app scheduled",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 4,
+                "domain": "app.example.test",
+                "reason": "app no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "another manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 5,
+                "domain": "app.example.test",
+                "reason": "app higher id",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 6,
+                "domain": "peer.example.test",
+                "reason": "peer no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "active",
+              "scheduled",
+              "active",
+              "active",
+              "active"
+            ],
+            "visible_ids": [
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "all_ids": [
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": 5
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "case-sensitive app",
+              "domain": "App.example.test"
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 7,
+            "domain": "App.example.test",
+            "reason": "case-sensitive app",
+            "starts_at": "2026-12-15T12:00:00Z",
+            "ends_at": null,
+            "created_by": null,
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 7,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "incident 412",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "first manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app finite",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": "app.example.test",
+                "reason": "app scheduled",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 4,
+                "domain": "app.example.test",
+                "reason": "app no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "another manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 5,
+                "domain": "app.example.test",
+                "reason": "app higher id",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 6,
+                "domain": "peer.example.test",
+                "reason": "peer no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 7,
+                "domain": "App.example.test",
+                "reason": "case-sensitive app",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "active",
+              "scheduled",
+              "active",
+              "active",
+              "active",
+              "active"
+            ],
+            "visible_ids": [
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "all_ids": [
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": 5
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "lift": {
+              "domain": "app.example.test",
+              "by": "resolver"
+            }
+          },
+          "error": "",
+          "created": null,
+          "lifted": [
+            {
+              "id": 5,
+              "domain": "app.example.test",
+              "reason": "app higher id",
+              "starts_at": "2026-12-15T12:00:00Z",
+              "ends_at": null,
+              "created_by": null,
+              "created_at": "2026-12-15T12:00:00Z",
+              "lifted_at": null,
+              "lifted_by": null
+            },
+            {
+              "id": 4,
+              "domain": "app.example.test",
+              "reason": "app no end",
+              "starts_at": "2026-12-15T12:00:00Z",
+              "ends_at": null,
+              "created_by": "another manager",
+              "created_at": "2026-12-15T12:00:00Z",
+              "lifted_at": null,
+              "lifted_by": null
+            },
+            {
+              "id": 3,
+              "domain": "app.example.test",
+              "reason": "app scheduled",
+              "starts_at": "2026-12-16T12:00:00Z",
+              "ends_at": null,
+              "created_by": null,
+              "created_at": "2026-12-15T12:00:00Z",
+              "lifted_at": null,
+              "lifted_by": null
+            },
+            {
+              "id": 2,
+              "domain": "app.example.test",
+              "reason": "app finite",
+              "starts_at": "2026-12-15T12:00:00Z",
+              "ends_at": "2026-12-15T13:00:00Z",
+              "created_by": null,
+              "created_at": "2026-12-15T12:00:00Z",
+              "lifted_at": null,
+              "lifted_by": null
+            }
+          ],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 7,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "incident 412",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "first manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app finite",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 3,
+                "domain": "app.example.test",
+                "reason": "app scheduled",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 4,
+                "domain": "app.example.test",
+                "reason": "app no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "another manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 5,
+                "domain": "app.example.test",
+                "reason": "app higher id",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 6,
+                "domain": "peer.example.test",
+                "reason": "peer no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 7,
+                "domain": "App.example.test",
+                "reason": "case-sensitive app",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "lifted",
+              "lifted",
+              "lifted",
+              "lifted",
+              "active",
+              "active"
+            ],
+            "visible_ids": [
+              7,
+              6,
+              1
+            ],
+            "all_ids": [
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": 1
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "lift": {
+              "domain": "app.example.test",
+              "by": "noop"
+            }
+          },
+          "error": "",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 7,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "incident 412",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "first manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app finite",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 3,
+                "domain": "app.example.test",
+                "reason": "app scheduled",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 4,
+                "domain": "app.example.test",
+                "reason": "app no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "another manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 5,
+                "domain": "app.example.test",
+                "reason": "app higher id",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 6,
+                "domain": "peer.example.test",
+                "reason": "peer no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 7,
+                "domain": "App.example.test",
+                "reason": "case-sensitive app",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "lifted",
+              "lifted",
+              "lifted",
+              "lifted",
+              "active",
+              "active"
+            ],
+            "visible_ids": [
+              7,
+              6,
+              1
+            ],
+            "all_ids": [
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": 1
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "lift": {
+              "id": 1,
+              "domain": "peer.example.test"
+            }
+          },
+          "error": "",
+          "created": null,
+          "lifted": [
+            {
+              "id": 1,
+              "domain": null,
+              "reason": "incident 412",
+              "starts_at": "2026-12-15T12:00:00Z",
+              "ends_at": null,
+              "created_by": "first manager",
+              "created_at": "2026-12-15T12:00:00Z",
+              "lifted_at": null,
+              "lifted_by": null
+            }
+          ],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 7,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "incident 412",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "first manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app finite",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 3,
+                "domain": "app.example.test",
+                "reason": "app scheduled",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 4,
+                "domain": "app.example.test",
+                "reason": "app no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "another manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 5,
+                "domain": "app.example.test",
+                "reason": "app higher id",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 6,
+                "domain": "peer.example.test",
+                "reason": "peer no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 7,
+                "domain": "App.example.test",
+                "reason": "case-sensitive app",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "lifted",
+              "lifted",
+              "lifted",
+              "lifted",
+              "lifted",
+              "active",
+              "active"
+            ],
+            "visible_ids": [
+              7,
+              6
+            ],
+            "all_ids": [
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": null
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "temporary server",
+              "ends_at": "2026-12-15T13:00:00Z"
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 8,
+            "domain": null,
+            "reason": "temporary server",
+            "starts_at": "2026-12-15T12:00:00Z",
+            "ends_at": "2026-12-15T13:00:00Z",
+            "created_by": null,
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 8,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "incident 412",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "first manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app finite",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 3,
+                "domain": "app.example.test",
+                "reason": "app scheduled",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 4,
+                "domain": "app.example.test",
+                "reason": "app no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "another manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 5,
+                "domain": "app.example.test",
+                "reason": "app higher id",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 6,
+                "domain": "peer.example.test",
+                "reason": "peer no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 7,
+                "domain": "App.example.test",
+                "reason": "case-sensitive app",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 8,
+                "domain": null,
+                "reason": "temporary server",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "lifted",
+              "lifted",
+              "lifted",
+              "lifted",
+              "lifted",
+              "active",
+              "active",
+              "active"
+            ],
+            "visible_ids": [
+              8,
+              7,
+              6
+            ],
+            "all_ids": [
+              8,
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": 8
+          }
+        },
+        {
+          "now": "2026-12-15T13:00:00Z",
+          "request": {
+            "lift": {
+              "id": 8,
+              "by": "too late"
+            }
+          },
+          "error": "",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 8,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "incident 412",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "first manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app finite",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 3,
+                "domain": "app.example.test",
+                "reason": "app scheduled",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 4,
+                "domain": "app.example.test",
+                "reason": "app no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "another manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 5,
+                "domain": "app.example.test",
+                "reason": "app higher id",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 6,
+                "domain": "peer.example.test",
+                "reason": "peer no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 7,
+                "domain": "App.example.test",
+                "reason": "case-sensitive app",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 8,
+                "domain": null,
+                "reason": "temporary server",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "lifted",
+              "lifted",
+              "lifted",
+              "lifted",
+              "lifted",
+              "active",
+              "active",
+              "ended"
+            ],
+            "visible_ids": [
+              7,
+              6
+            ],
+            "all_ids": [
+              8,
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": null
+          }
+        },
+        {
+          "now": "2026-12-15T13:00:00Z",
+          "request": {
+            "lift": {
+              "domain": "peer.example.test",
+              "by": "peer manager"
+            }
+          },
+          "error": "",
+          "created": null,
+          "lifted": [
+            {
+              "id": 6,
+              "domain": "peer.example.test",
+              "reason": "peer no end",
+              "starts_at": "2026-12-15T12:00:00Z",
+              "ends_at": null,
+              "created_by": null,
+              "created_at": "2026-12-15T12:00:00Z",
+              "lifted_at": null,
+              "lifted_by": null
+            }
+          ],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 8,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "incident 412",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "first manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app finite",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 3,
+                "domain": "app.example.test",
+                "reason": "app scheduled",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 4,
+                "domain": "app.example.test",
+                "reason": "app no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "another manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 5,
+                "domain": "app.example.test",
+                "reason": "app higher id",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 6,
+                "domain": "peer.example.test",
+                "reason": "peer no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T13:00:00Z",
+                "lifted_by": "peer manager"
+              },
+              {
+                "id": 7,
+                "domain": "App.example.test",
+                "reason": "case-sensitive app",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 8,
+                "domain": null,
+                "reason": "temporary server",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "lifted",
+              "lifted",
+              "lifted",
+              "lifted",
+              "lifted",
+              "lifted",
+              "active",
+              "ended"
+            ],
+            "visible_ids": [
+              7
+            ],
+            "all_ids": [
+              8,
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": null
+          }
+        },
+        {
+          "now": "2026-12-15T13:00:00Z",
+          "request": {
+            "lift": {
+              "id": 999
+            }
+          },
+          "error": "",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 8,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "incident 412",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "first manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app finite",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 3,
+                "domain": "app.example.test",
+                "reason": "app scheduled",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 4,
+                "domain": "app.example.test",
+                "reason": "app no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "another manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 5,
+                "domain": "app.example.test",
+                "reason": "app higher id",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 6,
+                "domain": "peer.example.test",
+                "reason": "peer no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T13:00:00Z",
+                "lifted_by": "peer manager"
+              },
+              {
+                "id": 7,
+                "domain": "App.example.test",
+                "reason": "case-sensitive app",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 8,
+                "domain": null,
+                "reason": "temporary server",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "lifted",
+              "lifted",
+              "lifted",
+              "lifted",
+              "lifted",
+              "lifted",
+              "active",
+              "ended"
+            ],
+            "visible_ids": [
+              7
+            ],
+            "all_ids": [
+              8,
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": null
+          }
+        },
+        {
+          "now": "2026-12-15T13:00:00Z",
+          "request": {
+            "lift": {
+              "id": -1
+            }
+          },
+          "error": "",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 8,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "incident 412",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "first manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app finite",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 3,
+                "domain": "app.example.test",
+                "reason": "app scheduled",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 4,
+                "domain": "app.example.test",
+                "reason": "app no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "another manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 5,
+                "domain": "app.example.test",
+                "reason": "app higher id",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 6,
+                "domain": "peer.example.test",
+                "reason": "peer no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T13:00:00Z",
+                "lifted_by": "peer manager"
+              },
+              {
+                "id": 7,
+                "domain": "App.example.test",
+                "reason": "case-sensitive app",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 8,
+                "domain": null,
+                "reason": "temporary server",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "lifted",
+              "lifted",
+              "lifted",
+              "lifted",
+              "lifted",
+              "lifted",
+              "active",
+              "ended"
+            ],
+            "visible_ids": [
+              7
+            ],
+            "all_ids": [
+              8,
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": null
+          }
+        },
+        {
+          "now": "2026-12-15T13:00:00Z",
+          "request": {
+            "lift": {
+              "domain": "unknown.example.test"
+            }
+          },
+          "error": "",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 8,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "incident 412",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "first manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app finite",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 3,
+                "domain": "app.example.test",
+                "reason": "app scheduled",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 4,
+                "domain": "app.example.test",
+                "reason": "app no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "another manager",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 5,
+                "domain": "app.example.test",
+                "reason": "app higher id",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "resolver"
+              },
+              {
+                "id": 6,
+                "domain": "peer.example.test",
+                "reason": "peer no end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T13:00:00Z",
+                "lifted_by": "peer manager"
+              },
+              {
+                "id": 7,
+                "domain": "App.example.test",
+                "reason": "case-sensitive app",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 8,
+                "domain": null,
+                "reason": "temporary server",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "lifted",
+              "lifted",
+              "lifted",
+              "lifted",
+              "lifted",
+              "lifted",
+              "active",
+              "ended"
+            ],
+            "visible_ids": [
+              7
+            ],
+            "all_ids": [
+              8,
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "tie-breaks-and-offsets",
+      "steps": [
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "server end",
+              "starts_at": "2026-12-15T06:30:00+05:30",
+              "ends_at": "2026-12-15T13:00:00Z"
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 1,
+            "domain": null,
+            "reason": "server end",
+            "starts_at": "2026-12-15T01:00:00Z",
+            "ends_at": "2026-12-15T13:00:00Z",
+            "created_by": null,
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 1,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "server end",
+                "starts_at": "2026-12-15T01:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active"
+            ],
+            "visible_ids": [
+              1
+            ],
+            "all_ids": [
+              1
+            ],
+            "active_id": 1
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "app equal end",
+              "domain": "app.example.test",
+              "starts_at": "2026-12-15T17:30:00+05:30",
+              "ends_at": "2026-12-15T05:00:00-08:00"
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 2,
+            "domain": "app.example.test",
+            "reason": "app equal end",
+            "starts_at": "2026-12-15T12:00:00Z",
+            "ends_at": "2026-12-15T13:00:00Z",
+            "created_by": null,
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 2,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "server end",
+                "starts_at": "2026-12-15T01:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app equal end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "active"
+            ],
+            "visible_ids": [
+              2,
+              1
+            ],
+            "all_ids": [
+              2,
+              1
+            ],
+            "active_id": 2
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "app equal later id",
+              "domain": "app.example.test",
+              "ends_at": "2026-12-15T13:00:00Z"
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 3,
+            "domain": "app.example.test",
+            "reason": "app equal later id",
+            "starts_at": "2026-12-15T12:00:00Z",
+            "ends_at": "2026-12-15T13:00:00Z",
+            "created_by": null,
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 3,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "server end",
+                "starts_at": "2026-12-15T01:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app equal end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": "app.example.test",
+                "reason": "app equal later id",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "active",
+              "active"
+            ],
+            "visible_ids": [
+              3,
+              2,
+              1
+            ],
+            "all_ids": [
+              3,
+              2,
+              1
+            ],
+            "active_id": 3
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "server latest end",
+              "ends_at": "2026-12-15T14:00:00Z"
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 4,
+            "domain": null,
+            "reason": "server latest end",
+            "starts_at": "2026-12-15T12:00:00Z",
+            "ends_at": "2026-12-15T14:00:00Z",
+            "created_by": null,
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 4,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "server end",
+                "starts_at": "2026-12-15T01:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app equal end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": "app.example.test",
+                "reason": "app equal later id",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 4,
+                "domain": null,
+                "reason": "server latest end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T14:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "active",
+              "active",
+              "active"
+            ],
+            "visible_ids": [
+              4,
+              3,
+              2,
+              1
+            ],
+            "all_ids": [
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": 4
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "lift": {
+              "id": 4,
+              "by": "lift last-ending server"
+            }
+          },
+          "error": "",
+          "created": null,
+          "lifted": [
+            {
+              "id": 4,
+              "domain": null,
+              "reason": "server latest end",
+              "starts_at": "2026-12-15T12:00:00Z",
+              "ends_at": "2026-12-15T14:00:00Z",
+              "created_by": null,
+              "created_at": "2026-12-15T12:00:00Z",
+              "lifted_at": null,
+              "lifted_by": null
+            }
+          ],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 4,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "server end",
+                "starts_at": "2026-12-15T01:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app equal end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": "app.example.test",
+                "reason": "app equal later id",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 4,
+                "domain": null,
+                "reason": "server latest end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T14:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "lift last-ending server"
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "active",
+              "active",
+              "lifted"
+            ],
+            "visible_ids": [
+              3,
+              2,
+              1
+            ],
+            "all_ids": [
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": 3
+          }
+        },
+        {
+          "now": "2026-12-15T13:00:00Z",
+          "request": {
+            "create": {
+              "reason": "exact end is inactive"
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 5,
+            "domain": null,
+            "reason": "exact end is inactive",
+            "starts_at": "2026-12-15T13:00:00Z",
+            "ends_at": null,
+            "created_by": null,
+            "created_at": "2026-12-15T13:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 5,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "server end",
+                "starts_at": "2026-12-15T01:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app equal end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": "app.example.test",
+                "reason": "app equal later id",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 4,
+                "domain": null,
+                "reason": "server latest end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T14:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "lift last-ending server"
+              },
+              {
+                "id": 5,
+                "domain": null,
+                "reason": "exact end is inactive",
+                "starts_at": "2026-12-15T13:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T13:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "ended",
+              "ended",
+              "ended",
+              "lifted",
+              "active"
+            ],
+            "visible_ids": [
+              5
+            ],
+            "all_ids": [
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": 5
+          }
+        },
+        {
+          "now": "2026-12-15T13:00:00Z",
+          "request": {
+            "lift": {}
+          },
+          "error": "",
+          "created": null,
+          "lifted": [
+            {
+              "id": 5,
+              "domain": null,
+              "reason": "exact end is inactive",
+              "starts_at": "2026-12-15T13:00:00Z",
+              "ends_at": null,
+              "created_by": null,
+              "created_at": "2026-12-15T13:00:00Z",
+              "lifted_at": null,
+              "lifted_by": null
+            }
+          ],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 5,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "server end",
+                "starts_at": "2026-12-15T01:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "app equal end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": "app.example.test",
+                "reason": "app equal later id",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 4,
+                "domain": null,
+                "reason": "server latest end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T14:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "lift last-ending server"
+              },
+              {
+                "id": 5,
+                "domain": null,
+                "reason": "exact end is inactive",
+                "starts_at": "2026-12-15T13:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T13:00:00Z",
+                "lifted_at": "2026-12-15T13:00:00Z",
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "ended",
+              "ended",
+              "ended",
+              "lifted",
+              "lifted"
+            ],
+            "visible_ids": [],
+            "all_ids": [
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "relative-time-and-reasons",
+      "steps": [
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "half hour",
+              "hours": 0.5
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 1,
+            "domain": null,
+            "reason": "half hour",
+            "starts_at": "2026-12-15T12:00:00Z",
+            "ends_at": "2026-12-15T12:30:00Z",
+            "created_by": null,
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 1,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "half hour",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:30:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active"
+            ],
+            "visible_ids": [
+              1
+            ],
+            "all_ids": [
+              1
+            ],
+            "active_id": 1
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "from requested start",
+              "starts_at": "2026-12-16T12:00:00Z",
+              "hours": 1.25
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 2,
+            "domain": null,
+            "reason": "from requested start",
+            "starts_at": "2026-12-16T12:00:00Z",
+            "ends_at": "2026-12-16T13:15:00Z",
+            "created_by": null,
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 2,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "half hour",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:30:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": null,
+                "reason": "from requested start",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": "2026-12-16T13:15:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "scheduled"
+            ],
+            "visible_ids": [
+              2,
+              1
+            ],
+            "all_ids": [
+              2,
+              1
+            ],
+            "active_id": 1
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "90 days is allowed",
+              "hours": 2160
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 3,
+            "domain": null,
+            "reason": "90 days is allowed",
+            "starts_at": "2026-12-15T12:00:00Z",
+            "ends_at": "2027-03-15T12:00:00Z",
+            "created_by": null,
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 3,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "half hour",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:30:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": null,
+                "reason": "from requested start",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": "2026-12-16T13:15:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": null,
+                "reason": "90 days is allowed",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2027-03-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "scheduled",
+              "active"
+            ],
+            "visible_ids": [
+              3,
+              2,
+              1
+            ],
+            "all_ids": [
+              3,
+              2,
+              1
+            ],
+            "active_id": 3
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "90 days plus ten microseconds",
+              "hours": 2160.000000003
+            }
+          },
+          "error": "ends_at",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 3,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "half hour",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:30:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": null,
+                "reason": "from requested start",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": "2026-12-16T13:15:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": null,
+                "reason": "90 days is allowed",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2027-03-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "scheduled",
+              "active"
+            ],
+            "visible_ids": [
+              3,
+              2,
+              1
+            ],
+            "all_ids": [
+              3,
+              2,
+              1
+            ],
+            "active_id": 3
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "explicit maximum end",
+              "ends_at": "2027-03-15T12:00:00.123456Z"
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 4,
+            "domain": null,
+            "reason": "explicit maximum end",
+            "starts_at": "2026-12-15T12:00:00Z",
+            "ends_at": "2027-03-15T12:00:00Z",
+            "created_by": null,
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 4,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "half hour",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:30:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": null,
+                "reason": "from requested start",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": "2026-12-16T13:15:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": null,
+                "reason": "90 days is allowed",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2027-03-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 4,
+                "domain": null,
+                "reason": "explicit maximum end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2027-03-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "scheduled",
+              "active",
+              "active"
+            ],
+            "visible_ids": [
+              4,
+              3,
+              2,
+              1
+            ],
+            "all_ids": [
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": 4
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "explicit one microsecond too long",
+              "ends_at": "2027-03-15T12:00:00.123457Z"
+            }
+          },
+          "error": "ends_at",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 4,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "half hour",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:30:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": null,
+                "reason": "from requested start",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": "2026-12-16T13:15:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": null,
+                "reason": "90 days is allowed",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2027-03-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 4,
+                "domain": null,
+                "reason": "explicit maximum end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2027-03-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "scheduled",
+              "active",
+              "active"
+            ],
+            "visible_ids": [
+              4,
+              3,
+              2,
+              1
+            ],
+            "all_ids": [
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": 4
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "one microsecond",
+              "hours": 2.7777777777777777e-10,
+              "starts_at": "2026-12-15T12:00:00.999999Z"
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 5,
+            "domain": null,
+            "reason": "one microsecond",
+            "starts_at": "2026-12-15T12:00:00Z",
+            "ends_at": "2026-12-15T12:00:01Z",
+            "created_by": null,
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 5,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "half hour",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:30:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": null,
+                "reason": "from requested start",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": "2026-12-16T13:15:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": null,
+                "reason": "90 days is allowed",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2027-03-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 4,
+                "domain": null,
+                "reason": "explicit maximum end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2027-03-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 5,
+                "domain": null,
+                "reason": "one microsecond",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:00:01Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "scheduled",
+              "active",
+              "active",
+              "active"
+            ],
+            "visible_ids": [
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "all_ids": [
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": 4
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "rounded to zero",
+              "hours": 1.3888888888888888e-10
+            }
+          },
+          "error": "ends_at",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 5,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "half hour",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:30:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": null,
+                "reason": "from requested start",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": "2026-12-16T13:15:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": null,
+                "reason": "90 days is allowed",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2027-03-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 4,
+                "domain": null,
+                "reason": "explicit maximum end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2027-03-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 5,
+                "domain": null,
+                "reason": "one microsecond",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:00:01Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "scheduled",
+              "active",
+              "active",
+              "active"
+            ],
+            "visible_ids": [
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "all_ids": [
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": 4
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "positive but equal stored bounds",
+              "hours": 2.777777777777778e-05
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 6,
+            "domain": null,
+            "reason": "positive but equal stored bounds",
+            "starts_at": "2026-12-15T12:00:00Z",
+            "ends_at": "2026-12-15T12:00:00Z",
+            "created_by": null,
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 6,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "half hour",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:30:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": null,
+                "reason": "from requested start",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": "2026-12-16T13:15:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": null,
+                "reason": "90 days is allowed",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2027-03-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 4,
+                "domain": null,
+                "reason": "explicit maximum end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2027-03-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 5,
+                "domain": null,
+                "reason": "one microsecond",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:00:01Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 6,
+                "domain": null,
+                "reason": "positive but equal stored bounds",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "scheduled",
+              "active",
+              "active",
+              "active",
+              "ended"
+            ],
+            "visible_ids": [
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "all_ids": [
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": 4
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2"
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 7,
+            "domain": null,
+            "reason": "\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2",
+            "starts_at": "2026-12-15T12:00:00Z",
+            "ends_at": null,
+            "created_by": null,
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 7,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "half hour",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:30:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": null,
+                "reason": "from requested start",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": "2026-12-16T13:15:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": null,
+                "reason": "90 days is allowed",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2027-03-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 4,
+                "domain": null,
+                "reason": "explicit maximum end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2027-03-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 5,
+                "domain": null,
+                "reason": "one microsecond",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:00:01Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 6,
+                "domain": null,
+                "reason": "positive but equal stored bounds",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 7,
+                "domain": null,
+                "reason": "\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "scheduled",
+              "active",
+              "active",
+              "active",
+              "ended",
+              "active"
+            ],
+            "visible_ids": [
+              7,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "all_ids": [
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": 7
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2"
+            }
+          },
+          "error": "reason",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 7,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "half hour",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:30:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": null,
+                "reason": "from requested start",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": "2026-12-16T13:15:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": null,
+                "reason": "90 days is allowed",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2027-03-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 4,
+                "domain": null,
+                "reason": "explicit maximum end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2027-03-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 5,
+                "domain": null,
+                "reason": "one microsecond",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:00:01Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 6,
+                "domain": null,
+                "reason": "positive but equal stored bounds",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 7,
+                "domain": null,
+                "reason": "\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "scheduled",
+              "active",
+              "active",
+              "active",
+              "ended",
+              "active"
+            ],
+            "visible_ids": [
+              7,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "all_ids": [
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": 7
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "\t\n\u2003\u001d"
+            }
+          },
+          "error": "reason",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 7,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "half hour",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:30:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": null,
+                "reason": "from requested start",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": "2026-12-16T13:15:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": null,
+                "reason": "90 days is allowed",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2027-03-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 4,
+                "domain": null,
+                "reason": "explicit maximum end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2027-03-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 5,
+                "domain": null,
+                "reason": "one microsecond",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:00:01Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 6,
+                "domain": null,
+                "reason": "positive but equal stored bounds",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 7,
+                "domain": null,
+                "reason": "\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "scheduled",
+              "active",
+              "active",
+              "active",
+              "ended",
+              "active"
+            ],
+            "visible_ids": [
+              7,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "all_ids": [
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": 7
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "newest\", plus commas, kept\ninside",
+              "by": ""
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 8,
+            "domain": null,
+            "reason": "newest\", plus commas, kept\ninside",
+            "starts_at": "2026-12-15T12:00:00Z",
+            "ends_at": null,
+            "created_by": "",
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 8,
+            "rows": [
+              {
+                "id": 1,
+                "domain": null,
+                "reason": "half hour",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:30:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 2,
+                "domain": null,
+                "reason": "from requested start",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": "2026-12-16T13:15:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": null,
+                "reason": "90 days is allowed",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2027-03-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 4,
+                "domain": null,
+                "reason": "explicit maximum end",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2027-03-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 5,
+                "domain": null,
+                "reason": "one microsecond",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:00:01Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 6,
+                "domain": null,
+                "reason": "positive but equal stored bounds",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T12:00:00Z",
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 7,
+                "domain": null,
+                "reason": "\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2\ud83d\udfe2",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": null,
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 8,
+                "domain": null,
+                "reason": "newest\", plus commas, kept\ninside",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": null,
+                "created_by": "",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "active",
+              "scheduled",
+              "active",
+              "active",
+              "active",
+              "ended",
+              "active",
+              "active"
+            ],
+            "visible_ids": [
+              8,
+              7,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "all_ids": [
+              8,
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": 8
+          }
+        }
+      ]
+    },
+    {
+      "name": "rejected-edits",
+      "steps": [
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "",
+              "domain": "missing.example.test",
+              "ends_at": "2026-12-15T13:00:00Z",
+              "hours": 5
+            }
+          },
+          "error": "reason",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 0,
+            "rows": []
+          },
+          "view": {
+            "states": [],
+            "visible_ids": [],
+            "all_ids": [],
+            "active_id": null
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "both ends",
+              "ends_at": "2026-12-15T13:00:00Z",
+              "hours": 5
+            }
+          },
+          "error": "ends_at",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 0,
+            "rows": []
+          },
+          "view": {
+            "states": [],
+            "visible_ids": [],
+            "all_ids": [],
+            "active_id": null
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "hours zero",
+              "hours": 0
+            }
+          },
+          "error": "hours",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 0,
+            "rows": []
+          },
+          "view": {
+            "states": [],
+            "visible_ids": [],
+            "all_ids": [],
+            "active_id": null
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "hours negative",
+              "hours": -1
+            }
+          },
+          "error": "hours",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 0,
+            "rows": []
+          },
+          "view": {
+            "states": [],
+            "visible_ids": [],
+            "all_ids": [],
+            "active_id": null
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "end equals start",
+              "starts_at": "2026-12-15T13:00:00Z",
+              "ends_at": "2026-12-15T13:00:00Z"
+            }
+          },
+          "error": "ends_at",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 0,
+            "rows": []
+          },
+          "view": {
+            "states": [],
+            "visible_ids": [],
+            "all_ids": [],
+            "active_id": null
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "end before start",
+              "starts_at": "2026-12-15T14:00:00Z",
+              "ends_at": "2026-12-15T13:00:00Z"
+            }
+          },
+          "error": "ends_at",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 0,
+            "rows": []
+          },
+          "view": {
+            "states": [],
+            "visible_ids": [],
+            "all_ids": [],
+            "active_id": null
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "unknown app",
+              "domain": "missing.example.test"
+            }
+          },
+          "error": "unknown-app",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 0,
+            "rows": []
+          },
+          "view": {
+            "states": [],
+            "visible_ids": [],
+            "all_ids": [],
+            "active_id": null
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "empty app is not server",
+              "domain": ""
+            }
+          },
+          "error": "unknown-app",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 0,
+            "rows": []
+          },
+          "view": {
+            "states": [],
+            "visible_ids": [],
+            "all_ids": [],
+            "active_id": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "replace-by-composition",
+      "steps": [
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "create": {
+              "reason": "initial",
+              "domain": "app.example.test",
+              "starts_at": "2026-12-16T12:00:00Z",
+              "by": "original"
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 1,
+            "domain": "app.example.test",
+            "reason": "initial",
+            "starts_at": "2026-12-16T12:00:00Z",
+            "ends_at": null,
+            "created_by": "original",
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 1,
+            "rows": [
+              {
+                "id": 1,
+                "domain": "app.example.test",
+                "reason": "initial",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": "original",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "scheduled"
+            ],
+            "visible_ids": [
+              1
+            ],
+            "all_ids": [
+              1
+            ],
+            "active_id": null
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "replace": {
+              "id": 1,
+              "new": {
+                "reason": "amended timing",
+                "domain": "app.example.test",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "by": "replacement"
+              }
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 2,
+            "domain": "app.example.test",
+            "reason": "amended timing",
+            "starts_at": "2026-12-15T12:00:00Z",
+            "ends_at": "2026-12-15T13:00:00Z",
+            "created_by": "replacement",
+            "created_at": "2026-12-15T12:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [
+            {
+              "id": 1,
+              "domain": "app.example.test",
+              "reason": "initial",
+              "starts_at": "2026-12-16T12:00:00Z",
+              "ends_at": null,
+              "created_by": "original",
+              "created_at": "2026-12-15T12:00:00Z",
+              "lifted_at": null,
+              "lifted_by": null
+            }
+          ],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 2,
+            "rows": [
+              {
+                "id": 1,
+                "domain": "app.example.test",
+                "reason": "initial",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": "original",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "replacement"
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "amended timing",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": "replacement",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "lifted",
+              "active"
+            ],
+            "visible_ids": [
+              2
+            ],
+            "all_ids": [
+              2,
+              1
+            ],
+            "active_id": 2
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "replace": {
+              "id": 2,
+              "new": {
+                "reason": "unexpected change of scope",
+                "ends_at": "2026-12-15T14:00:00Z"
+              }
+            }
+          },
+          "error": "replace",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 2,
+            "rows": [
+              {
+                "id": 1,
+                "domain": "app.example.test",
+                "reason": "initial",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": "original",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "replacement"
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "amended timing",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": "replacement",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "lifted",
+              "active"
+            ],
+            "visible_ids": [
+              2
+            ],
+            "all_ids": [
+              2,
+              1
+            ],
+            "active_id": 2
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "replace": {
+              "id": 2,
+              "new": {
+                "reason": "too long",
+                "domain": "app.example.test",
+                "hours": 2200
+              }
+            }
+          },
+          "error": "ends_at",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 2,
+            "rows": [
+              {
+                "id": 1,
+                "domain": "app.example.test",
+                "reason": "initial",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": "original",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "replacement"
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "amended timing",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": "replacement",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "lifted",
+              "active"
+            ],
+            "visible_ids": [
+              2
+            ],
+            "all_ids": [
+              2,
+              1
+            ],
+            "active_id": 2
+          }
+        },
+        {
+          "now": "2026-12-15T12:00:00.123456Z",
+          "request": {
+            "replace": {
+              "id": 1,
+              "new": {
+                "reason": "already lifted",
+                "domain": "app.example.test"
+              }
+            }
+          },
+          "error": "replace",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 2,
+            "rows": [
+              {
+                "id": 1,
+                "domain": "app.example.test",
+                "reason": "initial",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": "original",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "replacement"
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "amended timing",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": "replacement",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "lifted",
+              "active"
+            ],
+            "visible_ids": [
+              2
+            ],
+            "all_ids": [
+              2,
+              1
+            ],
+            "active_id": 2
+          }
+        },
+        {
+          "now": "2026-12-15T13:00:00Z",
+          "request": {
+            "replace": {
+              "id": 2,
+              "new": {
+                "reason": "already ended",
+                "domain": "app.example.test"
+              }
+            }
+          },
+          "error": "replace",
+          "created": null,
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 2,
+            "rows": [
+              {
+                "id": 1,
+                "domain": "app.example.test",
+                "reason": "initial",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": "original",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "replacement"
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "amended timing",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": "replacement",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "lifted",
+              "ended"
+            ],
+            "visible_ids": [],
+            "all_ids": [
+              2,
+              1
+            ],
+            "active_id": null
+          }
+        },
+        {
+          "now": "2026-12-15T13:00:00Z",
+          "request": {
+            "create": {
+              "reason": "server initial",
+              "by": "server"
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 3,
+            "domain": null,
+            "reason": "server initial",
+            "starts_at": "2026-12-15T13:00:00Z",
+            "ends_at": null,
+            "created_by": "server",
+            "created_at": "2026-12-15T13:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 3,
+            "rows": [
+              {
+                "id": 1,
+                "domain": "app.example.test",
+                "reason": "initial",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": "original",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "replacement"
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "amended timing",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": "replacement",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": null,
+                "reason": "server initial",
+                "starts_at": "2026-12-15T13:00:00Z",
+                "ends_at": null,
+                "created_by": "server",
+                "created_at": "2026-12-15T13:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "lifted",
+              "ended",
+              "active"
+            ],
+            "visible_ids": [
+              3
+            ],
+            "all_ids": [
+              3,
+              2,
+              1
+            ],
+            "active_id": 3
+          }
+        },
+        {
+          "now": "2026-12-15T13:00:00Z",
+          "request": {
+            "replace": {
+              "id": 3,
+              "new": {
+                "reason": "server replacement",
+                "by": "server newer"
+              }
+            }
+          },
+          "error": "",
+          "created": {
+            "id": 4,
+            "domain": null,
+            "reason": "server replacement",
+            "starts_at": "2026-12-15T13:00:00Z",
+            "ends_at": null,
+            "created_by": "server newer",
+            "created_at": "2026-12-15T13:00:00Z",
+            "lifted_at": null,
+            "lifted_by": null
+          },
+          "lifted": [
+            {
+              "id": 3,
+              "domain": null,
+              "reason": "server initial",
+              "starts_at": "2026-12-15T13:00:00Z",
+              "ends_at": null,
+              "created_by": "server",
+              "created_at": "2026-12-15T13:00:00Z",
+              "lifted_at": null,
+              "lifted_by": null
+            }
+          ],
+          "calendar": {
+            "apps": [
+              "app.example.test",
+              "peer.example.test",
+              "App.example.test"
+            ],
+            "last_id": 4,
+            "rows": [
+              {
+                "id": 1,
+                "domain": "app.example.test",
+                "reason": "initial",
+                "starts_at": "2026-12-16T12:00:00Z",
+                "ends_at": null,
+                "created_by": "original",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": "2026-12-15T12:00:00Z",
+                "lifted_by": "replacement"
+              },
+              {
+                "id": 2,
+                "domain": "app.example.test",
+                "reason": "amended timing",
+                "starts_at": "2026-12-15T12:00:00Z",
+                "ends_at": "2026-12-15T13:00:00Z",
+                "created_by": "replacement",
+                "created_at": "2026-12-15T12:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              },
+              {
+                "id": 3,
+                "domain": null,
+                "reason": "server initial",
+                "starts_at": "2026-12-15T13:00:00Z",
+                "ends_at": null,
+                "created_by": "server",
+                "created_at": "2026-12-15T13:00:00Z",
+                "lifted_at": "2026-12-15T13:00:00Z",
+                "lifted_by": "server newer"
+              },
+              {
+                "id": 4,
+                "domain": null,
+                "reason": "server replacement",
+                "starts_at": "2026-12-15T13:00:00Z",
+                "ends_at": null,
+                "created_by": "server newer",
+                "created_at": "2026-12-15T13:00:00Z",
+                "lifted_at": null,
+                "lifted_by": null
+              }
+            ]
+          },
+          "view": {
+            "states": [
+              "lifted",
+              "ended",
+              "lifted",
+              "active"
+            ],
+            "visible_ids": [
+              4
+            ],
+            "all_ids": [
+              4,
+              3,
+              2,
+              1
+            ],
+            "active_id": 4
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1383 @@
+[
+  {
+    "name": "missing-app-automatic-none",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "missing-app-automatic-server",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 4,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 4,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "missing-app-automatic-other",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 9,
+        "domain": "other.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": null,
+        "lifted_at": null
+      }
+    ],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "regular-automatic-paused-none",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [],
+    "kind": "paused",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": "rollback"
+  },
+  {
+    "name": "regular-automatic-paused-app",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 1,
+    "freeze_domain": "shop.test",
+    "expected_paused_by": null
+  },
+  {
+    "name": "regular-automatic-paused-server",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 4,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 4,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "regular-automatic-paused-other",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 9,
+        "domain": "other.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": null,
+        "lifted_at": null
+      }
+    ],
+    "kind": "paused",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": "rollback"
+  },
+  {
+    "name": "regular-automatic-unpaused-none",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "regular-automatic-unpaused-app",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 1,
+    "freeze_domain": "shop.test",
+    "expected_paused_by": null
+  },
+  {
+    "name": "regular-automatic-unpaused-server",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 4,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 4,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "regular-automatic-unpaused-other",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 9,
+        "domain": "other.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": null,
+        "lifted_at": null
+      }
+    ],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "preview-automatic-paused-none",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": true,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "preview-automatic-paused-app",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": true,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "preview-automatic-paused-server",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": true,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 4,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "preview-automatic-paused-other",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": true,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 9,
+        "domain": "other.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": null,
+        "lifted_at": null
+      }
+    ],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "preview-automatic-unpaused-none",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": true,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "preview-automatic-unpaused-app",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": true,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "preview-automatic-unpaused-server",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": true,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 4,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "preview-automatic-unpaused-other",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": true,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 9,
+        "domain": "other.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": null,
+        "lifted_at": null
+      }
+    ],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "automatic-before-start",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T05:59:59.999999Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "paused",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": "rollback"
+  },
+  {
+    "name": "automatic-start",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T06:00:00Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 1,
+    "freeze_domain": "shop.test",
+    "expected_paused_by": null
+  },
+  {
+    "name": "automatic-before-end",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:59:59.999999Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 1,
+    "freeze_domain": "shop.test",
+    "expected_paused_by": null
+  },
+  {
+    "name": "automatic-end",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T08:00:00Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "paused",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": "rollback"
+  },
+  {
+    "name": "automatic-offset-at-end",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T13:30:00+05:30",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "paused",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": "rollback"
+  },
+  {
+    "name": "missing-app-manual-none",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": false,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "missing-app-manual-server",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": false,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 4,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 4,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "missing-app-manual-other",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": false,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 9,
+        "domain": "other.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": null,
+        "lifted_at": null
+      }
+    ],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "regular-manual-paused-none",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "regular-manual-paused-app",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 1,
+    "freeze_domain": "shop.test",
+    "expected_paused_by": null
+  },
+  {
+    "name": "regular-manual-paused-server",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 4,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 4,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "regular-manual-paused-other",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 9,
+        "domain": "other.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": null,
+        "lifted_at": null
+      }
+    ],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "regular-manual-unpaused-none",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": false,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "regular-manual-unpaused-app",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": false,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 1,
+    "freeze_domain": "shop.test",
+    "expected_paused_by": null
+  },
+  {
+    "name": "regular-manual-unpaused-server",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": false,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 4,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 4,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "regular-manual-unpaused-other",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": false,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 9,
+        "domain": "other.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": null,
+        "lifted_at": null
+      }
+    ],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "preview-manual-paused-none",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": true,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "preview-manual-paused-app",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": true,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "preview-manual-paused-server",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": true,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 4,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "preview-manual-paused-other",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": true,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 9,
+        "domain": "other.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": null,
+        "lifted_at": null
+      }
+    ],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "preview-manual-unpaused-none",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": true,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "preview-manual-unpaused-app",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": true,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "preview-manual-unpaused-server",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": true,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 4,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "preview-manual-unpaused-other",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": true,
+    "paused": false,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 9,
+        "domain": "other.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": null,
+        "lifted_at": null
+      }
+    ],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "manual-before-start",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T05:59:59.999999Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "manual-start",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T06:00:00Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 1,
+    "freeze_domain": "shop.test",
+    "expected_paused_by": null
+  },
+  {
+    "name": "manual-before-end",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:59:59.999999Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 1,
+    "freeze_domain": "shop.test",
+    "expected_paused_by": null
+  },
+  {
+    "name": "manual-end",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T08:00:00Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "manual-offset-at-end",
+    "domain": "shop.test",
+    "automatic": false,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T13:30:00+05:30",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "open",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "pause-no-actor",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": null,
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [],
+    "kind": "paused",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "pause-empty-actor",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [],
+    "kind": "paused",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": ""
+  },
+  {
+    "name": "pause-named-actor",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "operator",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [],
+    "kind": "paused",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": "operator"
+  },
+  {
+    "name": "lifted-app-falls-through",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "operator",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": "2026-12-15T07:00:00Z"
+      }
+    ],
+    "kind": "paused",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": "operator"
+  },
+  {
+    "name": "future-lift-recorded",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": "2026-12-15T09:00:00Z"
+      }
+    ],
+    "kind": "paused",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": "rollback"
+  },
+  {
+    "name": "app-lifted-server-remains",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 4,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      },
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": null,
+        "lifted_at": "2026-12-15T07:00:00Z"
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 4,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "server-later",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      },
+      {
+        "id": 9,
+        "domain": "other.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": null,
+        "lifted_at": null
+      },
+      {
+        "id": 2,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T09:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 2,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "app-later",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T09:00:00Z",
+        "lifted_at": null
+      },
+      {
+        "id": 4,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 1,
+    "freeze_domain": "shop.test",
+    "expected_paused_by": null
+  },
+  {
+    "name": "same-end-app-wins",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 4,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      },
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 1,
+    "freeze_domain": "shop.test",
+    "expected_paused_by": null
+  },
+  {
+    "name": "same-end-server-id",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 11,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      },
+      {
+        "id": 4,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 11,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "same-end-app-id",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 2,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      },
+      {
+        "id": 4,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      },
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 2,
+    "freeze_domain": "shop.test",
+    "expected_paused_by": null
+  },
+  {
+    "name": "open-ended-server",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      },
+      {
+        "id": 3,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": null,
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 3,
+    "freeze_domain": null,
+    "expected_paused_by": null
+  },
+  {
+    "name": "open-ended-both",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 3,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": null,
+        "lifted_at": null
+      },
+      {
+        "id": 2,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": null,
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 2,
+    "freeze_domain": "shop.test",
+    "expected_paused_by": null
+  },
+  {
+    "name": "offset-app-ties",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 1,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T13:30:00+05:30",
+        "lifted_at": null
+      },
+      {
+        "id": 4,
+        "domain": null,
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "frozen",
+    "freeze_id": 1,
+    "freeze_domain": "shop.test",
+    "expected_paused_by": null
+  },
+  {
+    "name": "domain-case-exact",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 6,
+        "domain": "SHOP.test",
+        "starts_at": "2026-12-15T06:00:00Z",
+        "ends_at": "2026-12-15T08:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "paused",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": "rollback"
+  },
+  {
+    "name": "equal-stored-instants",
+    "domain": "shop.test",
+    "automatic": true,
+    "preview": false,
+    "paused": true,
+    "paused_by": "rollback",
+    "now": "2026-12-15T07:00:00Z",
+    "rows": [
+      {
+        "id": 7,
+        "domain": "shop.test",
+        "starts_at": "2026-12-15T07:00:00Z",
+        "ends_at": "2026-12-15T07:00:00Z",
+        "lifted_at": null
+      }
+    ],
+    "kind": "paused",
+    "freeze_id": null,
+    "freeze_domain": null,
+    "expected_paused_by": "rollback"
+  }
+]

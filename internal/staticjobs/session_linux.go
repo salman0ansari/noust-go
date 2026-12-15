@@ -15,6 +15,7 @@ import (
 
 	"github.com/salman0ansari/noust-go/internal/control"
 	"github.com/salman0ansari/noust-go/internal/jobqueue"
+	"github.com/salman0ansari/noust-go/internal/protectedpath"
 	"github.com/salman0ansari/noust-go/internal/release"
 )
 
@@ -29,10 +30,12 @@ var (
 // Fixture is trusted local configuration for an already authorized, single
 // synthetic domain. Never derive paths, owner or domain from job contents.
 type Fixture struct {
-	Ledger    string
-	Workspace release.PrivateWorkspace
-	Owner     jobqueue.Owner
-	Domain    string
+	Ledger      string
+	Workspace   release.PrivateWorkspace
+	Owner       jobqueue.Owner
+	Domain      string
+	timedParent protectedpath.ParentPin
+	timedSalt   string
 }
 
 // Admission and Approval model two distinct decisions from a trusted test

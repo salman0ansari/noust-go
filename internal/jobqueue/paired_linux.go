@@ -36,6 +36,15 @@ type PairIdentity struct {
 }
 
 func (q *Queue) format() string {
+	if q.managed {
+		return "NJQ6"
+	}
+	if q.timed() {
+		return "NJQ5"
+	}
+	if q.freeze {
+		return "NJQ4"
+	}
 	if q.pair != nil {
 		return "NJQ2"
 	}
@@ -48,6 +57,15 @@ func (q *Queue) markerName() string {
 	return marker
 }
 func (q *Queue) formatVersion() uint32 {
+	if q.managed {
+		return 6
+	}
+	if q.timed() {
+		return 5
+	}
+	if q.freeze {
+		return 4
+	}
 	if q.pair != nil {
 		return 2
 	}
@@ -58,6 +76,12 @@ func (q *Queue) schema() []string {
 	ddl := []string{fmt.Sprintf("PRAGMA application_id=%d", q.applicationID()), fmt.Sprintf("PRAGMA user_version=%d", q.formatVersion()), identityDDL, jobsDDL, activeDDL}
 	if q.pair != nil {
 		ddl = append(ddl, pairDDL, attemptDDL, stageDDL)
+	}
+	if q.freeze {
+		ddl = append(ddl, policyOnlyDDL, epochDDL)
+	}
+	if q.timed() {
+		ddl = append(ddl, timedDDL)
 	}
 	return ddl
 }
@@ -113,7 +137,15 @@ func (q *Queue) Pair() (PairIdentity, string) {
 	return *q.pair, q.pairTag(q.binding)
 }
 func (q *Queue) pairTag(label string) string {
-	return fmt.Sprintf("%x", sha256.Sum256([]byte("noust/job-pair/v2\x00"+q.binding+"\x00"+
+	profile := "noust/job-pair/v2"
+	if q.managed {
+		profile = "noust/job-pair/v6/schedule-fixture"
+	} else if q.timed() {
+		profile = "noust/job-pair/v5"
+	} else if q.freeze {
+		profile = "noust/job-pair/v4"
+	}
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(profile+"\x00"+q.binding+"\x00"+
 		q.pair.Generation+"\x00"+q.pair.Workspace+"\x00"+q.pair.Domain+"\x00"+label)))
 }
 
@@ -127,6 +159,7 @@ type Attempt struct {
 	Sequence, Started int64
 	Request           Request
 	Pins              SwitchPins
+	Epoch             int64 `json:"epoch,omitempty"` // zero and absent for legacy v2
 }
 type PairedAttempt struct {
 	Attempt
@@ -157,8 +190,11 @@ func (q *Queue) readAttempt(ctx context.Context, tx *sql.Tx) (PairedAttempt, boo
 		}
 		return a, false, nil
 	}
-	if err != nil || json.Unmarshal([]byte(raw), &a.Attempt) != nil || !a.Attempt.valid() ||
-		a.Request.Domain != q.pair.Domain {
+	if err != nil || q.managed || json.Unmarshal([]byte(raw), &a.Attempt) != nil || !a.Attempt.valid() ||
+		a.Request.Domain != q.pair.Domain || !q.freeze && a.Epoch != 0 {
+		return PairedAttempt{}, false, ErrLab
+	}
+	if q.freeze && (a.Request.Type == Rollback || q.checkEpoch(ctx, tx, a.Request.ID, a.Epoch) != nil) {
 		return PairedAttempt{}, false, ErrLab
 	}
 	body, _ := json.Marshal(a.Attempt)
@@ -200,14 +236,26 @@ func (q *Queue) Attempt(ctx context.Context) (PairedAttempt, bool, error) {
 }
 
 func (q *Queue) BeginPaired(ctx context.Context, c Claim, expect Request, pins SwitchPins) (PairedAttempt, error) {
-	if q.pair == nil || c.queue != q || c.id != expect.ID || expect.Domain != q.pair.Domain {
+	if q.freeze {
+		return PairedAttempt{}, ErrTransition
+	}
+	return q.beginPaired(ctx, c, expect, pins, 0)
+}
+
+func (q *Queue) beginPaired(ctx context.Context, c Claim, expect Request, pins SwitchPins, epoch int64) (PairedAttempt, error) {
+	if q.managed || q.pair == nil || c.queue != q || c.id != expect.ID || expect.Domain != q.pair.Domain {
 		return PairedAttempt{}, ErrTransition
 	}
 	var nonce [32]byte
 	if _, err := rand.Read(nonce[:]); err != nil {
 		return PairedAttempt{}, ErrStore
 	}
-	return transact(ctx, q, func(tx *sql.Tx) (PairedAttempt, error) {
+	return guardTransaction(ctx, q, func(tx *sql.Tx) (PairedAttempt, error) {
+		if q.freeze {
+			if err := q.checkEpoch(ctx, tx, c.id, epoch); err != nil {
+				return PairedAttempt{}, err
+			}
+		}
 		if _, ok, err := q.readAttempt(ctx, tx); ok || err != nil {
 			return PairedAttempt{}, ErrTransition
 		}
@@ -215,9 +263,16 @@ func (q *Queue) BeginPaired(ctx context.Context, c Claim, expect Request, pins S
 		if err != nil || j.Request != expect || j.Status != Running || j.Activating || j.CancelRequested || j.StartedAt == nil {
 			return PairedAttempt{}, ErrTransition
 		}
-		a := Attempt{Nonce: hex.EncodeToString(nonce[:]), Started: j.StartedAt.UnixMicro(), Request: expect, Pins: pins}
+		a := Attempt{Epoch: epoch, Nonce: hex.EncodeToString(nonce[:]), Started: j.StartedAt.UnixMicro(), Request: expect, Pins: pins}
 		if err := tx.QueryRowContext(ctx, "SELECT seq FROM static_jobs WHERE id=?", c.id).Scan(&a.Sequence); err != nil || !a.valid() {
 			return PairedAttempt{}, ErrTransition
+		}
+		// Check the latched request, never the caller's Claim.Job copy. This
+		// runs only for a new reservation, not for recovery or settlement.
+		if q.timed() {
+			if _, err := q.checkTimed(ctx, tx, j.CreatedAt.UnixMicro(), &j); err != nil {
+				return PairedAttempt{}, err
+			}
 		}
 		raw, _ := json.Marshal(a)
 		if _, err := tx.ExecContext(ctx, "INSERT INTO switch_attempt VALUES(1,?,'running')", string(raw)); err != nil {
@@ -287,6 +342,17 @@ func (q *Queue) PairedOrphans(ctx context.Context) error {
 		var bad bool
 		if tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM static_jobs WHERE domain!=? OR activating=1)", q.pair.Domain).Scan(&bad) != nil || bad {
 			return struct{}{}, ErrLab
+		}
+		if q.freeze {
+			if err := q.verifyFreeze(ctx, tx); err != nil {
+				return struct{}{}, err
+			}
+			// A committed hold/cancel wins even if its claimant died before
+			// acknowledging it (and even if the hold has since been lifted).
+			if _, err := tx.ExecContext(ctx, `UPDATE static_jobs SET status='cancelled',cancelling=0,
+                finished=max(?,started) WHERE status='running' AND cancelling=1 AND activating=0`, q.now().UnixMicro()); err != nil {
+				return struct{}{}, err
+			}
 		}
 		_, err := tx.ExecContext(ctx, `UPDATE static_jobs SET status='failed',interrupted=1,cancelling=0,activating=0,
 			finished=max(?,coalesce(started,created)) WHERE status IN ('pending','running')`, q.now().UnixMicro())
