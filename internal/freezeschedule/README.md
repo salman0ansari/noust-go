@@ -22,8 +22,8 @@ SQLite, validate operators, schedule anything, or grant permission to deploy.
   bounds are accepted as they can result from upstream second truncation.
   These input guards are preview constraints, not Python store errors.
 
-This is not a port of schedule creation, lift mutations, deploy guard
-decisions, audit or enforcement. All fixtures are synthetic.
+This read path alone does not create or lift rows, implement deploy guards,
+or provide audit or enforcement. All fixtures are synthetic.
 
 Scope labels contain 1–253 UTF-8 bytes, with no whitespace or control
 characters. They are compared byte-for-byte. Year 1, including Go's zero

@@ -236,7 +236,7 @@ func openLedger(ctx context.Context, root string, owner Owner, limits Limits, cr
 	}
 	q := &Queue{dir: dir, root: root, freeze: freeze, gate: make(chan struct{}, 1), owner: owner, limits: limits, now: time.Now, pair: pair}
 	if timed != nil {
-		q.timedClock = timed.clock
+		q.timedClock, q.managed = timed.clock, timed.managed
 	}
 	ready := false
 	defer func() {

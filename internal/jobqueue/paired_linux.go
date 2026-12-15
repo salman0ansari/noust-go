@@ -36,6 +36,9 @@ type PairIdentity struct {
 }
 
 func (q *Queue) format() string {
+	if q.managed {
+		return "NJQ6"
+	}
 	if q.timed() {
 		return "NJQ5"
 	}
@@ -54,6 +57,9 @@ func (q *Queue) markerName() string {
 	return marker
 }
 func (q *Queue) formatVersion() uint32 {
+	if q.managed {
+		return 6
+	}
 	if q.timed() {
 		return 5
 	}
@@ -132,7 +138,9 @@ func (q *Queue) Pair() (PairIdentity, string) {
 }
 func (q *Queue) pairTag(label string) string {
 	profile := "noust/job-pair/v2"
-	if q.timed() {
+	if q.managed {
+		profile = "noust/job-pair/v6/schedule-fixture"
+	} else if q.timed() {
 		profile = "noust/job-pair/v5"
 	} else if q.freeze {
 		profile = "noust/job-pair/v4"
@@ -182,7 +190,7 @@ func (q *Queue) readAttempt(ctx context.Context, tx *sql.Tx) (PairedAttempt, boo
 		}
 		return a, false, nil
 	}
-	if err != nil || json.Unmarshal([]byte(raw), &a.Attempt) != nil || !a.Attempt.valid() ||
+	if err != nil || q.managed || json.Unmarshal([]byte(raw), &a.Attempt) != nil || !a.Attempt.valid() ||
 		a.Request.Domain != q.pair.Domain || !q.freeze && a.Epoch != 0 {
 		return PairedAttempt{}, false, ErrLab
 	}
@@ -235,7 +243,7 @@ func (q *Queue) BeginPaired(ctx context.Context, c Claim, expect Request, pins S
 }
 
 func (q *Queue) beginPaired(ctx context.Context, c Claim, expect Request, pins SwitchPins, epoch int64) (PairedAttempt, error) {
-	if q.pair == nil || c.queue != q || c.id != expect.ID || expect.Domain != q.pair.Domain {
+	if q.managed || q.pair == nil || c.queue != q || c.id != expect.ID || expect.Domain != q.pair.Domain {
 		return PairedAttempt{}, ErrTransition
 	}
 	var nonce [32]byte

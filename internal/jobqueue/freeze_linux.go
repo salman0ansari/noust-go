@@ -46,6 +46,9 @@ func (q *Queue) verifyFreeze(ctx context.Context, tx *sql.Tx) error {
 	if err != nil {
 		return err
 	}
+	if q.managed && state.Frozen {
+		return ErrLab
+	}
 	var bad bool
 	// Old terminal history is valid. A running stale job is allowed only
 	// while it awaits cancellation, never at the activation barrier.
@@ -121,7 +124,7 @@ func (q *Queue) ChangeFreeze(ctx context.Context, change PolicyChange) (PolicyRe
 
 // beforeCommit is only used by offline, in-package rollback tests.
 func (q *Queue) changeFreeze(ctx context.Context, change PolicyChange, beforeCommit func()) (PolicyResult, error) {
-	if !q.freeze || q.recoveryOnly {
+	if !q.freeze || q.recoveryOnly || q.managed {
 		return PolicyResult{}, ErrTransition
 	}
 	if !change.valid() {

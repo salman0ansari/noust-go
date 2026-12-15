@@ -59,9 +59,10 @@ type Queue struct {
 	limits       Limits
 	now          func() time.Time
 	pair         *PairIdentity
-	freeze       bool             // protected manual hold on NJQ4 and NJQ5 only
-	timedClock   func() time.Time // NJQ5 guard clock, never a settlement timestamp
-	recoveryOnly bool             // latched for the lifetime of an interrupted NJQ5 handle
+	freeze       bool             // protected policy ledger; manual hold is NJQ4/NJQ5 only
+	timedClock   func() time.Time // NJQ5/6 guard clock, never a settlement timestamp
+	managed      bool             // NJQ6, queue-only fixture; no workspace or activation
+	recoveryOnly bool             // latched for the lifetime of an interrupted timed handle
 	root         string           // named path even when the directory was acquired via a held parent
 }
 

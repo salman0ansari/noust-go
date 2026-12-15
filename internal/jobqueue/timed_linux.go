@@ -57,8 +57,9 @@ const timedDDL = `CREATE TABLE timed_fixture (
 ) STRICT`
 
 type timedProfile struct {
-	clock func() time.Time
-	seed  string
+	clock   func() time.Time
+	seed    string
+	managed bool
 }
 
 func (q *Queue) timed() bool { return q.timedClock != nil }
@@ -146,10 +147,14 @@ func InitTimedPaired(ctx context.Context, root string, owner Owner, p PairIdenti
 // OpenTimedPaired validates the existing fixture without importing a
 // schedule, replaying a review or advancing an activation.
 func OpenTimedPaired(ctx context.Context, root string, owner Owner, domain string, clock func() time.Time) (*Queue, error) {
-	if clock == nil || !validDomain(domain) {
+	return openTimedLedger(ctx, root, owner, domain, timedProfile{clock: clock})
+}
+
+func openTimedLedger(ctx context.Context, root string, owner Owner, domain string, profile timedProfile) (*Queue, error) {
+	if profile.clock == nil || !validDomain(domain) {
 		return nil, ErrInvalid
 	}
-	q, err := openLedger(ctx, root, owner, Limits{}, false, &PairIdentity{Domain: domain}, true, &timedProfile{clock: clock})
+	q, err := openLedger(ctx, root, owner, Limits{}, false, &PairIdentity{Domain: domain}, true, &profile)
 	if err != nil {
 		return nil, err
 	}
@@ -181,7 +186,11 @@ func (q *Queue) tick(floor int64) (int64, error) {
 // authentication against a writer with control of the ledger.
 func (q *Queue) timedDigest(p PairIdentity, raw string, checked int64) []byte {
 	h := sha256.New()
-	fmt.Fprintf(h, "noust/timed-fixture/v5\x00%s\x00%s\x00%s\x00%s\x00%d\x00%s", q.binding, p.Generation, p.Workspace, p.Domain, checked, raw)
+	ns := "noust/timed-fixture/v5"
+	if q.managed {
+		ns = "noust/schedule-management/v6"
+	}
+	fmt.Fprintf(h, "%s\x00%s\x00%s\x00%s\x00%s\x00%d\x00%s", ns, q.binding, p.Generation, p.Workspace, p.Domain, checked, raw)
 	return h.Sum(nil)
 }
 
@@ -196,6 +205,7 @@ func (q *Queue) seedTimed(ctx context.Context, tx *sql.Tx, raw string) error {
 
 type timedSource struct {
 	snapshot TimedSnapshot
+	calendar *freezeschedule.Calendar // only NJQ6: full metadata is the policy source
 	raw      string
 	checked  int64
 }
@@ -208,8 +218,23 @@ func (q *Queue) readTimed(ctx context.Context, tx *sql.Tx) (timedSource, error) 
 		FROM timed_fixture t JOIN paired_identity p ON p.id=t.id WHERE t.id=1`).Scan(&s.raw, &s.checked, &sum, &p.Generation, &p.Workspace, &p.Domain)
 	if err != nil || !p.valid() || p.Domain != q.pair.Domain || q.pair.Generation != "" && p != *q.pair ||
 		len(s.raw) > maxTimedBytes || s.checked <= 0 || time.UnixMicro(s.checked).UTC().Year() > 9999 ||
-		!bytes.Equal(sum, q.timedDigest(p, s.raw, s.checked)) ||
-		json.Unmarshal([]byte(s.raw), &s.snapshot) != nil || !s.snapshot.valid(p.Domain) {
+		!bytes.Equal(sum, q.timedDigest(p, s.raw, s.checked)) {
+		return timedSource{}, ErrLab
+	}
+	if q.managed {
+		if p.Workspace != managedNoPeer(p.Generation) {
+			return timedSource{}, ErrLab
+		}
+		cal, err := decodeManaged(s.raw, p.Domain)
+		if err != nil {
+			return timedSource{}, ErrLab
+		}
+		s.calendar = &cal
+		s.snapshot = TimedSnapshot{Domain: p.Domain, Target: PrimarySite, Trigger: AutomaticTrigger,
+			Rollout: RolloutEnabled, Rows: cal.GateRows()}
+		return s, nil
+	}
+	if json.Unmarshal([]byte(s.raw), &s.snapshot) != nil || !s.snapshot.valid(p.Domain) {
 		return timedSource{}, ErrLab
 	}
 	// Missing/null required fields, unknown keys and duplicate keys are
@@ -355,8 +380,8 @@ func (q *Queue) checkTimed(ctx context.Context, tx *sql.Tx, since int64, j *Job)
 
 // Since was an admitted, open instant. A later applicable start before or
 // at now invalidates the intent even when no worker ran during the window.
-// The profile's schedule is immutable. Lifted entries were already lifted
-// at initialization; zero-width intervals are never active.
+// This revision's schedule is stable. NJQ6 policy edits retire the
+// previous epoch. Lifted entries and zero-width intervals never apply.
 func (s TimedSnapshot) crossed(since, now time.Time) bool {
 	if s.Target == PreviewSite {
 		return false

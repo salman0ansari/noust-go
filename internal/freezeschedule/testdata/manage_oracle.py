@@ -200,7 +200,7 @@ def evaluate(ref, events, name, steps):
     store = FixtureStore()
     out = []
     for raw_clock, operation in steps:
-        now = datetime.fromisoformat(raw_clock)
+        now = datetime.fromisoformat(raw_clock.replace("Z", "+00:00"))
         ref["utc_now"] = lambda: now
         before_audit = len(events)
         err, created, lifted = "", None, []

@@ -22,7 +22,7 @@ type RolloutResult struct {
 // preview parent, or schedule. Manual and preview lanes never consult a
 // mutable pause. The expected revision is shared with the manual hold.
 func (q *Queue) ChangeTimedRollout(ctx context.Context, expected int64, next RolloutState) (RolloutResult, error) {
-	if q == nil || !q.timed() || q.recoveryOnly {
+	if q == nil || !q.timed() || q.recoveryOnly || q.managed {
 		return RolloutResult{}, ErrTransition
 	}
 	if ctx == nil || expected <= 0 || next != RolloutPaused && next != RolloutEnabled {
