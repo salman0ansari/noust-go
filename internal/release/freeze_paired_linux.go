@@ -16,15 +16,35 @@ import (
 
 // The name fences legacy initializers; the payload is incompatible with
 // v2, identity-only and policy-only stores. There is no in-place conversion.
-const freezeMarkerPrefix = "NRP4 freeze-paired "
+const (
+	freezeMarkerPrefix = "NRP4 freeze-paired "
+	timedMarkerPrefix  = "NRP5 timed-paired "
+)
 
-type freezeIdentity struct {
+// The trusted opener names a profile before it reads disk. Profiles cannot
+// interpret each other's markers, pair records, receipts or switch frames.
+type protectedPairProfile string
+
+const (
+	freezePairProfile protectedPairProfile = freezeMarkerPrefix
+	timedPairProfile  protectedPairProfile = timedMarkerPrefix
+)
+
+func (p protectedPairProfile) namespaces() (key, digest string) {
+	if p == timedPairProfile {
+		return "noust/static-timed/key/v5", "noust/release-pair/v5/timed"
+	}
+	return "noust/static-freeze/key/v4", "noust/release-pair/v4/freeze"
+}
+
+type protectedPairIdentity struct {
+	profile   protectedPairProfile
 	workspace PrivateWorkspace
 	marker    [sha256.Size]byte
 	binding   string // empty only during initialization, before a lease escapes
 }
 
-func sameFreezeDir(parent *os.File, name string, held *os.File) bool {
+func samePairedDir(parent *os.File, name string, held *os.File) bool {
 	named, err := os.Lstat(child(parent, name))
 	if err != nil || !named.IsDir() || !safe(named, true) {
 		return false
@@ -35,15 +55,15 @@ func sameFreezeDir(parent *os.File, name string, held *os.File) bool {
 
 // Revalidate the named peer as well as the held descriptors. A long-lived
 // coordinator must not keep working on a renamed or replaced fixture.
-func (s *store) freezeMatches() bool {
-	id := s.freeze
+func (s *store) protectedPairMatches() bool {
+	id := s.protected
 	parent, err := id.workspace.protectedParent(context.Background())
 	if err != nil {
 		return false
 	}
 	defer parent.Close()
-	if !sameFreezeDir(parent, filepath.Base(id.workspace.Root), s.root) ||
-		!sameFreezeDir(s.root, "releases", s.releases) || !sameFreezeDir(s.root, "served", s.served) {
+	if !samePairedDir(parent, filepath.Base(id.workspace.Root), s.root) ||
+		!samePairedDir(s.root, "releases", s.releases) || !samePairedDir(s.root, "served", s.served) {
 		return false
 	}
 	raw, err := readSmall(s.root, pairedRootMarker)
@@ -54,7 +74,7 @@ func (s *store) freezeMatches() bool {
 	return err == nil && exists == (id.binding != "") && hmac.Equal([]byte(got), []byte(id.binding))
 }
 
-func (w PrivateWorkspace) openFreezeStore(ctx context.Context, p Pair) (*store, error) {
+func (w PrivateWorkspace) openProtectedPairStore(ctx context.Context, p Pair, profile protectedPairProfile) (*store, error) {
 	if !digestRE.MatchString(p.Generation) || !digestRE.MatchString(p.Scope) {
 		return nil, ErrWorkspace
 	}
@@ -67,7 +87,7 @@ func (w PrivateWorkspace) openFreezeStore(ctx context.Context, p Pair) (*store, 
 	if err != nil {
 		return nil, ErrWorkspace
 	}
-	s, err := openStoreRoot(root, true, freezeMarkerPrefix)
+	s, err := openStoreRoot(root, true, string(profile))
 	if err != nil {
 		return nil, ErrWorkspace
 	}
@@ -79,13 +99,15 @@ func (w PrivateWorkspace) openFreezeStore(ctx context.Context, p Pair) (*store, 
 	// Derive a distinct key for all existing artifact, review and journal
 	// seals, not just for the pair record. No release key is user-supplied.
 	st := fi.Sys().(*syscall.Stat_t)
-	s.freeze = &freezeIdentity{
+	s.protected = &protectedPairIdentity{
+		profile:   profile,
 		workspace: w,
-		marker:    sha256.Sum256([]byte(freezeMarkerPrefix + hex.EncodeToString(s.key) + "\n")),
+		marker:    sha256.Sum256([]byte(string(profile) + hex.EncodeToString(s.key) + "\n")),
 	}
 	mac := hmac.New(sha256.New, s.key)
-	fmt.Fprintf(mac, "noust/static-freeze/key/v4\x00%s\x00%d:%d:%d\x00%s\x00%s",
-		w.Root, st.Uid, st.Dev, st.Ino, p.Generation, p.Scope)
+	keyNS, _ := profile.namespaces()
+	fmt.Fprintf(mac, "%s\x00%s\x00%d:%d:%d\x00%s\x00%s",
+		keyNS, w.Root, st.Uid, st.Dev, st.Ino, p.Generation, p.Scope)
 	clear(s.key)
 	s.key = mac.Sum(nil)
 	return s, nil
@@ -94,6 +116,10 @@ func (w PrivateWorkspace) openFreezeStore(ctx context.Context, p Pair) (*store, 
 // SeedFreezePair creates a fresh private fixture below an unmanaged parent.
 // The coordinator preflights both siblings before calling this initializer.
 func (w PrivateWorkspace) SeedFreezePair(ctx context.Context, p Pair) (string, error) {
+	return w.seedProtectedPair(ctx, p, freezePairProfile)
+}
+
+func (w PrivateWorkspace) seedProtectedPair(ctx context.Context, p Pair, profile protectedPairProfile) (string, error) {
 	if !digestRE.MatchString(p.Generation) || !digestRE.MatchString(p.Scope) ||
 		p.Workspace != "" || p.Ledger != "" {
 		return "", ErrWorkspace
@@ -103,10 +129,10 @@ func (w PrivateWorkspace) SeedFreezePair(ctx context.Context, p Pair) (string, e
 		return "", err
 	}
 	defer parent.Close()
-	if ctx.Err() != nil || initRootAt(parent, filepath.Base(w.Root), pairedRootMarker, freezeMarkerPrefix) != nil {
+	if ctx.Err() != nil || initRootAt(parent, filepath.Base(w.Root), pairedRootMarker, string(profile)) != nil {
 		return "", ErrWorkspace
 	}
-	s, err := w.openFreezeStore(ctx, p)
+	s, err := w.openProtectedPairStore(ctx, p, profile)
 	if err != nil {
 		return "", err
 	}
@@ -120,7 +146,11 @@ func (w PrivateWorkspace) SeedFreezePair(ctx context.Context, p Pair) (string, e
 // SealFreezePair binds exactly the fresh workspace and the matching ledger.
 // The marker alone is never sufficient for an operational lease.
 func (w PrivateWorkspace) SealFreezePair(ctx context.Context, p Pair) error {
-	s, err := w.openFreezeStore(ctx, p)
+	return w.sealProtectedPair(ctx, p, freezePairProfile)
+}
+
+func (w PrivateWorkspace) sealProtectedPair(ctx context.Context, p Pair, profile protectedPairProfile) error {
+	s, err := w.openProtectedPairStore(ctx, p, profile)
 	if err != nil {
 		return err
 	}
@@ -130,8 +160,8 @@ func (w PrivateWorkspace) SealFreezePair(ctx context.Context, p Pair) error {
 		ctx.Err() != nil || put(s.root, pairingName, binding) != nil || s.root.Sync() != nil {
 		return ErrWorkspace
 	}
-	s.freeze.binding = binding
-	if !s.freezeMatches() {
+	s.protected.binding = binding
+	if !s.protectedPairMatches() {
 		return ErrWorkspace
 	}
 	return nil
@@ -141,24 +171,32 @@ func (w PrivateWorkspace) SealFreezePair(ctx context.Context, p Pair) error {
 // ledger. Only explicit reconciliation may open with a pending journal. The
 // coordinator, not this filesystem lease, owns the transaction policy gate.
 func (w PrivateWorkspace) OpenFreezePair(ctx context.Context, p Pair, pending bool) (*PairLease, error) {
-	s, err := w.openFreezeStore(ctx, p)
+	return w.openProtectedPair(ctx, p, freezePairProfile, pending)
+}
+
+func (w PrivateWorkspace) openProtectedPair(ctx context.Context, p Pair, profile protectedPairProfile, pending bool) (*PairLease, error) {
+	s, err := w.openProtectedPairStore(ctx, p, profile)
 	if err != nil {
 		return nil, err
 	}
-	s.freeze.binding, err = s.pairRecord(p)
+	s.protected.binding, err = s.pairRecord(p)
 	if err != nil || s.load(pending) != nil || ctx.Err() != nil {
 		s.close()
 		return nil, ErrWorkspace
 	}
-	return &PairLease{w, s}, nil
+	return &PairLease{w: w, s: s, reconcileOnly: profile == timedPairProfile && pending}, nil
 }
 
 // VerifyFreezePair checks immutable lease metadata only. It may be used by
 // policy operations without reading a tentative "current" or settling a job.
 // The coordinator must exclude Close for the duration of this call.
 func (l *PairLease) VerifyFreezePair(ctx context.Context) error {
-	if ctx == nil || ctx.Err() != nil || l == nil || l.s == nil || l.s.freeze == nil ||
-		l.s.freeze.binding == "" || !l.s.freezeMatches() {
+	return l.verifyProtectedPair(ctx, freezePairProfile)
+}
+
+func (l *PairLease) verifyProtectedPair(ctx context.Context, profile protectedPairProfile) error {
+	if ctx == nil || ctx.Err() != nil || l == nil || l.s == nil || l.s.protected == nil ||
+		l.s.protected.profile != profile || l.s.protected.binding == "" || !l.s.protectedPairMatches() {
 		return ErrWorkspace
 	}
 	return ctx.Err()

@@ -95,12 +95,16 @@ func (s TimedSnapshot) valid(domain string) bool {
 	return err == nil
 }
 
-// InitTimedPaired creates a fresh synthetic queue. The clock is a trusted
-// non-reentrant fixture dependency, sampled under the transaction lock.
-// A zero clock reading signals unavailable time and never opens a gate.
-func InitTimedPaired(ctx context.Context, root string, owner Owner, p PairIdentity, snapshot TimedSnapshot, clock func() time.Time) (*Queue, error) {
-	if !p.valid() || clock == nil || !snapshot.valid(p.Domain) {
-		return nil, ErrInvalid
+// Validate checks the same complete snapshot accepted at initialization,
+// without sampling the guard clock or creating either half of a fixture.
+func (s TimedSnapshot) Validate() error {
+	_, err := timedSeed(s, s.Domain)
+	return err
+}
+
+func timedSeed(snapshot TimedSnapshot, domain string) (string, error) {
+	if !snapshot.valid(domain) {
+		return "", ErrInvalid
 	}
 	// JSON time offsets have minute precision. Normalize a detached
 	// copy first so an offset with seconds cannot move a gate boundary.
@@ -120,9 +124,23 @@ func InitTimedPaired(ctx context.Context, root string, owner Owner, p PairIdenti
 	snapshot.Rows = rows
 	seed, err := json.Marshal(snapshot)
 	if err != nil || len(seed) > maxTimedBytes {
+		return "", ErrInvalid
+	}
+	return string(seed), nil
+}
+
+// InitTimedPaired creates a fresh synthetic queue. The clock is a trusted
+// non-reentrant fixture dependency, sampled under the transaction lock.
+// A zero clock reading signals unavailable time and never opens a gate.
+func InitTimedPaired(ctx context.Context, root string, owner Owner, p PairIdentity, snapshot TimedSnapshot, clock func() time.Time) (*Queue, error) {
+	if !p.valid() || clock == nil {
 		return nil, ErrInvalid
 	}
-	return openLedger(ctx, root, owner, Limits{MaxConcurrentBuilds: 1, QueueLimit: 1}, true, &p, true, &timedProfile{clock: clock, seed: string(seed)})
+	seed, err := timedSeed(snapshot, p.Domain)
+	if err != nil {
+		return nil, err
+	}
+	return openLedger(ctx, root, owner, Limits{MaxConcurrentBuilds: 1, QueueLimit: 1}, true, &p, true, &timedProfile{clock: clock, seed: seed})
 }
 
 // OpenTimedPaired validates the existing fixture without importing a

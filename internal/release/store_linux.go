@@ -42,8 +42,8 @@ type store struct {
 	root, releases, served *os.File
 	key                    []byte
 	paired                 bool
-	freeze                 *freezeIdentity // NRP4; never inferred from on-disk contents.
-	observeSwitch          func(string)    // Per-store, only set by in-package tests.
+	protected              *protectedPairIdentity // NRP4/NRP5; never inferred from disk.
+	observeSwitch          func(string)           // Per-store, only set by in-package tests.
 }
 
 func initRoot(path string) error { return initRootKind(path, marker) }
@@ -211,7 +211,7 @@ func (s *store) current() (string, error) {
 }
 
 func (s *store) load(recovering bool) error {
-	if s.freeze != nil && !s.freezeMatches() {
+	if s.protected != nil && !s.protectedPairMatches() {
 		return ErrWorkspace
 	}
 	entries, err := storeNames(s.root, 10)

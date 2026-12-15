@@ -4,7 +4,9 @@ This is a fresh **synthetic queue**, not a deployment service. It opens
 only a dedicated, owner-private ledger below an unmanaged sample parent
 in `/tmp`. It does not select or write releases, import a live database,
 consume a webhook, or provide a CLI. NJQ1–4 and the existing NRP4
-coordinator are independent. There is no upgrade path.
+coordinator are independent. There is no upgrade path. A separately
+versioned [NRP5 coordinator rehearsal](../staticjobs/TIMED_REHEARSAL.md)
+uses this queue on synthetic pairs only.
 
 ## Trust and time
 
