@@ -53,11 +53,27 @@ coordinator are independent. There is no upgrade path.
    clear it, retire orphans explicitly and reopen cleanly. No prior
    receipt authorizes a new attempt.
 
+## Changing the automatic pause
+
+Only an automatic, non-preview fixture accepts `ChangeTimedRollout`. Its
+caller must be the trusted policy owner, not the submitter. The current
+revision must match and a manual hold or unresolved slot refuses the
+edit. A pause is not a freeze: it cancels pending automatic jobs and
+marks unreserved running ones for cancellation in **this lane only**.
+Manual and preview lanes reject this mutation. A changed rollout advances
+the shared revision by two (preserving manual hold parity); even a pause
+followed by a resume between two checks invalidates the old intent. The
+schedule, target, trigger and preview parent cannot be edited.
+
+Use `TimedStatus` for a single-transaction view of the durable manual hold,
+shared revision, rollout state and lane, including after an uncertain
+commit. It does not sample time or report a deployment is safe.
+
 ## Scope and verification
 
 | Workflow | What this fixture proves |
 | --- | --- |
-| Queue policy | Timed review, admission, claim, and reservation under the existing queue transaction and lease |
+| Queue policy | Timed review, admission, claim, reservation, and automatic pause/resume under the existing queue transaction and lease |
 | Compatibility | 64 pinned Python outcome samples at the guard boundary; the queue-only retirement rule is separate |
 | Recovery | No automatic replay, no fresh action on an interrupted handle, no decision from an unconfirmed commit |
 | Not covered | Trusted production ingestion, schedule editing, live worker/peer integration, role checks, overrides, API, and performance |

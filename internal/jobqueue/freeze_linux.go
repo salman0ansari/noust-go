@@ -7,6 +7,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"math"
 )
 
 // An immutable relation to the original review revision. Every job must have
@@ -141,6 +142,18 @@ func (q *Queue) changeFreeze(ctx context.Context, change PolicyChange, beforeCom
 		if err := q.verifyFreeze(ctx, tx); err != nil {
 			return PolicyResult{}, err
 		}
+		if q.timed() && result.Frozen {
+			source, e := q.readTimed(ctx, tx)
+			if e != nil {
+				return PolicyResult{}, e
+			}
+			// A paused automatic lane needs one open-to-open revision
+			// after a manual hold and lift to permit an explicit resume.
+			if current.Revision > math.MaxInt64-4 && source.snapshot.Trigger == AutomaticTrigger &&
+				source.snapshot.Target == PrimarySite && source.snapshot.Rollout == RolloutPaused {
+				return PolicyResult{}, ErrPolicyExhausted
+			}
+		}
 		changed, err := tx.ExecContext(ctx, `UPDATE protected_policy SET revision=?,frozen=?,reason=?
             WHERE id=1 AND revision=? AND frozen=? AND reason=?`,
 			result.Revision, result.Frozen, result.Reason, current.Revision, current.Frozen, current.Reason)
@@ -151,12 +164,7 @@ func (q *Queue) changeFreeze(ctx context.Context, change PolicyChange, beforeCom
 			return PolicyResult{}, ErrStore
 		}
 		if result.Frozen {
-			if _, err = tx.ExecContext(ctx, `UPDATE static_jobs SET status='cancelled',finished=max(?,created)
-                WHERE status='pending'`, q.now().UnixMicro()); err != nil {
-				return PolicyResult{}, err
-			}
-			if _, err = tx.ExecContext(ctx, `UPDATE static_jobs SET cancelling=1
-                WHERE status='running' AND activating=0`); err != nil {
+			if err = retireBeforeBarrier(ctx, tx, q.now().UnixMicro()); err != nil {
 				return PolicyResult{}, err
 			}
 		}

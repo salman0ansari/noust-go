@@ -204,7 +204,7 @@ func (q *Queue) readTimed(ctx context.Context, tx *sql.Tx) (timedSource, error) 
 }
 
 // TimedReview belongs to a single live queue and the precise request,
-// manual hold epoch and review time. It is not an external approval.
+// policy epoch and review time. It is not an external approval.
 type TimedReview struct {
 	q         *Queue
 	request   Request
@@ -312,12 +312,8 @@ func (q *Queue) checkTimed(ctx context.Context, tx *sql.Tx, since int64, j *Job)
 		return 0, ErrLab
 	}
 	if now != s.checked {
-		r, e := tx.ExecContext(ctx, "UPDATE timed_fixture SET checked=?,digest=? WHERE id=1 AND checked=?", now, q.timedDigest(*q.pair, s.raw, now), s.checked)
-		if e != nil {
-			return 0, e
-		}
-		if n, e := r.RowsAffected(); e != nil || n != 1 {
-			return 0, ErrStore
+		if err := q.saveTimed(ctx, tx, s.raw, s.checked, now); err != nil {
+			return 0, err
 		}
 	}
 	if blocked == nil {
@@ -356,4 +352,15 @@ func (s TimedSnapshot) crossed(since, now time.Time) bool {
 		}
 	}
 	return false
+}
+
+func (q *Queue) saveTimed(ctx context.Context, tx *sql.Tx, raw string, previous, now int64) error {
+	r, e := tx.ExecContext(ctx, "UPDATE timed_fixture SET snapshot=?,checked=?,digest=? WHERE id=1 AND checked=?", raw, now, q.timedDigest(*q.pair, raw, now), previous)
+	if e != nil {
+		return e
+	}
+	if n, e := r.RowsAffected(); e != nil || n != 1 {
+		return ErrStore
+	}
+	return nil
 }
