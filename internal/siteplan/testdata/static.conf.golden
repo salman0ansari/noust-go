@@ -1,0 +1,49 @@
+# Noust static preview only. Do not install.
+server {
+    listen 127.0.0.1:8080;
+    server_name docs.example.test;
+    server_tokens off;
+    access_log off;
+
+    if ($http_host != "docs.example.test:8080") { return 404; }
+    if ($host != "docs.example.test") { return 404; }
+    if ($request_method !~ "^(GET|HEAD)$") { return 405; }
+
+    root /__noust_preview__/sites/docs.example.test/current/public;
+    index index.html index.htm;
+    autoindex off;
+
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 6;
+    gzip_types text/plain text/css text/xml application/json application/javascript application/rss+xml application/atom+xml image/svg+xml;
+
+    location ~ /\. {
+        deny all;
+        access_log off;
+        log_not_found off;
+    }
+
+    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        access_log off;
+        try_files $uri =404;
+    }
+
+    location = /index.html {
+        try_files $uri =404;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

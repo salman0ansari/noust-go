@@ -1,0 +1,876 @@
+{
+  "source": "7dc982b8e1c8e5a472e2a0d538187e491637cc4e",
+  "source_set_sha256": "a48ea9017e8180b7224937391de33c1b6b279f342edf455ce204ad66d60f0f52",
+  "fixture_sql_sha256": "c168b36d47fb6cb2924a73f12fe466bd0e14d26ee796e5b65d164773d513e42c",
+  "base_sql_sha256": "3b5fd67c4f7753e02d4c2bfa2049aacab32bf07da3e9a932f826dd28054d40da",
+  "sqlite": "3.53.1",
+  "v16_sha256": "e942a2f83a0321d23df8f571f0bf0bb2660a57efd9c6af15af8144b1bff75166",
+  "v16_bytes": 1474560,
+  "copy_runs": [
+    16,
+    17,
+    18
+  ],
+  "v16": {
+    "schema_sha256": "a940600e9cef2e5d3002ff933b674635e19ab51657c0c0f2627cc15c98306734",
+    "objects": 222,
+    "queries": {
+      "owners": [
+        [
+          4,
+          "migrating.example.test",
+          "static",
+          "/fixture/prebuilt",
+          null,
+          null,
+          0,
+          1,
+          "2026-01-02 03:04:05",
+          "2026-01-02 03:04:05",
+          1,
+          "sample",
+          2,
+          "migration",
+          3,
+          "staging"
+        ]
+      ],
+      "domains": [
+        [
+          5,
+          4,
+          "migrating.example.test",
+          "primary",
+          "2026-01-02 03:04:05",
+          null,
+          1,
+          "shared"
+        ],
+        [
+          6,
+          4,
+          "www.migrating.example.test",
+          "alias",
+          "2026-01-02 03:04:05",
+          null,
+          1,
+          "shared"
+        ]
+      ],
+      "tags": [
+        [
+          4,
+          "violet",
+          "2026-01-02 03:04:05"
+        ]
+      ],
+      "approval": [
+        [
+          7,
+          "fixture.review",
+          "infrastructure",
+          "POST",
+          "/fixture",
+          "{}",
+          "synthetic-placeholder",
+          "requested",
+          "fixture",
+          "Synthetic request",
+          1767323045.0,
+          1767326645.0
+        ]
+      ],
+      "ledger": [
+        [
+          16
+        ]
+      ]
+    },
+    "approval_columns": [
+      [
+        "id",
+        null
+      ],
+      [
+        "action",
+        null
+      ],
+      [
+        "kind",
+        null
+      ],
+      [
+        "method",
+        null
+      ],
+      [
+        "path",
+        null
+      ],
+      [
+        "parameters",
+        "'{}'"
+      ],
+      [
+        "fingerprint",
+        null
+      ],
+      [
+        "reason",
+        null
+      ],
+      [
+        "state",
+        "'requested'"
+      ],
+      [
+        "requester_kind",
+        null
+      ],
+      [
+        "requester_id",
+        null
+      ],
+      [
+        "requester_name",
+        null
+      ],
+      [
+        "requester_role",
+        null
+      ],
+      [
+        "requester_person",
+        null
+      ],
+      [
+        "requester_account",
+        null
+      ],
+      [
+        "created_at",
+        null
+      ],
+      [
+        "expires_at",
+        null
+      ],
+      [
+        "decided_at",
+        null
+      ],
+      [
+        "decider_kind",
+        null
+      ],
+      [
+        "decider_id",
+        null
+      ],
+      [
+        "decider_name",
+        null
+      ],
+      [
+        "decider_role",
+        null
+      ],
+      [
+        "decision_comment",
+        null
+      ],
+      [
+        "execute_by",
+        null
+      ],
+      [
+        "executed_at",
+        null
+      ]
+    ],
+    "foreign_key_check": [],
+    "integrity_check": "ok",
+    "account_rows": 0,
+    "v17_added_tables": {}
+  },
+  "v17": {
+    "schema_sha256": "c31f7e8f3abd5bcf94c25b14fea172a9a3c3edb09473c68070f1794be9303327",
+    "objects": 224,
+    "queries": {
+      "owners": [
+        [
+          4,
+          "migrating.example.test",
+          "static",
+          "/fixture/prebuilt",
+          null,
+          null,
+          0,
+          1,
+          "2026-01-02 03:04:05",
+          "2026-01-02 03:04:05",
+          1,
+          "sample",
+          2,
+          "migration",
+          3,
+          "staging"
+        ]
+      ],
+      "domains": [
+        [
+          5,
+          4,
+          "migrating.example.test",
+          "primary",
+          "2026-01-02 03:04:05",
+          null,
+          1,
+          "shared"
+        ],
+        [
+          6,
+          4,
+          "www.migrating.example.test",
+          "alias",
+          "2026-01-02 03:04:05",
+          null,
+          1,
+          "shared"
+        ]
+      ],
+      "tags": [
+        [
+          4,
+          "violet",
+          "2026-01-02 03:04:05"
+        ]
+      ],
+      "approval": [
+        [
+          7,
+          "fixture.review",
+          "infrastructure",
+          "POST",
+          "/fixture",
+          "{}",
+          "synthetic-placeholder",
+          "requested",
+          "fixture",
+          "Synthetic request",
+          1767323045.0,
+          1767326645.0
+        ]
+      ],
+      "ledger": [
+        [
+          16
+        ],
+        [
+          17
+        ]
+      ]
+    },
+    "approval_columns": [
+      [
+        "id",
+        null
+      ],
+      [
+        "action",
+        null
+      ],
+      [
+        "kind",
+        null
+      ],
+      [
+        "method",
+        null
+      ],
+      [
+        "path",
+        null
+      ],
+      [
+        "parameters",
+        "'{}'"
+      ],
+      [
+        "fingerprint",
+        null
+      ],
+      [
+        "reason",
+        null
+      ],
+      [
+        "state",
+        "'requested'"
+      ],
+      [
+        "requester_kind",
+        null
+      ],
+      [
+        "requester_id",
+        null
+      ],
+      [
+        "requester_name",
+        null
+      ],
+      [
+        "requester_role",
+        null
+      ],
+      [
+        "requester_person",
+        null
+      ],
+      [
+        "requester_account",
+        null
+      ],
+      [
+        "created_at",
+        null
+      ],
+      [
+        "expires_at",
+        null
+      ],
+      [
+        "decided_at",
+        null
+      ],
+      [
+        "decider_kind",
+        null
+      ],
+      [
+        "decider_id",
+        null
+      ],
+      [
+        "decider_name",
+        null
+      ],
+      [
+        "decider_role",
+        null
+      ],
+      [
+        "decision_comment",
+        null
+      ],
+      [
+        "execute_by",
+        null
+      ],
+      [
+        "executed_at",
+        null
+      ]
+    ],
+    "foreign_key_check": [],
+    "integrity_check": "ok",
+    "account_rows": 0,
+    "v17_added_tables": {
+      "account_dashboards": {
+        "rows": 0,
+        "columns": [
+          [
+            0,
+            "account_id",
+            "INTEGER",
+            1,
+            null,
+            1
+          ],
+          [
+            1,
+            "id",
+            "TEXT",
+            1,
+            null,
+            2
+          ],
+          [
+            2,
+            "name",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            3,
+            "scope",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            4,
+            "position",
+            "INTEGER",
+            1,
+            "0",
+            0
+          ],
+          [
+            5,
+            "layout",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            6,
+            "created_at",
+            "REAL",
+            1,
+            null,
+            0
+          ],
+          [
+            7,
+            "updated_at",
+            "REAL",
+            1,
+            null,
+            0
+          ]
+        ],
+        "foreign_keys": [
+          [
+            0,
+            0,
+            "accounts",
+            "account_id",
+            "id",
+            "NO ACTION",
+            "CASCADE",
+            "NONE"
+          ]
+        ]
+      },
+      "installed_software": {
+        "rows": 0,
+        "columns": [
+          [
+            0,
+            "component",
+            "TEXT",
+            0,
+            null,
+            1
+          ],
+          [
+            1,
+            "packages",
+            "TEXT",
+            1,
+            "'[]'",
+            0
+          ],
+          [
+            2,
+            "repository_files",
+            "TEXT",
+            1,
+            "'[]'",
+            0
+          ],
+          [
+            3,
+            "installed_at",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            4,
+            "actor",
+            "TEXT",
+            0,
+            null,
+            0
+          ],
+          [
+            5,
+            "via",
+            "TEXT",
+            1,
+            null,
+            0
+          ]
+        ],
+        "foreign_keys": []
+      }
+    }
+  },
+  "v18": {
+    "schema_sha256": "f870e13b34bb19be8fc1b25767782ed95ba01bde0e40bea2930e9dca04bf1a7a",
+    "objects": 264,
+    "queries": {
+      "owners": [
+        [
+          4,
+          "migrating.example.test",
+          "static",
+          "/fixture/prebuilt",
+          null,
+          null,
+          0,
+          1,
+          "2026-01-02 03:04:05",
+          "2026-01-02 03:04:05",
+          1,
+          "sample",
+          2,
+          "migration",
+          3,
+          "staging"
+        ]
+      ],
+      "domains": [
+        [
+          5,
+          4,
+          "migrating.example.test",
+          "primary",
+          "2026-01-02 03:04:05",
+          null,
+          1,
+          "shared"
+        ],
+        [
+          6,
+          4,
+          "www.migrating.example.test",
+          "alias",
+          "2026-01-02 03:04:05",
+          null,
+          1,
+          "shared"
+        ]
+      ],
+      "tags": [
+        [
+          4,
+          "violet",
+          "2026-01-02 03:04:05"
+        ]
+      ],
+      "approval": [
+        [
+          7,
+          "fixture.review",
+          "infrastructure",
+          "POST",
+          "/fixture",
+          "{}",
+          "synthetic-placeholder",
+          "requested",
+          "fixture",
+          "Synthetic request",
+          1767323045.0,
+          1767326645.0
+        ]
+      ],
+      "ledger": [
+        [
+          16
+        ],
+        [
+          17
+        ],
+        [
+          18
+        ]
+      ],
+      "approval_late": [
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ]
+    },
+    "approval_columns": [
+      [
+        "id",
+        null
+      ],
+      [
+        "action",
+        null
+      ],
+      [
+        "kind",
+        null
+      ],
+      [
+        "method",
+        null
+      ],
+      [
+        "path",
+        null
+      ],
+      [
+        "parameters",
+        "'{}'"
+      ],
+      [
+        "fingerprint",
+        null
+      ],
+      [
+        "reason",
+        null
+      ],
+      [
+        "state",
+        "'requested'"
+      ],
+      [
+        "requester_kind",
+        null
+      ],
+      [
+        "requester_id",
+        null
+      ],
+      [
+        "requester_name",
+        null
+      ],
+      [
+        "requester_role",
+        null
+      ],
+      [
+        "requester_person",
+        null
+      ],
+      [
+        "requester_account",
+        null
+      ],
+      [
+        "created_at",
+        null
+      ],
+      [
+        "expires_at",
+        null
+      ],
+      [
+        "decided_at",
+        null
+      ],
+      [
+        "decider_kind",
+        null
+      ],
+      [
+        "decider_id",
+        null
+      ],
+      [
+        "decider_name",
+        null
+      ],
+      [
+        "decider_role",
+        null
+      ],
+      [
+        "decision_comment",
+        null
+      ],
+      [
+        "execute_by",
+        null
+      ],
+      [
+        "executed_at",
+        null
+      ],
+      [
+        "caller",
+        null
+      ],
+      [
+        "origin",
+        null
+      ],
+      [
+        "environment",
+        null
+      ],
+      [
+        "domain",
+        null
+      ],
+      [
+        "needs",
+        null
+      ],
+      [
+        "client",
+        null
+      ]
+    ],
+    "foreign_key_check": [],
+    "integrity_check": "ok",
+    "account_rows": 0,
+    "v17_added_tables": {
+      "account_dashboards": {
+        "rows": 0,
+        "columns": [
+          [
+            0,
+            "account_id",
+            "INTEGER",
+            1,
+            null,
+            1
+          ],
+          [
+            1,
+            "id",
+            "TEXT",
+            1,
+            null,
+            2
+          ],
+          [
+            2,
+            "name",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            3,
+            "scope",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            4,
+            "position",
+            "INTEGER",
+            1,
+            "0",
+            0
+          ],
+          [
+            5,
+            "layout",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            6,
+            "created_at",
+            "REAL",
+            1,
+            null,
+            0
+          ],
+          [
+            7,
+            "updated_at",
+            "REAL",
+            1,
+            null,
+            0
+          ]
+        ],
+        "foreign_keys": [
+          [
+            0,
+            0,
+            "accounts",
+            "account_id",
+            "id",
+            "NO ACTION",
+            "CASCADE",
+            "NONE"
+          ]
+        ]
+      },
+      "installed_software": {
+        "rows": 0,
+        "columns": [
+          [
+            0,
+            "component",
+            "TEXT",
+            0,
+            null,
+            1
+          ],
+          [
+            1,
+            "packages",
+            "TEXT",
+            1,
+            "'[]'",
+            0
+          ],
+          [
+            2,
+            "repository_files",
+            "TEXT",
+            1,
+            "'[]'",
+            0
+          ],
+          [
+            3,
+            "installed_at",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            4,
+            "actor",
+            "TEXT",
+            0,
+            null,
+            0
+          ],
+          [
+            5,
+            "via",
+            "TEXT",
+            1,
+            null,
+            0
+          ]
+        ],
+        "foreign_keys": []
+      }
+    }
+  },
+  "generator_sha256": "f90f78edf83099a03f2c8730dbc486430a0b8ac8ddc5bc5b0b1c5d11ef93f7d8"
+}

@@ -1,0 +1,65 @@
+[
+    {
+        "name": "panel rolls back",
+        "request": {"Trigger": "panel"},
+        "result": {
+            "Plan": {"Target": "20260215-113000-fffffff", "Previous": "20260215-113000-aaaaaaa-2", "Operation": "rollback", "Trigger": "panel"},
+            "State": "applied",
+            "Attempt": 23
+        },
+        "steps": [
+            "acquire", "inspect", "begin:rollback", "select:20260215-113000-fffffff", "probe:20260215-113000-fffffff",
+            "active:20260215-113000-fffffff", "rolled_back:20260215-113000-aaaaaaa-2", "pause",
+            "history:rolled_back", "finish:success", "release"
+        ],
+        "current": "20260215-113000-fffffff",
+        "first": "active", "second": "rolled_back",
+        "history": ["success", "rolled_back", "success"]
+    },
+    {
+        "name": "activate forward after rollback",
+        "request": {"Target": "20260215-113000-aaaaaaa-2"},
+        "result": {
+            "Plan": {"Target": "20260215-113000-aaaaaaa-2", "Previous": "20260215-113000-fffffff", "Operation": "activate", "Trigger": "cli"},
+            "State": "applied",
+            "Attempt": 24
+        },
+        "steps": [
+            "acquire", "inspect", "begin:activate", "select:20260215-113000-aaaaaaa-2", "probe:20260215-113000-aaaaaaa-2",
+            "active:20260215-113000-aaaaaaa-2", "finish:success", "release"
+        ],
+        "current": "20260215-113000-aaaaaaa-2",
+        "first": "superseded", "second": "active",
+        "history": ["success", "success", "rolled_back", "success"]
+    },
+    {
+        "name": "same selection is a no-op",
+        "request": {"Target": "20260215-113000-aaaaaaa-2"},
+        "result": {
+            "Plan": {"Target": "20260215-113000-aaaaaaa-2", "Previous": "20260215-113000-aaaaaaa-2", "Operation": "unchanged", "Trigger": "cli"},
+            "State": "unchanged"
+        },
+        "steps": ["acquire", "inspect", "release"],
+        "current": "20260215-113000-aaaaaaa-2",
+        "first": "superseded", "second": "active",
+        "history": ["success", "success", "rolled_back", "success"]
+    },
+    {
+        "name": "unhealthy target restores previous",
+        "request": {"Target": "20260215-113000-fffffff"},
+        "unhealthy": true,
+        "result": {
+            "Plan": {"Target": "20260215-113000-fffffff", "Previous": "20260215-113000-aaaaaaa-2", "Operation": "rollback", "Trigger": "cli"},
+            "State": "restored",
+            "Attempt": 25
+        },
+        "steps": [
+            "acquire", "inspect", "begin:rollback", "select:20260215-113000-fffffff", "probe:20260215-113000-fffffff",
+            "failed:20260215-113000-fffffff", "select:20260215-113000-aaaaaaa-2", "probe:20260215-113000-aaaaaaa-2",
+            "finish:failed", "release"
+        ],
+        "current": "20260215-113000-aaaaaaa-2",
+        "first": "failed", "second": "active",
+        "history": ["failed", "success", "success", "rolled_back", "success"]
+    }
+]

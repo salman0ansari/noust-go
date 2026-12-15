@@ -1,0 +1,575 @@
+[
+  {
+    "name": "empty",
+    "document": {
+      "version": 1
+    },
+    "plan": {
+      "empty": true,
+      "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "actions": [],
+      "warnings": [],
+      "unmanaged": [
+        "shop.example.test"
+      ],
+      "counts": {}
+    }
+  },
+  {
+    "name": "unchanged",
+    "document": {
+      "version": 1,
+      "projects": [
+        {
+          "team": "ACME",
+          "project": "WEB",
+          "environments": [
+            "production"
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "domain": "SHOP.EXAMPLE.TEST",
+          "branch": "main",
+          "team": "acme",
+          "type": "nodejs",
+          "port": 3000,
+          "domains": [
+            "WWW.Shop.Example.Test",
+            "shop.example.test"
+          ],
+          "databases": [
+            {
+              "engine": "pg"
+            }
+          ]
+        }
+      ],
+      "cron": [
+        {
+          "name": "Newsletter",
+          "command": "report \"two words\""
+        }
+      ]
+    },
+    "plan": {
+      "empty": true,
+      "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "actions": [],
+      "warnings": [],
+      "unmanaged": [],
+      "counts": {}
+    }
+  },
+  {
+    "name": "create",
+    "document": {
+      "version": 1,
+      "applications": [
+        {
+          "domain": "new.example.test",
+          "team": "acme",
+          "project": "new",
+          "environment": "test",
+          "recipe": "blog",
+          "env": {
+            "DB": {
+              "from_env": "NOT_READ"
+            }
+          },
+          "domains": [
+            "blog.example.test"
+          ],
+          "databases": [
+            {
+              "engine": "pg"
+            },
+            {
+              "engine": "mongo",
+              "name": "blog"
+            }
+          ],
+          "backups": {
+            "schedule": "daily"
+          }
+        }
+      ]
+    },
+    "plan": {
+      "empty": false,
+      "digest": "42437026a9e8d9c3f345d08f921289b0e36f0e92d761896f0f4de348a316dd28",
+      "actions": [
+        {
+          "kind": "project.create",
+          "target": "acme/new",
+          "summary": "create the project acme/new (with its production environment)",
+          "elevated": false,
+          "unverified": false
+        },
+        {
+          "kind": "environment.create",
+          "target": "acme/new/test",
+          "summary": "create the environment test in acme/new",
+          "elevated": false,
+          "unverified": false
+        },
+        {
+          "kind": "app.create",
+          "target": "new.example.test",
+          "summary": "deploy new.example.test from the recipe blog with 1 variables in acme/new/test",
+          "elevated": false,
+          "unverified": true
+        },
+        {
+          "kind": "app.domain",
+          "target": "new.example.test",
+          "summary": "answer on blog.example.test",
+          "elevated": false,
+          "unverified": false
+        },
+        {
+          "kind": "app.database",
+          "target": "new.example.test",
+          "summary": "create a mongodb database for it named blog",
+          "elevated": false,
+          "unverified": false
+        },
+        {
+          "kind": "app.backups",
+          "target": "new.example.test",
+          "summary": "create its backup schedule (daily)",
+          "elevated": false,
+          "unverified": false
+        }
+      ],
+      "warnings": [],
+      "unmanaged": [
+        "shop.example.test"
+      ],
+      "counts": {
+        "project.create": 1,
+        "environment.create": 1,
+        "app.create": 1,
+        "app.domain": 1,
+        "app.database": 1,
+        "app.backups": 1
+      }
+    }
+  },
+  {
+    "name": "changed",
+    "document": {
+      "version": 1,
+      "applications": [
+        {
+          "domain": "shop.example.test",
+          "team": "acme",
+          "project": "web",
+          "environment": "staging",
+          "branch": "next",
+          "type": "go",
+          "source": "https://example.test/other.git",
+          "port": 9000,
+          "env": {
+            "LANG": "en",
+            "PORT": 123
+          },
+          "limits": {
+            "cpu_quota_percent": 70
+          },
+          "health": {
+            "path": "/ready"
+          },
+          "domains": [
+            "test.example.test"
+          ],
+          "databases": [
+            {
+              "engine": "redis"
+            }
+          ],
+          "backups": {
+            "schedule": "monthly",
+            "retention_days": null
+          }
+        }
+      ],
+      "cron": [
+        {
+          "name": "newsletter",
+          "command": "send offline",
+          "schedule": "weekly",
+          "user": "dev",
+          "working_directory": "/demo",
+          "app": "shop.example.test",
+          "timeout": 3,
+          "service": "demo",
+          "enabled": false
+        }
+      ]
+    },
+    "plan": {
+      "empty": false,
+      "digest": "f6ae428fcb90e181215a7b992f58025d1e59a96e7a57904f88e0244036b45173",
+      "actions": [
+        {
+          "kind": "environment.create",
+          "target": "acme/web/staging",
+          "summary": "create the environment staging in acme/web",
+          "elevated": false,
+          "unverified": false
+        },
+        {
+          "kind": "app.move",
+          "target": "shop.example.test",
+          "summary": "move it from acme/web/production to acme/web/staging",
+          "elevated": false,
+          "unverified": false
+        },
+        {
+          "kind": "app.branch",
+          "target": "shop.example.test",
+          "summary": "follow the branch next (now main)",
+          "elevated": false,
+          "unverified": false
+        },
+        {
+          "kind": "app.limits",
+          "target": "shop.example.test",
+          "summary": "set its memory, CPU and task limits",
+          "elevated": false,
+          "unverified": false
+        },
+        {
+          "kind": "app.health",
+          "target": "shop.example.test",
+          "summary": "set what its health gate asks",
+          "elevated": false,
+          "unverified": false
+        },
+        {
+          "kind": "app.domain",
+          "target": "shop.example.test",
+          "summary": "answer on test.example.test",
+          "elevated": false,
+          "unverified": false
+        },
+        {
+          "kind": "app.database",
+          "target": "shop.example.test",
+          "summary": "create a redis database for it",
+          "elevated": false,
+          "unverified": false
+        },
+        {
+          "kind": "app.env",
+          "target": "shop.example.test",
+          "summary": "set the variables LANG, PORT",
+          "elevated": true,
+          "unverified": true
+        },
+        {
+          "kind": "app.backups",
+          "target": "shop.example.test",
+          "summary": "create its backup schedule (monthly)",
+          "elevated": false,
+          "unverified": false
+        },
+        {
+          "kind": "cron.set",
+          "target": "newsletter",
+          "summary": "change the cron job newsletter (command, schedule, user, working directory, application, timeout, service)",
+          "elevated": true,
+          "unverified": false
+        },
+        {
+          "kind": "cron.state",
+          "target": "newsletter",
+          "summary": "switch the cron job newsletter off",
+          "elevated": false,
+          "unverified": false
+        }
+      ],
+      "warnings": [
+        "shop.example.test: the source is 'https://example.test/shop.git' and the manifest says 'https://example.test/other.git'; it cannot change once deployed, so it is left as it is",
+        "shop.example.test: the type is 'nodejs' and the manifest says 'go'; it cannot change once deployed, so it is left as it is",
+        "shop.example.test: the port is 3000 and the manifest says 9000; it cannot change once deployed, so it is left as it is"
+      ],
+      "unmanaged": [],
+      "counts": {
+        "environment.create": 1,
+        "app.move": 1,
+        "app.branch": 1,
+        "app.limits": 1,
+        "app.health": 1,
+        "app.domain": 1,
+        "app.database": 1,
+        "app.env": 1,
+        "app.backups": 1,
+        "cron.set": 1,
+        "cron.state": 1
+      }
+    }
+  },
+  {
+    "name": "fleet",
+    "document": {
+      "version": 1,
+      "servers": [
+        {
+          "name": "node-1",
+          "labels": {
+            "region": "west",
+            "env": "prod",
+            "zone": "2"
+          },
+          "team": "acme"
+        },
+        {
+          "name": "node-2"
+        }
+      ],
+      "placements": [
+        {
+          "domain": "east.example.test",
+          "servers": [
+            "node-1",
+            "node-1",
+            "node-2"
+          ],
+          "serial": "25%"
+        }
+      ],
+      "applications": [
+        {
+          "domain": "east.example.test",
+          "recipe": "site",
+          "server": "node-1"
+        }
+      ],
+      "cron": [
+        {
+          "name": "invoice",
+          "command": "invoice demo",
+          "server": "node-1",
+          "enabled": false
+        },
+        {
+          "name": "weekly",
+          "command": "report demo",
+          "schedule": "weekly"
+        }
+      ]
+    },
+    "plan": {
+      "empty": false,
+      "digest": "0ea03264e9eb74b8c54308c826b77985d340bc7baf9be88536bd4866a0cd1d4e",
+      "actions": [
+        {
+          "kind": "server.team",
+          "target": "node-1",
+          "summary": "give the server to the team acme (now nobody)",
+          "elevated": true,
+          "unverified": false
+        },
+        {
+          "kind": "server.labels",
+          "target": "node-1",
+          "summary": "set the labels region, zone",
+          "elevated": false,
+          "unverified": false
+        },
+        {
+          "kind": "app.create",
+          "target": "node-1:east.example.test",
+          "summary": "deploy east.example.test from the recipe site",
+          "elevated": false,
+          "unverified": false,
+          "server": "node-1"
+        },
+        {
+          "kind": "cron.set",
+          "target": "weekly",
+          "summary": "create the cron job weekly (weekly)",
+          "elevated": true,
+          "unverified": false
+        },
+        {
+          "kind": "cron.set",
+          "target": "node-1:invoice",
+          "summary": "create the cron job invoice (daily)",
+          "elevated": true,
+          "unverified": false,
+          "server": "node-1"
+        },
+        {
+          "kind": "cron.state",
+          "target": "node-1:invoice",
+          "summary": "switch the cron job invoice off",
+          "elevated": false,
+          "unverified": false,
+          "server": "node-1"
+        },
+        {
+          "kind": "placement.set",
+          "target": "east.example.test",
+          "summary": "place east.example.test on node-1, node-2",
+          "elevated": false,
+          "unverified": false
+        }
+      ],
+      "warnings": [
+        "node-2: no server of that name is managed here; register it with 'noust node add' (its join code does not belong in a manifest)",
+        "east.example.test: placed on node-2, which this central does not manage"
+      ],
+      "unmanaged": [
+        "cron:newsletter",
+        "shop.example.test"
+      ],
+      "counts": {
+        "server.team": 1,
+        "server.labels": 1,
+        "app.create": 1,
+        "cron.set": 2,
+        "cron.state": 1,
+        "placement.set": 1
+      }
+    }
+  },
+  {
+    "name": "warnings",
+    "document": {
+      "version": 1,
+      "projects": [
+        {
+          "team": "unknown",
+          "project": "site"
+        }
+      ],
+      "applications": [
+        {
+          "domain": "new.example.test"
+        }
+      ]
+    },
+    "plan": {
+      "empty": true,
+      "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "actions": [],
+      "warnings": [
+        "unknown/site: the team 'unknown' does not exist, or you do not belong to it (an administrator creates teams)",
+        "new.example.test: it does not exist and the manifest gives no source or recipe to create it from"
+      ],
+      "unmanaged": [
+        "shop.example.test"
+      ],
+      "counts": {}
+    }
+  },
+  {
+    "name": "order",
+    "document": {
+      "version": 1,
+      "projects": [
+        {
+          "team": "acme",
+          "project": "store",
+          "environments": [
+            "staging",
+            "production",
+            "staging"
+          ]
+        },
+        {
+          "team": "acme",
+          "project": "store",
+          "environments": [
+            "dev"
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "domain": "shop.example.test",
+          "env": {
+            "X": true,
+            "A": true,
+            "B": true,
+            "C": true,
+            "Y": true,
+            "Z": true,
+            "W": true
+          }
+        },
+        {
+          "domain": "service.example.test",
+          "source": "https://example.test/web",
+          "team": "acme",
+          "project": "store",
+          "branch": "café&html",
+          "environment": "test",
+          "env": {
+            "PORT": 4000
+          }
+        }
+      ]
+    },
+    "plan": {
+      "empty": false,
+      "digest": "8afcc5e0f8bdbc1b9cae7e61795e61a15f30f9300de3c12c0f2c183514444092",
+      "actions": [
+        {
+          "kind": "project.create",
+          "target": "acme/store",
+          "summary": "create the project acme/store (with its production environment)",
+          "elevated": false,
+          "unverified": false
+        },
+        {
+          "kind": "environment.create",
+          "target": "acme/store/staging",
+          "summary": "create the environment staging in acme/store",
+          "elevated": false,
+          "unverified": false
+        },
+        {
+          "kind": "environment.create",
+          "target": "acme/store/dev",
+          "summary": "create the environment dev in acme/store",
+          "elevated": false,
+          "unverified": false
+        },
+        {
+          "kind": "environment.create",
+          "target": "acme/store/test",
+          "summary": "create the environment test in acme/store",
+          "elevated": false,
+          "unverified": false
+        },
+        {
+          "kind": "app.create",
+          "target": "service.example.test",
+          "summary": "deploy service.example.test from https://example.test/web (café&html) with 1 variables in acme/store/test",
+          "elevated": false,
+          "unverified": false
+        },
+        {
+          "kind": "app.env",
+          "target": "shop.example.test",
+          "summary": "set the variables A, B, C, W, X, Y and 1 more",
+          "elevated": true,
+          "unverified": true
+        }
+      ],
+      "warnings": [],
+      "unmanaged": [],
+      "counts": {
+        "project.create": 1,
+        "environment.create": 3,
+        "app.create": 1,
+        "app.env": 1
+      }
+    }
+  }
+]

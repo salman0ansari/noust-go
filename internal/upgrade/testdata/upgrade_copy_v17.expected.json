@@ -1,0 +1,406 @@
+{
+  "source": "7dc982b8e1c8e5a472e2a0d538187e491637cc4e",
+  "fixture_sql_sha256": "c168b36d47fb6cb2924a73f12fe466bd0e14d26ee796e5b65d164773d513e42c",
+  "sqlite": "3.53.1",
+  "v17_sha256": "488c2a0f93985cb95d4456957aa695b487d0939cc00fba4c6fd61e39cc28c6e0",
+  "v17_bytes": 1490944,
+  "v17": {
+    "schema_sha256": "c31f7e8f3abd5bcf94c25b14fea172a9a3c3edb09473c68070f1794be9303327",
+    "objects": 224,
+    "queries": {
+      "owners": [
+        [
+          4,
+          "migrating.example.test",
+          "static",
+          "/fixture/prebuilt",
+          null,
+          null,
+          0,
+          1,
+          "2026-01-02 03:04:05",
+          "2026-01-02 03:04:05",
+          1,
+          "sample",
+          2,
+          "migration",
+          3,
+          "staging"
+        ]
+      ],
+      "domains": [
+        [
+          5,
+          4,
+          "migrating.example.test",
+          "primary",
+          "2026-01-02 03:04:05",
+          null,
+          1,
+          "shared"
+        ],
+        [
+          6,
+          4,
+          "www.migrating.example.test",
+          "alias",
+          "2026-01-02 03:04:05",
+          null,
+          1,
+          "shared"
+        ]
+      ],
+      "tags": [
+        [
+          4,
+          "violet",
+          "2026-01-02 03:04:05"
+        ]
+      ],
+      "approval": [
+        [
+          7,
+          "fixture.review",
+          "infrastructure",
+          "POST",
+          "/fixture",
+          "{}",
+          "synthetic-placeholder",
+          "requested",
+          "fixture",
+          "Synthetic request",
+          1767323045.0,
+          1767326645.0
+        ]
+      ],
+      "ledger": [
+        [
+          16
+        ],
+        [
+          17
+        ]
+      ]
+    },
+    "approval_columns": [
+      [
+        "id",
+        null
+      ],
+      [
+        "action",
+        null
+      ],
+      [
+        "kind",
+        null
+      ],
+      [
+        "method",
+        null
+      ],
+      [
+        "path",
+        null
+      ],
+      [
+        "parameters",
+        "'{}'"
+      ],
+      [
+        "fingerprint",
+        null
+      ],
+      [
+        "reason",
+        null
+      ],
+      [
+        "state",
+        "'requested'"
+      ],
+      [
+        "requester_kind",
+        null
+      ],
+      [
+        "requester_id",
+        null
+      ],
+      [
+        "requester_name",
+        null
+      ],
+      [
+        "requester_role",
+        null
+      ],
+      [
+        "requester_person",
+        null
+      ],
+      [
+        "requester_account",
+        null
+      ],
+      [
+        "created_at",
+        null
+      ],
+      [
+        "expires_at",
+        null
+      ],
+      [
+        "decided_at",
+        null
+      ],
+      [
+        "decider_kind",
+        null
+      ],
+      [
+        "decider_id",
+        null
+      ],
+      [
+        "decider_name",
+        null
+      ],
+      [
+        "decider_role",
+        null
+      ],
+      [
+        "decision_comment",
+        null
+      ],
+      [
+        "execute_by",
+        null
+      ],
+      [
+        "executed_at",
+        null
+      ]
+    ]
+  },
+  "v18": {
+    "schema_sha256": "f870e13b34bb19be8fc1b25767782ed95ba01bde0e40bea2930e9dca04bf1a7a",
+    "objects": 264,
+    "queries": {
+      "owners": [
+        [
+          4,
+          "migrating.example.test",
+          "static",
+          "/fixture/prebuilt",
+          null,
+          null,
+          0,
+          1,
+          "2026-01-02 03:04:05",
+          "2026-01-02 03:04:05",
+          1,
+          "sample",
+          2,
+          "migration",
+          3,
+          "staging"
+        ]
+      ],
+      "domains": [
+        [
+          5,
+          4,
+          "migrating.example.test",
+          "primary",
+          "2026-01-02 03:04:05",
+          null,
+          1,
+          "shared"
+        ],
+        [
+          6,
+          4,
+          "www.migrating.example.test",
+          "alias",
+          "2026-01-02 03:04:05",
+          null,
+          1,
+          "shared"
+        ]
+      ],
+      "tags": [
+        [
+          4,
+          "violet",
+          "2026-01-02 03:04:05"
+        ]
+      ],
+      "approval": [
+        [
+          7,
+          "fixture.review",
+          "infrastructure",
+          "POST",
+          "/fixture",
+          "{}",
+          "synthetic-placeholder",
+          "requested",
+          "fixture",
+          "Synthetic request",
+          1767323045.0,
+          1767326645.0
+        ]
+      ],
+      "ledger": [
+        [
+          16
+        ],
+        [
+          17
+        ],
+        [
+          18
+        ]
+      ],
+      "approval_late": [
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ]
+    },
+    "approval_columns": [
+      [
+        "id",
+        null
+      ],
+      [
+        "action",
+        null
+      ],
+      [
+        "kind",
+        null
+      ],
+      [
+        "method",
+        null
+      ],
+      [
+        "path",
+        null
+      ],
+      [
+        "parameters",
+        "'{}'"
+      ],
+      [
+        "fingerprint",
+        null
+      ],
+      [
+        "reason",
+        null
+      ],
+      [
+        "state",
+        "'requested'"
+      ],
+      [
+        "requester_kind",
+        null
+      ],
+      [
+        "requester_id",
+        null
+      ],
+      [
+        "requester_name",
+        null
+      ],
+      [
+        "requester_role",
+        null
+      ],
+      [
+        "requester_person",
+        null
+      ],
+      [
+        "requester_account",
+        null
+      ],
+      [
+        "created_at",
+        null
+      ],
+      [
+        "expires_at",
+        null
+      ],
+      [
+        "decided_at",
+        null
+      ],
+      [
+        "decider_kind",
+        null
+      ],
+      [
+        "decider_id",
+        null
+      ],
+      [
+        "decider_name",
+        null
+      ],
+      [
+        "decider_role",
+        null
+      ],
+      [
+        "decision_comment",
+        null
+      ],
+      [
+        "execute_by",
+        null
+      ],
+      [
+        "executed_at",
+        null
+      ],
+      [
+        "caller",
+        null
+      ],
+      [
+        "origin",
+        null
+      ],
+      [
+        "environment",
+        null
+      ],
+      [
+        "domain",
+        null
+      ],
+      [
+        "needs",
+        null
+      ],
+      [
+        "client",
+        null
+      ]
+    ]
+  }
+}

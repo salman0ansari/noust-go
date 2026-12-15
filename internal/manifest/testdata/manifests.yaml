@@ -1,0 +1,144 @@
+--- # empty
+version: 1
+--- # unchanged
+version: 1
+projects:
+- team: ACME
+  project: WEB
+  environments:
+  - production
+applications:
+- domain: SHOP.EXAMPLE.TEST
+  branch: main
+  team: acme
+  type: nodejs
+  port: 3000
+  domains:
+  - WWW.Shop.Example.Test
+  - shop.example.test
+  databases:
+  - engine: pg
+cron:
+- name: Newsletter
+  command: report "two words"
+--- # create
+version: 1
+applications:
+- domain: new.example.test
+  team: acme
+  project: new
+  environment: test
+  recipe: blog
+  env:
+    DB:
+      from_env: NOT_READ
+  domains:
+  - blog.example.test
+  databases:
+  - engine: pg
+  - engine: mongo
+    name: blog
+  backups:
+    schedule: daily
+--- # changed
+version: 1
+applications:
+- domain: shop.example.test
+  team: acme
+  project: web
+  environment: staging
+  branch: next
+  type: go
+  source: https://example.test/other.git
+  port: 9000
+  env:
+    LANG: en
+    PORT: 123
+  limits:
+    cpu_quota_percent: 70
+  health:
+    path: /ready
+  domains:
+  - test.example.test
+  databases:
+  - engine: redis
+  backups:
+    schedule: monthly
+    retention_days: null
+cron:
+- name: newsletter
+  command: send offline
+  schedule: weekly
+  user: dev
+  working_directory: /demo
+  app: shop.example.test
+  timeout: 3
+  service: demo
+  enabled: false
+--- # fleet
+version: 1
+servers:
+- name: node-1
+  labels:
+    region: west
+    env: prod
+    zone: '2'
+  team: acme
+- name: node-2
+placements:
+- domain: east.example.test
+  servers:
+  - node-1
+  - node-1
+  - node-2
+  serial: 25%
+applications:
+- domain: east.example.test
+  recipe: site
+  server: node-1
+cron:
+- name: invoice
+  command: invoice demo
+  server: node-1
+  enabled: false
+- name: weekly
+  command: report demo
+  schedule: weekly
+--- # warnings
+version: 1
+projects:
+- team: unknown
+  project: site
+applications:
+- domain: new.example.test
+--- # order
+version: 1
+projects:
+- team: acme
+  project: store
+  environments:
+  - staging
+  - production
+  - staging
+- team: acme
+  project: store
+  environments:
+  - dev
+applications:
+- domain: shop.example.test
+  env:
+    X: true
+    A: true
+    B: true
+    C: true
+    Y: true
+    Z: true
+    W: true
+- domain: service.example.test
+  source: https://example.test/web
+  team: acme
+  project: store
+  branch: café&html
+  environment: test
+  env:
+    PORT: 4000

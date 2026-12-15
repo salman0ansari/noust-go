@@ -1,0 +1,103 @@
+{
+  "source": "7dc982b8e1c8e5a472e2a0d538187e491637cc4e",
+  "cases": [
+    {
+      "team": "default",
+      "project": "shop",
+      "environment": "production",
+      "domain": "shop.example.test",
+      "outcome": "created",
+      "record": {
+        "team_id": 1,
+        "project_id": 2,
+        "production_id": 2,
+        "environment_id": 2,
+        "app_id": 1,
+        "primary_id": 1,
+        "additional_environment": false,
+        "primary_enabled": true,
+        "ssl_enabled": false,
+        "deployed": false,
+        "app_type": "static",
+        "stored_status": "unknown"
+      }
+    },
+    {
+      "team": "default",
+      "project": "shop",
+      "environment": "staging",
+      "domain": "shop.example.test",
+      "outcome": "created",
+      "record": {
+        "team_id": 1,
+        "project_id": 2,
+        "production_id": 2,
+        "environment_id": 3,
+        "app_id": 1,
+        "primary_id": 1,
+        "additional_environment": true,
+        "primary_enabled": true,
+        "ssl_enabled": false,
+        "deployed": false,
+        "app_type": "static",
+        "stored_status": "unknown"
+      }
+    },
+    {
+      "team": "default",
+      "project": "a",
+      "environment": "9",
+      "domain": "x.test",
+      "outcome": "created",
+      "record": {
+        "team_id": 1,
+        "project_id": 2,
+        "production_id": 2,
+        "environment_id": 3,
+        "app_id": 1,
+        "primary_id": 1,
+        "additional_environment": true,
+        "primary_enabled": true,
+        "ssl_enabled": false,
+        "deployed": false,
+        "app_type": "static",
+        "stored_status": "unknown"
+      }
+    },
+    {
+      "team": "default",
+      "project": "pppppppppppppppppppppppppppppppppppppppp",
+      "environment": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.test",
+      "outcome": "created",
+      "record": {
+        "team_id": 1,
+        "project_id": 2,
+        "production_id": 2,
+        "environment_id": 3,
+        "app_id": 1,
+        "primary_id": 1,
+        "additional_environment": true,
+        "primary_enabled": true,
+        "ssl_enabled": false,
+        "deployed": false,
+        "app_type": "static",
+        "stored_status": "unknown"
+      }
+    },
+    {
+      "team": "absent",
+      "project": "shop",
+      "environment": "staging",
+      "domain": "absent.test",
+      "outcome": "missing"
+    },
+    {
+      "team": "default",
+      "project": "default",
+      "environment": "production",
+      "domain": "duplicate.test",
+      "outcome": "duplicate"
+    }
+  ]
+}

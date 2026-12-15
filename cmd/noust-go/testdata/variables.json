@@ -1,0 +1,29 @@
+{
+  "format": "noust-vars-lab-v1",
+  "synthetic": true,
+  "subject": {"domain": "portal.example.test", "app_id": 1002, "team_id": 1, "project_id": 11, "environment_id": 111},
+  "inventory": {
+    "subject": {"domain": "portal.example.test", "app_id": 1002, "team_id": 1, "project_id": 11, "environment_id": 111},
+    "complete": true,
+    "builds": true,
+    "fields": {"branch": true, "commit": false, "release": false, "port": false, "preview_of": false, "pr_number": false},
+    "file_names": ["COLOR_MODE", "LOG_STYLE", "OLD_SETTING"],
+    "stored": [
+      {"app_id": 1002, "name": "COLOR_MODE", "audience": "build", "build_present": true, "source": {"kind": "reference", "scope": "project", "name": "THEME_DEFAULT"}},
+      {"app_id": 1002, "name": "LOG_STYLE", "audience": "runtime", "build_present": false, "source": {"kind": "literal"}},
+      {"app_id": 1002, "name": "UNUSED_ROW", "audience": "runtime", "build_present": false, "source": {"kind": "literal"}}
+    ],
+    "shared": [
+      {"scope": "project", "owner": 11, "name": "DISPLAY_SOURCE", "audience": "runtime", "source": {"kind": "reference", "scope": "environment", "name": "ENV_LABEL"}},
+      {"scope": "environment", "owner": 111, "name": "ENV_LABEL", "audience": "both", "source": {"kind": "reference", "scope": "app", "name": "BRANCH"}},
+      {"scope": "server", "owner": 0, "name": "DISPLAY_SOURCE", "audience": "both", "source": {"kind": "literal"}}
+    ],
+    "desired": [
+      {"name": "DISPLAY_NAME", "source": {"kind": "reference", "scope": "project", "name": "DISPLAY_SOURCE"}},
+      {"name": "LOG_STYLE", "source": {"kind": "literal"}},
+      {"name": "ASSET_PATH", "source": {"kind": "literal"}},
+      {"name": "COLOR_MODE", "source": {"kind": "retain"}}
+    ],
+    "overrides": [{"name": "ASSET_PATH", "audience": "build"}]
+  }
+}

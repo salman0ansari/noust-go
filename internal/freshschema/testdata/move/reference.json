@@ -1,0 +1,97 @@
+{
+  "source": "7dc982b8e1c8e5a472e2a0d538187e491637cc4e",
+  "cases": [
+    {
+      "domain": "shop.example.test",
+      "team": "default",
+      "project": "shop",
+      "environment": "production",
+      "outcome": "restored",
+      "record": {
+        "from": {
+          "team_id": 1,
+          "project_id": 2,
+          "environment_id": 3
+        },
+        "to": {
+          "team_id": 1,
+          "project_id": 2,
+          "environment_id": 2
+        },
+        "moved": {
+          "apps": 2,
+          "sites": 2,
+          "databases": 2,
+          "backup_schedules": 2
+        },
+        "undone": {
+          "apps": 2,
+          "sites": 2,
+          "databases": 2,
+          "backup_schedules": 2
+        },
+        "restored": true
+      }
+    },
+    {
+      "domain": "shop.example.test",
+      "team": "default",
+      "project": "default",
+      "environment": "production",
+      "outcome": "restored",
+      "record": {
+        "from": {
+          "team_id": 1,
+          "project_id": 2,
+          "environment_id": 3
+        },
+        "to": {
+          "team_id": 1,
+          "project_id": 1,
+          "environment_id": 1
+        },
+        "moved": {
+          "apps": 2,
+          "sites": 2,
+          "databases": 2,
+          "backup_schedules": 2
+        },
+        "undone": {
+          "apps": 2,
+          "sites": 2,
+          "databases": 2,
+          "backup_schedules": 2
+        },
+        "restored": true
+      }
+    },
+    {
+      "domain": "absent.example.test",
+      "team": "default",
+      "project": "shop",
+      "environment": "production",
+      "outcome": "missing"
+    },
+    {
+      "domain": "shop.example.test",
+      "team": "missing",
+      "project": "shop",
+      "environment": "production",
+      "outcome": "missing"
+    },
+    {
+      "domain": "shop.example.test",
+      "team": "default",
+      "project": "missing",
+      "environment": "production",
+      "outcome": "missing"
+    },
+    {
+      "domain": "shop.example.test",
+      "team": "default",
+      "project": "shop",
+      "environment": "missing",
+      "outcome": "missing"
+    }
+  ]
+}
