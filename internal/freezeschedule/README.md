@@ -39,3 +39,37 @@ git show 7dc982b8e1c8e5a472e2a0d538187e491637cc4e:src/noust/core/deploy_freeze.p
   cmp - internal/freezeschedule/testdata/cases.json
 go test -race ./internal/freezeschedule
 ```
+
+## Detached creation and lift
+
+`Calendar.PlanChange` implements the typed subset of the same pinned
+core's `create` and `lift`. It runs without a store or a local clock.
+Only a complete supplied catalog allows app-scoped creation; a nil scope
+denotes the server. Reasons trim Python whitespace and count Unicode
+code points (1–300). A finite end must be later than its UTC start and
+at most 90 days later, before the timestamps are stored at whole-second
+precision. Relative hours round to the nearest microsecond, ties to even.
+The fixed fixture clock supplies both Python creation clock reads.
+
+A lift returns the **previous** active/scheduled rows (newest first) and
+produces updated history with lift time/actor. Exact ID overrides scope
+when supplied; otherwise only that scope changes. No rows are physically
+removed. `Replace` is a Go fixture composition, not an upstream endpoint:
+lift one active/scheduled row and create its same-scope replacement with a
+new ID. Both edits are proposed together and invalid replacement yields
+no plan. The detached planner does not authorize, audit, persist or run
+deployments. Raw timezone-less text, HTTP validation/error formatting,
+production storage, app deletion, and audit integration are out of scope.
+
+The independent fixture oracle invokes pinned Python create/lift and read
+methods against an in-memory SQLite catalog with a fixed UTC clock. It
+regenerates 52 complete steps (including eight explicitly composed
+replacement steps), covering accepted or refused inputs, metadata,
+history, and active freeze precedence:
+
+```sh
+git show 7dc982b8e1c8e5a472e2a0d538187e491637cc4e:src/noust/core/deploy_freeze.py |
+  python3 -ISB internal/freezeschedule/testdata/manage_oracle.py |
+  cmp - internal/freezeschedule/testdata/manage_cases.json
+go test -race ./internal/freezeschedule ./internal/deployguard
+```
