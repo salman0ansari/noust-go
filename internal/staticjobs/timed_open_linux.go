@@ -145,6 +145,16 @@ func RecoverTimed(ctx context.Context, f Fixture, clock func() time.Time) error 
 }
 
 func openTimedMode(ctx context.Context, f Fixture, clock func() time.Time, observed func(string), recovery bool) (*TimedSession, error) {
+	return openTimedChecked(ctx, f, clock, observed, recovery, nil)
+}
+
+type timedEvidenceGuard func(context.Context, *jobqueue.Queue, *release.PairLease, jobqueue.PairedAttempt, bool) error
+
+// The reviewed-artifact adapter can add a scope-specific, read-only
+// correlation check with both leases held, before any reconciliation or
+// orphan retirement. Established timed callers use the same nil guard.
+func openTimedChecked(ctx context.Context, f Fixture, clock func() time.Time, observed func(string),
+	recovery bool, guard timedEvidenceGuard) (*TimedSession, error) {
 	if !timedFixture(ctx, f, clock) {
 		return nil, ErrFixture
 	}
@@ -173,6 +183,11 @@ func openTimedMode(ctx context.Context, f Fixture, clock func() time.Time, obser
 	attempt, reserved, err := q.Attempt(ctx)
 	if err != nil || reserved && !recovery {
 		return nil, ErrReconcile
+	}
+	if guard != nil {
+		if err := guard(ctx, q, w, attempt, reserved); err != nil {
+			return nil, errors.Join(ErrReconcile, err)
+		}
 	}
 	s := &TimedSession{f: f, q: q, w: w, recovery: recovery, observe: observed}
 	if reserved {
