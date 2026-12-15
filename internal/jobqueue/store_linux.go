@@ -13,6 +13,7 @@ import (
 	"time"
 
 	_ "github.com/mattn/go-sqlite3"
+	"github.com/salman0ansari/noust-go/internal/protectedpath"
 )
 
 // This is deliberately not the Python jobs table or a new Noust schema.
@@ -64,6 +65,7 @@ type Queue struct {
 	managed      bool             // NJQ6, queue-only fixture; no workspace or activation
 	recoveryOnly bool             // latched for the lifetime of an interrupted timed handle
 	root         string           // named path even when the directory was acquired via a held parent
+	timedParent  protectedpath.ParentPin
 }
 
 func (q *Queue) connect(ctx context.Context, path string) error {

@@ -19,9 +19,30 @@ import (
 	"github.com/salman0ansari/noust-go/internal/release"
 )
 
+// BindTimedFixture pins the outer fixture identity passed by a trusted local
+// adapter. The scope seal also separates different initialized lineages at
+// the same name. This is consistency evidence against mixups, not authority
+// over a directory or authentication against its filesystem owner.
+func BindTimedFixture(f Fixture, outer *os.File, scopeSeal string) (Fixture, error) {
+	raw, err := hex.DecodeString(scopeSeal)
+	if err != nil || len(raw) != sha256.Size || hex.EncodeToString(raw) != scopeSeal {
+		return Fixture{}, ErrFixture
+	}
+	pin, err := protectedpath.CaptureParent(outer)
+	if err != nil {
+		return Fixture{}, ErrFixture
+	}
+	f.timedParent, f.timedSalt = pin, scopeSeal
+	return f, nil
+}
+
 func timedScope(f Fixture) string {
-	return fmt.Sprintf("%x", sha256.Sum256([]byte(fmt.Sprintf(
-		"noust/static-pair/v5/timed\x00%d\x00%d\x00%s", f.Owner.ProjectID, f.Owner.EnvironmentID, f.Domain))))
+	base := fmt.Sprintf("noust/static-pair/v5/timed\x00%d\x00%d\x00%s",
+		f.Owner.ProjectID, f.Owner.EnvironmentID, f.Domain)
+	if f.timedSalt != "" {
+		base += "\x00outer-seal/v1\x00" + f.timedSalt
+	}
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(base)))
 }
 
 // InitTimed creates new NJQ5/NRP5 siblings under an unmanaged private fixture
@@ -44,22 +65,22 @@ func InitTimed(ctx context.Context, f Fixture, snapshot jobqueue.TimedSnapshot, 
 	// Seed opens and releases the new inert peer to derive its identity.
 	// Every operation requiring both leases acquires the ledger first.
 	var err error
-	p.Workspace, err = f.Workspace.SeedTimedPair(ctx, p)
+	p.Workspace, err = f.Workspace.SeedTimedPairPinned(ctx, p, f.timedParent)
 	if err != nil {
 		return err
 	}
-	q, err := jobqueue.InitTimedPaired(ctx, f.Ledger, f.Owner, jobqueue.PairIdentity{
+	q, err := jobqueue.InitTimedPairedPinned(ctx, f.Ledger, f.Owner, jobqueue.PairIdentity{
 		Generation: p.Generation, Workspace: p.Workspace, Domain: f.Domain,
-	}, snapshot, clock)
+	}, snapshot, clock, f.timedParent)
 	if err != nil {
 		return err
 	}
 	defer q.Close()
 	_, p.Ledger = q.Pair()
-	if err := f.Workspace.SealTimedPair(ctx, p); err != nil {
+	if err := f.Workspace.SealTimedPairPinned(ctx, p, f.timedParent); err != nil {
 		return err
 	}
-	w, err := f.Workspace.OpenTimedPair(ctx, p, false)
+	w, err := f.Workspace.OpenTimedPairPinned(ctx, p, false, f.timedParent)
 	if err != nil {
 		return ErrReconcile
 	}
@@ -78,12 +99,12 @@ func timedFixture(ctx context.Context, f Fixture, clock func() time.Time) bool {
 }
 
 func checkTimedSiblings(f Fixture) error {
-	queue, err := protectedpath.OpenParent(f.Ledger)
+	queue, err := protectedpath.OpenPinnedParent(f.Ledger, f.timedParent)
 	if err != nil {
 		return ErrFixture
 	}
 	defer queue.Close()
-	peer, err := protectedpath.OpenParent(f.Workspace.Root)
+	peer, err := protectedpath.OpenPinnedParent(f.Workspace.Root, f.timedParent)
 	if err != nil {
 		return ErrFixture
 	}
@@ -127,7 +148,7 @@ func openTimedMode(ctx context.Context, f Fixture, clock func() time.Time, obser
 	if !timedFixture(ctx, f, clock) {
 		return nil, ErrFixture
 	}
-	q, err := jobqueue.OpenTimedPaired(ctx, f.Ledger, f.Owner, f.Domain, clock)
+	q, err := jobqueue.OpenTimedPairedPinned(ctx, f.Ledger, f.Owner, f.Domain, clock, f.timedParent)
 	if err != nil {
 		return nil, err
 	}
@@ -138,9 +159,9 @@ func openTimedMode(ctx context.Context, f Fixture, clock func() time.Time, obser
 		}
 	}()
 	id, ledger := q.Pair()
-	w, err := f.Workspace.OpenTimedPair(ctx, release.Pair{
+	w, err := f.Workspace.OpenTimedPairPinned(ctx, release.Pair{
 		Generation: id.Generation, Scope: timedScope(f), Workspace: id.Workspace, Ledger: ledger,
-	}, recovery)
+	}, recovery, f.timedParent)
 	if err != nil {
 		return nil, ErrReconcile
 	}

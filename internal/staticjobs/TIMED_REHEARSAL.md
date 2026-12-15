@@ -3,9 +3,11 @@
 This opt-in internal coordinator operates only on fresh private fixture
 siblings in `/tmp`, one synthetic `.test` site and one trusted trigger lane
 at a time. It adds a full static **fixture** transition, not a deployment
-service, authorization framework, or migration. No CLI, worker, web route,
-host command, service, network input, or real site uses this profile.
-Existing queue/workspace formats are unchanged.
+service, authorization framework, or migration. The separate offline
+[noust-deploy-fixture](../../cmd/noust-deploy-fixture/README.md) CLI uses
+only fixed sample bytes. No runtime worker, web route, host command,
+service, network input, or real site uses this profile. Existing
+queue/workspace formats are unchanged.
 
 ## Identity and execution
 

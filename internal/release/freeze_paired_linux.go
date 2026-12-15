@@ -12,6 +12,8 @@ import (
 	"os"
 	"path/filepath"
 	"syscall"
+
+	"github.com/salman0ansari/noust-go/internal/protectedpath"
 )
 
 // The name fences legacy initializers; the payload is incompatible with
@@ -40,6 +42,7 @@ func (p protectedPairProfile) namespaces() (key, digest string) {
 type protectedPairIdentity struct {
 	profile   protectedPairProfile
 	workspace PrivateWorkspace
+	parent    protectedpath.ParentPin
 	marker    [sha256.Size]byte
 	binding   string // empty only during initialization, before a lease escapes
 }
@@ -57,7 +60,7 @@ func samePairedDir(parent *os.File, name string, held *os.File) bool {
 // coordinator must not keep working on a renamed or replaced fixture.
 func (s *store) protectedPairMatches() bool {
 	id := s.protected
-	parent, err := id.workspace.protectedParent(context.Background())
+	parent, err := id.workspace.pairParent(context.Background(), id.parent)
 	if err != nil {
 		return false
 	}
@@ -74,11 +77,22 @@ func (s *store) protectedPairMatches() bool {
 	return err == nil && exists == (id.binding != "") && hmac.Equal([]byte(got), []byte(id.binding))
 }
 
-func (w PrivateWorkspace) openProtectedPairStore(ctx context.Context, p Pair, profile protectedPairProfile) (*store, error) {
+func (w PrivateWorkspace) pairParent(ctx context.Context, pin protectedpath.ParentPin) (*os.File, error) {
+	if ctx == nil || w.check(ctx) != nil {
+		return nil, ErrWorkspace
+	}
+	parent, err := protectedpath.OpenPinnedParent(w.Root, pin)
+	if err != nil {
+		return nil, ErrWorkspace
+	}
+	return parent, nil
+}
+
+func (w PrivateWorkspace) openProtectedPairStore(ctx context.Context, p Pair, profile protectedPairProfile, pin protectedpath.ParentPin) (*store, error) {
 	if !digestRE.MatchString(p.Generation) || !digestRE.MatchString(p.Scope) {
 		return nil, ErrWorkspace
 	}
-	parent, err := w.protectedParent(ctx)
+	parent, err := w.pairParent(ctx, pin)
 	if err != nil {
 		return nil, err
 	}
@@ -102,6 +116,7 @@ func (w PrivateWorkspace) openProtectedPairStore(ctx context.Context, p Pair, pr
 	s.protected = &protectedPairIdentity{
 		profile:   profile,
 		workspace: w,
+		parent:    pin,
 		marker:    sha256.Sum256([]byte(string(profile) + hex.EncodeToString(s.key) + "\n")),
 	}
 	mac := hmac.New(sha256.New, s.key)
@@ -116,15 +131,15 @@ func (w PrivateWorkspace) openProtectedPairStore(ctx context.Context, p Pair, pr
 // SeedFreezePair creates a fresh private fixture below an unmanaged parent.
 // The coordinator preflights both siblings before calling this initializer.
 func (w PrivateWorkspace) SeedFreezePair(ctx context.Context, p Pair) (string, error) {
-	return w.seedProtectedPair(ctx, p, freezePairProfile)
+	return w.seedProtectedPair(ctx, p, freezePairProfile, protectedpath.ParentPin{})
 }
 
-func (w PrivateWorkspace) seedProtectedPair(ctx context.Context, p Pair, profile protectedPairProfile) (string, error) {
+func (w PrivateWorkspace) seedProtectedPair(ctx context.Context, p Pair, profile protectedPairProfile, pin protectedpath.ParentPin) (string, error) {
 	if !digestRE.MatchString(p.Generation) || !digestRE.MatchString(p.Scope) ||
 		p.Workspace != "" || p.Ledger != "" {
 		return "", ErrWorkspace
 	}
-	parent, err := w.protectedParent(ctx)
+	parent, err := w.pairParent(ctx, pin)
 	if err != nil {
 		return "", err
 	}
@@ -132,7 +147,7 @@ func (w PrivateWorkspace) seedProtectedPair(ctx context.Context, p Pair, profile
 	if ctx.Err() != nil || initRootAt(parent, filepath.Base(w.Root), pairedRootMarker, string(profile)) != nil {
 		return "", ErrWorkspace
 	}
-	s, err := w.openProtectedPairStore(ctx, p, profile)
+	s, err := w.openProtectedPairStore(ctx, p, profile, pin)
 	if err != nil {
 		return "", err
 	}
@@ -146,11 +161,11 @@ func (w PrivateWorkspace) seedProtectedPair(ctx context.Context, p Pair, profile
 // SealFreezePair binds exactly the fresh workspace and the matching ledger.
 // The marker alone is never sufficient for an operational lease.
 func (w PrivateWorkspace) SealFreezePair(ctx context.Context, p Pair) error {
-	return w.sealProtectedPair(ctx, p, freezePairProfile)
+	return w.sealProtectedPair(ctx, p, freezePairProfile, protectedpath.ParentPin{})
 }
 
-func (w PrivateWorkspace) sealProtectedPair(ctx context.Context, p Pair, profile protectedPairProfile) error {
-	s, err := w.openProtectedPairStore(ctx, p, profile)
+func (w PrivateWorkspace) sealProtectedPair(ctx context.Context, p Pair, profile protectedPairProfile, pin protectedpath.ParentPin) error {
+	s, err := w.openProtectedPairStore(ctx, p, profile, pin)
 	if err != nil {
 		return err
 	}
@@ -171,11 +186,11 @@ func (w PrivateWorkspace) sealProtectedPair(ctx context.Context, p Pair, profile
 // ledger. Only explicit reconciliation may open with a pending journal. The
 // coordinator, not this filesystem lease, owns the transaction policy gate.
 func (w PrivateWorkspace) OpenFreezePair(ctx context.Context, p Pair, pending bool) (*PairLease, error) {
-	return w.openProtectedPair(ctx, p, freezePairProfile, pending)
+	return w.openProtectedPair(ctx, p, freezePairProfile, pending, protectedpath.ParentPin{})
 }
 
-func (w PrivateWorkspace) openProtectedPair(ctx context.Context, p Pair, profile protectedPairProfile, pending bool) (*PairLease, error) {
-	s, err := w.openProtectedPairStore(ctx, p, profile)
+func (w PrivateWorkspace) openProtectedPair(ctx context.Context, p Pair, profile protectedPairProfile, pending bool, pin protectedpath.ParentPin) (*PairLease, error) {
+	s, err := w.openProtectedPairStore(ctx, p, profile, pin)
 	if err != nil {
 		return nil, err
 	}

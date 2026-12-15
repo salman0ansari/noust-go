@@ -112,7 +112,7 @@ func brandFor(root string, owner Owner, l Limits, profile string) string {
 func (q *Queue) pinned() bool {
 	root := q.root
 	if q.freeze {
-		parent, err := protectedpath.OpenParent(root)
+		parent, err := protectedpath.OpenPinnedParent(root, q.timedParent)
 		if err != nil {
 			return false
 		}
@@ -212,12 +212,16 @@ func openLedger(ctx context.Context, root string, owner Owner, limits Limits, cr
 		}
 	}
 	name := root
+	var expected protectedpath.ParentPin
+	if timed != nil {
+		expected = timed.parent
+	}
 	var parent *os.File
 	if freeze {
 		// Fence every ancestor in both marker families before the first
 		// mutation, then use the descriptor we actually checked for mkdir.
 		var err error
-		parent, err = protectedpath.OpenParent(root)
+		parent, err = protectedpath.OpenPinnedParent(root, expected)
 		if err != nil {
 			return nil, ErrLab
 		}
@@ -234,7 +238,7 @@ func openLedger(ctx context.Context, root string, owner Owner, limits Limits, cr
 	if err != nil {
 		return nil, ErrLab
 	}
-	q := &Queue{dir: dir, root: root, freeze: freeze, gate: make(chan struct{}, 1), owner: owner, limits: limits, now: time.Now, pair: pair}
+	q := &Queue{dir: dir, root: root, freeze: freeze, gate: make(chan struct{}, 1), owner: owner, limits: limits, now: time.Now, pair: pair, timedParent: expected}
 	if timed != nil {
 		q.timedClock, q.managed = timed.clock, timed.managed
 	}

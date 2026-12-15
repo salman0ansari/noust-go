@@ -1,0 +1,9 @@
+{
+  "schema": "noust-deploy-fixture/v1",
+  "start": "2026-12-15T12:00:00Z",
+  "rollout": "paused",
+  "windows": [],
+  "steps": [
+    {"artifact": "alpha", "review_at": "2026-12-15T12:00:00Z", "submit_at": "2026-12-15T12:00:00Z", "run_at": "2026-12-15T12:00:00Z"}
+  ]
+}

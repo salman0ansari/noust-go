@@ -221,7 +221,7 @@ func (s *TimedSession) detached(src release.Source) error {
 			}
 		}
 	}
-	parent, err := protectedpath.OpenParent(src.Dir)
+	parent, err := protectedpath.OpenPinnedParent(src.Dir, s.f.timedParent)
 	if err != nil {
 		return ErrFixture
 	}
@@ -237,12 +237,28 @@ func (s *TimedSession) detached(src release.Source) error {
 // Stage copies inert sample bytes; it neither checks for permission to
 // select them nor selects them. The timed review begins only in Review.
 func (s *TimedSession) Stage(ctx context.Context, src release.Source) (TimedStage, error) {
+	return s.stage(ctx, src, "", "")
+}
+
+// StagePinned compares detached sample digests to the plan before writing
+// any staged artifact. StageReviewed independently verifies the pinned copy.
+func (s *TimedSession) StagePinned(ctx context.Context, src release.Source, tree, index string) (TimedStage, error) {
+	if tree == "" || index == "" {
+		return TimedStage{}, release.ErrPin
+	}
+	return s.stage(ctx, src, tree, index)
+}
+
+func (s *TimedSession) stage(ctx context.Context, src release.Source, tree, index string) (TimedStage, error) {
 	s.life.RLock()
 	defer s.life.RUnlock()
 	s.work.Lock()
 	defer s.work.Unlock()
 	if err := s.ready(ctx); err != nil {
 		return TimedStage{}, err
+	}
+	if s.f.timedSalt != "" && (tree == "" || index == "") {
+		return TimedStage{}, release.ErrPin
 	}
 	if err := s.retireCancelled(ctx); err != nil {
 		return TimedStage{}, err
@@ -258,6 +274,9 @@ func (s *TimedSession) Stage(ctx context.Context, src release.Source) (TimedStag
 	p, err := s.w.Plan(ctx, src)
 	if err != nil {
 		return TimedStage{}, err
+	}
+	if tree != "" && (p.SHA256 != tree || p.IndexSHA256 != index) {
+		return TimedStage{}, release.ErrPin
 	}
 	stage, err := s.w.StageReviewed(ctx, src, p)
 	if err != nil {

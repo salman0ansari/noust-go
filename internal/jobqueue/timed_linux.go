@@ -16,6 +16,7 @@ import (
 
 	"github.com/salman0ansari/noust-go/internal/deployguard"
 	"github.com/salman0ansari/noust-go/internal/freezeschedule"
+	"github.com/salman0ansari/noust-go/internal/protectedpath"
 )
 
 // TimedSnapshot configures the new, inert, single-trigger NJQ5 fixture.
@@ -60,6 +61,7 @@ type timedProfile struct {
 	clock   func() time.Time
 	seed    string
 	managed bool
+	parent  protectedpath.ParentPin
 }
 
 func (q *Queue) timed() bool { return q.timedClock != nil }
@@ -134,6 +136,11 @@ func timedSeed(snapshot TimedSnapshot, domain string) (string, error) {
 // non-reentrant fixture dependency, sampled under the transaction lock.
 // A zero clock reading signals unavailable time and never opens a gate.
 func InitTimedPaired(ctx context.Context, root string, owner Owner, p PairIdentity, snapshot TimedSnapshot, clock func() time.Time) (*Queue, error) {
+	return InitTimedPairedPinned(ctx, root, owner, p, snapshot, clock, protectedpath.ParentPin{})
+}
+
+// InitTimedPairedPinned fences the ledger to an already-held outer fixture.
+func InitTimedPairedPinned(ctx context.Context, root string, owner Owner, p PairIdentity, snapshot TimedSnapshot, clock func() time.Time, parent protectedpath.ParentPin) (*Queue, error) {
 	if !p.valid() || clock == nil {
 		return nil, ErrInvalid
 	}
@@ -141,13 +148,18 @@ func InitTimedPaired(ctx context.Context, root string, owner Owner, p PairIdenti
 	if err != nil {
 		return nil, err
 	}
-	return openLedger(ctx, root, owner, Limits{MaxConcurrentBuilds: 1, QueueLimit: 1}, true, &p, true, &timedProfile{clock: clock, seed: seed})
+	return openLedger(ctx, root, owner, Limits{MaxConcurrentBuilds: 1, QueueLimit: 1}, true, &p, true, &timedProfile{clock: clock, seed: seed, parent: parent})
 }
 
 // OpenTimedPaired validates the existing fixture without importing a
 // schedule, replaying a review or advancing an activation.
 func OpenTimedPaired(ctx context.Context, root string, owner Owner, domain string, clock func() time.Time) (*Queue, error) {
-	return openTimedLedger(ctx, root, owner, domain, timedProfile{clock: clock})
+	return OpenTimedPairedPinned(ctx, root, owner, domain, clock, protectedpath.ParentPin{})
+}
+
+// OpenTimedPairedPinned checks the captured parent at the ledger boundary.
+func OpenTimedPairedPinned(ctx context.Context, root string, owner Owner, domain string, clock func() time.Time, parent protectedpath.ParentPin) (*Queue, error) {
+	return openTimedLedger(ctx, root, owner, domain, timedProfile{clock: clock, parent: parent})
 }
 
 func openTimedLedger(ctx context.Context, root string, owner Owner, domain string, profile timedProfile) (*Queue, error) {
@@ -333,11 +345,7 @@ func (q *Queue) checkTimed(ctx context.Context, tx *sql.Tx, since int64, j *Job)
 	}
 	current := time.UnixMicro(now).UTC()
 	v := s.snapshot
-	gate, err := deployguard.Evaluate(deployguard.Input{
-		Domain: v.Domain, Preview: v.Target == PreviewSite,
-		Automatic: v.Trigger == AutomaticTrigger, Paused: v.Rollout == RolloutPaused,
-		Now: current, Rows: v.Rows,
-	})
+	gate, err := v.decision(current)
 	if err != nil {
 		return 0, ErrLab
 	}
